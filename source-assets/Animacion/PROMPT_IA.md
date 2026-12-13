@@ -1,0 +1,1 @@
+Integra esta segunda prueba de animación de Velunara usando los fotogramas incluidos. Reproduce una sola vez durante el arranque en frío, sin retrasar la navegación si ya está lista. Respeta las preferencias de movimiento reducido. Conserva el splash nativo de Android y evita duplicarlo. Comprueba rendimiento y compila la APK. No afirmes que el recurso es 4K.

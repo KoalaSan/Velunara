@@ -1240,6 +1240,17 @@ class MainActivity : FragmentActivity(), BrowserController {
             return
         }
 
+        // Update notifications reopen the same GitHub release checker so the sheet uses
+        // the current release metadata and ABI-specific APK URL. Consume the action so a
+        // rotation does not trigger a second request.
+        if (intent.action == "com.velunara.browser.action.SHOW_UPDATE") {
+            intent.action = Intent.ACTION_MAIN
+            intent.removeExtra("update_version")
+            intent.removeExtra("update_url")
+            com.velunara.browser.unit.VelunaraUpdateUtils.checkForUpdates(this, isLaunchCheck = false)
+            return
+        }
+
         // Download notifications (live progress, completion, failure) and the island open the
         // Downloads screen with this extra. Consume it so a rotation/recreate does not reopen it.
         if (intent.getBooleanExtra("open_downloads", false)) {

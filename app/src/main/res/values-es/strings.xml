@@ -1936,6 +1936,8 @@
     <string name="about_share_text">Velunara: un navegador independiente y de código abierto para Android.</string>
     <string name="about_reviews_unavailable">Las reseñas no están disponibles en esta compilación</string>
     <string name="updater_unavailable_no_source">Las actualizaciones automáticas están desactivadas: aún no existe un origen oficial verificado.</string>
+    <string name="update_notification_title">Velunara %1$s está disponible</string>
+    <string name="update_notification_text">Abre Velunara para revisar e instalar la actualización desde GitHub Releases.</string>
     <string name="about_privacy_summary">Velunara es un navegador de código abierto basado en Mozilla GeckoView. El historial, los marcadores, las descargas y las pestañas abiertas permanecen en este dispositivo. La aplicación no incluye SDK de analítica ni de publicidad propios.
 
 Conexiones que conviene conocer:

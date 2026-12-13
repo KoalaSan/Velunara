@@ -24,7 +24,6 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.Random
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -38,7 +37,7 @@ object VelunaraUpdateUtils {
         get() = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL?.let { "$it?per_page=30" }.orEmpty()
     const val PREF_KEY_PRERELEASE_ENABLED = "sp_update_prerelease_enabled"
     private val GITHUB_RELEASES_PAGE: String
-        get() = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL.orEmpty()
+        get() = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL.orEmpty()
     private const val PREF_KEY_LAST_CHECK_TIME = "sp_update_last_check_timestamp"
     private const val PREF_KEY_SKIP_VERSION = "sp_update_skipped_version"
 
@@ -228,13 +227,6 @@ object VelunaraUpdateUtils {
                 nm.createNotificationChannel(channel)
             }
 
-            val customLines = arrayOf(
-                "Step into the next era. Update now.",
-                "Something massive just landed. Update to unlock it.",
-                "Warning: Updating may cause extreme satisfaction"
-            )
-            val body = customLines[Random().nextInt(customLines.size)]
-
             val intent = Intent(context, MainActivity::class.java).apply {
                 action = "com.velunara.browser.action.SHOW_UPDATE"
                 putExtra("update_version", latestTag)
@@ -251,9 +243,9 @@ object VelunaraUpdateUtils {
 
             val builder = NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("Velunara Browser $latestTag Available!")
-                .setContentText(body)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setContentTitle(context.getString(R.string.update_notification_title, latestTag))
+                .setContentText(context.getString(R.string.update_notification_text))
+                .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.update_notification_text)))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 .setContentIntent(pendingIntent)

@@ -1,0 +1,3 @@
+# Referencias y herramientas
+Verificadas en búsqueda: https://developer.android.com/develop/ui/compose/designsystems/material3 ; https://github.com/android/compose-samples (Reply, Jetchat, Jetcaster); https://github.com/android/adaptive-apps-samples ; https://github.com/android/skills/blob/main/jetpack-compose/adaptive/SKILL.md .
+Candidatas a comprobar antes de instalar: Maestro, Roborazzi, Compose UI Test, Android Lint, Media3, Coil, GeckoView. No descargar repos completos si basta un ejemplo. Revisar versiones, licencia y compatibilidad; registrar commit y atribución. No incluir vídeos de anime comercial sin licencia.

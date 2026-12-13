@@ -1,0 +1,90 @@
+{
+  "tab_open": {
+    "duration_ms": 260,
+    "effect": "scale + fade"
+  },
+  "tab_close": {
+    "duration_ms": 180,
+    "effect": "scale + fade"
+  },
+  "tab_switch": {
+    "duration_ms": 220,
+    "effect": "horizontal slide"
+  },
+  "menu_open": {
+    "duration_ms": 200,
+    "effect": "scale + fade"
+  },
+  "menu_close": {
+    "duration_ms": 150,
+    "effect": "fade"
+  },
+  "settings_navigation": {
+    "duration_ms": 260,
+    "effect": "slide + fade"
+  },
+  "dialog_open": {
+    "duration_ms": 240,
+    "effect": "scale + fade"
+  },
+  "dialog_close": {
+    "duration_ms": 160,
+    "effect": "fade"
+  },
+  "onboarding_next": {
+    "duration_ms": 300,
+    "effect": "horizontal slide"
+  },
+  "toolbar_hide": {
+    "duration_ms": 180,
+    "effect": "vertical slide"
+  },
+  "toolbar_show": {
+    "duration_ms": 200,
+    "effect": "vertical slide"
+  },
+  "theme_change": {
+    "duration_ms": 220,
+    "effect": "crossfade"
+  },
+  "bookmark_toggle": {
+    "duration_ms": 180,
+    "effect": "scale"
+  },
+  "pull_to_refresh": {
+    "duration_ms": 220,
+    "effect": "spring return"
+  },
+  "address_focus": {
+    "duration_ms": 200,
+    "effect": "size + fade"
+  },
+  "bottom_sheet": {
+    "duration_ms": 280,
+    "effect": "vertical slide"
+  },
+  "download_progress": {
+    "duration_ms": 150,
+    "effect": "progress interpolation"
+  },
+  "gesture_hint": {
+    "duration_ms": 600,
+    "effect": "translation"
+  },
+  "snackbar": {
+    "duration_ms": 200,
+    "effect": "slide + fade"
+  },
+  "find_in_page": {
+    "duration_ms": 180,
+    "effect": "fade"
+  },
+  "ai_panel": {
+    "duration_ms": 280,
+    "effect": "slide + fade"
+  },
+  "private_mode": {
+    "duration_ms": 220,
+    "effect": "crossfade"
+  }
+}

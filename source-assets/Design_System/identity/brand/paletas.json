@@ -1,0 +1,32 @@
+{
+  "violeta": {
+    "primary": "#B991F5",
+    "accent": "#F5E9FF",
+    "background": "#160D25"
+  },
+  "gotico": {
+    "primary": "#C4B8D3",
+    "accent": "#FFFFFF",
+    "background": "#08070C"
+  },
+  "egirl": {
+    "primary": "#FF79C6",
+    "accent": "#E8B9FF",
+    "background": "#211026"
+  },
+  "anime": {
+    "primary": "#A5D8FF",
+    "accent": "#E5B9FF",
+    "background": "#22203C"
+  },
+  "claro": {
+    "primary": "#6940A5",
+    "accent": "#452477",
+    "background": "#F7F1FF"
+  },
+  "monocromo": {
+    "primary": "#FFFFFF",
+    "accent": "#FFFFFF",
+    "background": null
+  }
+}

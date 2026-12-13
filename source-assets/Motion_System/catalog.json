@@ -1,0 +1,74 @@
+{
+  "page_loading": {
+    "duration_ms": 1000,
+    "loop": true
+  },
+  "download_active": {
+    "duration_ms": 1000,
+    "loop": true
+  },
+  "sync_active": {
+    "duration_ms": 1000,
+    "loop": true
+  },
+  "refresh": {
+    "duration_ms": 1000,
+    "loop": true
+  },
+  "private_loading": {
+    "duration_ms": 1000,
+    "loop": true
+  },
+  "ai_thinking": {
+    "duration_ms": 1000,
+    "loop": true
+  },
+  "voice_listening": {
+    "duration_ms": 1000,
+    "loop": true
+  },
+  "permission_attention": {
+    "duration_ms": 1000,
+    "loop": true
+  },
+  "search_focus": {
+    "duration_ms": 1000,
+    "loop": true
+  },
+  "wallpaper_preview": {
+    "duration_ms": 1000,
+    "loop": true
+  },
+  "success": {
+    "duration_ms": 1000,
+    "loop": false
+  },
+  "error": {
+    "duration_ms": 1000,
+    "loop": false
+  },
+  "offline": {
+    "duration_ms": 1000,
+    "loop": false
+  },
+  "bookmark": {
+    "duration_ms": 1000,
+    "loop": false
+  },
+  "shield": {
+    "duration_ms": 1000,
+    "loop": false
+  },
+  "tab_added": {
+    "duration_ms": 1000,
+    "loop": false
+  },
+  "download_complete": {
+    "duration_ms": 1000,
+    "loop": false
+  },
+  "intro_vector": {
+    "duration_ms": 2000,
+    "loop": false
+  }
+}

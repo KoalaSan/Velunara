@@ -28,11 +28,21 @@
 
 </div>
 
+## Launch kit and downloads
+
+The public project page is published from [`docs/`](docs/) through GitHub Pages. It includes the approved launch-kit gallery, animation preview, social image and current project links.
+
+- [Velunara project page](https://koalasan.github.io/Velunara/)
+- [Latest GitHub release](https://github.com/KoalaSan/Velunara/releases/latest)
+- [Source and release history](https://github.com/KoalaSan/Velunara)
+
+The launch-kit source packages are retained under [`source-assets/`](source-assets/) and [`resource-packs/`](resource-packs/) for review and future integration. They are not runtime dependencies of the app.
+
 <br>
 
 Velunara is an open-source Android browser built on Mozilla's GeckoView engine and Mozilla Android Components, not the system WebView. Pages render like Firefox, Firefox add-ons work, and a built-in blocker cancels ad and tracker requests before they load. The interface is 100% Kotlin and Jetpack Compose in Material 3 Expressive.
 
-**Development version 1.0.4** · GeckoView 161 beta · [Changelog](CHANGELOG.md)
+**Latest GitHub release v1.2.3** · [Release notes](https://github.com/KoalaSan/Velunara/releases/tag/v1.2.3) · [Changelog](CHANGELOG.md)
 
 <br>
 
@@ -48,7 +58,7 @@ Velunara is an open-source Android browser built on Mozilla's GeckoView engine a
 <table width="100%">
 <thead><tr><th align="left" width="28%">Attribute</th><th align="left">Details</th></tr></thead>
 <tbody>
-<tr><td><b>App</b></td><td>Velunara Browser (<code>com.velunara.browser</code>), latest release v4.8.0</td></tr>
+<tr><td><b>App</b></td><td>Velunara Browser (<code>com.velunara.browser</code>), latest GitHub release v1.2.3</td></tr>
 <tr><td><b>Platform</b></td><td>Android 8.0 and above (API 26+), compile and target SDK 36</td></tr>
 <tr><td><b>Engine</b></td><td>Mozilla GeckoView 159.0 with Mozilla Android Components 159.0.1</td></tr>
 <tr><td><b>Language</b></td><td>100% Kotlin 2.4 (about 660 source files, no Java), JVM 17 target</td></tr>

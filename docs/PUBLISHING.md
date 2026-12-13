@@ -3,9 +3,11 @@
 ## Current release
 
 - Application ID: `com.velunara.browser`
-- Version: `3.6` (`versionCode 360`)
-- Source: `https://github.com/shreyagarwal72/velunara`
-- GitHub release: `v3.6`
+- Source: `https://github.com/KoalaSan/Velunara`
+- GitHub release: [latest release](https://github.com/KoalaSan/Velunara/releases/latest)
+- GitHub Pages: `https://koalasan.github.io/Velunara/`
+- Social preview source: [`docs/assets/social.png`](assets/social.png)
+- Current ARM64 APK: `https://github.com/KoalaSan/Velunara/releases/download/v1.2.3/Velunara-1.2.3-arm64-v8a-debug.apk`
 
 ## F-Droid
 
