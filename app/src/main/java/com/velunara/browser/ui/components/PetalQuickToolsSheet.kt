@@ -101,6 +101,33 @@ enum class QuickToolId(
         get() = RoundedCornerShape(12.dp)
 }
 
+
+/** Localized labels are presentation-only: stable QuickToolId IDs stay unchanged. */
+@Composable
+private fun velunaraToolLabel(tool: QuickToolId): String {
+    val language = LocalContext.current.resources.configuration.locales[0].language
+    if (language != "es") return tool.title
+    return when (tool) {
+        QuickToolId.QR_SCANNER -> "Escanear QR"
+        QuickToolId.TRANSLATOR -> "Traducir"
+        QuickToolId.EDIT_PAGE -> "Editar página"
+        QuickToolId.NETWORK -> "Red"
+        QuickToolId.AUTO_SCROLL -> "Desplazamiento automático"
+        QuickToolId.QR_SCAN_PAGE -> "Buscar QR en página"
+        QuickToolId.QR_GENERATOR -> "Crear QR"
+        QuickToolId.DEV_NOTES -> "Notas"
+        QuickToolId.SITE_STYLE -> "Estilo del sitio"
+        QuickToolId.IMAGE_GRABBER -> "Extraer imágenes"
+        QuickToolId.INSPECTOR -> "Inspector"
+        QuickToolId.BLOCK_AREA -> "Bloquear elemento"
+        QuickToolId.SPOOF_IDENTITY -> "Cambiar identidad"
+        QuickToolId.FORCE_ZOOM -> "Forzar zoom"
+        QuickToolId.SCREENSHOT -> "Captura de pantalla"
+        QuickToolId.TORRENT_MAGNET -> "Torrents"
+        QuickToolId.APP_LOCK -> "Bloquear app"
+    }
+}
+
 interface VelunaraQuickToolsActionHandler {
     fun onToolClicked(tool: QuickToolId)
     fun onDismiss()
@@ -177,7 +204,7 @@ fun VelunaraQuickToolsSheet(
                         style = VelunaraText.sheetTitle
                     )
                     Text(
-                        text = if (isReorderMode) "Tap arrows to rearrange or reset" else "Long-press any tool to rearrange",
+                        text = if (LocalContext.current.resources.configuration.locales[0].language == "es") { if (isReorderMode) "Usa las flechas para ordenar o restablecer" else "Mantén pulsada una herramienta para reordenar" } else { if (isReorderMode) "Tap arrows to rearrange or reset" else "Long-press any tool to rearrange" },
                         style = VelunaraText.caption,
                         color = if (isReorderMode) MaterialTheme.colorScheme.primary else Color.Unspecified
                     )
@@ -328,7 +355,7 @@ private fun ExpressiveQuickToolItem(
         ) {
             Icon(
                 imageVector = tool.icon,
-                contentDescription = tool.title,
+                contentDescription = velunaraToolLabel(tool),
                 tint = if (isGlass) MaterialTheme.colorScheme.primary else iconColor,
                 modifier = Modifier.size(24.dp)
             )
@@ -338,7 +365,7 @@ private fun ExpressiveQuickToolItem(
 
         // Tool Title
         Text(
-            text = tool.title,
+            text = velunaraToolLabel(tool),
             style = VelunaraText.caption,
             color = MaterialTheme.colorScheme.onSurface,
             softWrap = true,
