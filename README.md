@@ -82,11 +82,21 @@ Velunara is an open-source Android browser built on Mozilla's GeckoView engine a
 ## <img src="docs/readme/shape-2.svg" height="26" align="top"> Screenshots
 
 <div align="center">
-  <img src="docs/readme/velunara_mockup_home.png" width="100%" alt="Velunara home">
-  <br><br>
-  <img src="docs/readme/velunara_mockup_tabs.png" width="100%" alt="Velunara tabs">
-  <br><br>
-  <img src="docs/readme/velunara_mockup_shield.png" width="100%" alt="Velunara shield">
+
+**Capturas reales de Velunara (versión de desarrollo)**
+
+<img src="docs/assets/inicio.jpg" alt="Velunara — inicio" width="30%">
+<img src="docs/assets/ajustes.jpg" alt="Velunara — ajustes" width="30%">
+<img src="docs/assets/ia.jpg" alt="Velunara — integración de IA" width="30%">
+
+<img src="docs/assets/claro.jpg" alt="Velunara — tema claro" width="30%">
+<img src="docs/assets/oscuro.jpg" alt="Velunara — tema oscuro" width="30%">
+<img src="docs/assets/sistema.jpg" alt="Velunara — tema del sistema" width="30%">
+
+[Ver la galería completa](https://koalasan.github.io/Velunara/#galeria) · [Recursos visuales](resource-packs/)
+
+<sub>Capturas de desarrollo; algunas funciones pueden cambiar antes de una versión estable.</sub>
+
 </div>
 
 <p align="center">
