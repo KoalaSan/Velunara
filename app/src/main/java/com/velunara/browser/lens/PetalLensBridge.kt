@@ -1,0 +1,130 @@
+package com.velunara.browser.lens
+
+import android.net.Uri
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.preference.PreferenceManager
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.velunara.browser.scanner.VelunaraScanActionHandler
+import com.velunara.browser.scanner.ScannerHost
+import com.velunara.browser.ui.glass.LocalVelunaraGlassSource
+import com.velunara.browser.ui.theme.AppFont
+import com.velunara.browser.ui.theme.ColorStyle
+import com.velunara.browser.ui.theme.VelunaraExpressiveTheme
+import com.velunara.browser.ui.theme.defaultPaletteId
+import com.velunara.browser.ui.theme.isDynamicColorSupported
+import com.velunara.browser.unit.VelunaraBrowserUtils
+
+object VelunaraLensBridge {
+
+    private var activeDismissAction: (() -> Unit)? = null
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @JvmStatic
+    @JvmOverloads
+    fun showLensBottomSheet(activity: ComponentActivity, autoSnapCamera: Boolean = false) {
+        activity.runOnUiThread {
+            try {
+                activeDismissAction?.invoke()
+            } catch (_: Exception) {}
+            activeDismissAction = null
+
+            val decorView = activity.window?.decorView as? android.view.ViewGroup ?: return@runOnUiThread
+            lateinit var composeView: ComposeView
+
+            val dismissAction: () -> Unit = {
+                if (activeDismissAction != null) {
+                    activeDismissAction = null
+                    if (composeView.parent != null) {
+                        decorView.removeView(composeView)
+                    }
+                    composeView.clearFocus()
+                    (activity as? com.velunara.browser.activity.MainActivity)?.restoreBrowserInputFocus()
+                }
+            }
+            activeDismissAction = dismissAction
+
+            composeView = ComposeView(activity).apply {
+                setViewTreeLifecycleOwner(activity)
+                setViewTreeViewModelStoreOwner(activity)
+                setViewTreeSavedStateRegistryOwner(activity)
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+
+                setContent {
+                    val sp = remember { PreferenceManager.getDefaultSharedPreferences(activity) }
+                    var styleName by remember { mutableStateOf(sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT") }
+                    var paletteId by remember { mutableStateOf(sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId) }
+                    var dynamicColor by remember { mutableStateOf(sp.getBoolean("useDynamicColor", isDynamicColorSupported)) }
+                    var isAmoled by remember { mutableStateOf(sp.getBoolean("sp_amoled", false)) }
+
+                    DisposableEffect(sp) {
+                        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                            when (key) {
+                                "sp_color_style" -> styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
+                                "sp_palette_id" -> paletteId = sp.getString("sp_palette_id", defaultPaletteId) ?: defaultPaletteId
+                                "useDynamicColor" -> dynamicColor = sp.getBoolean("useDynamicColor", isDynamicColorSupported)
+                                "sp_amoled" -> isAmoled = sp.getBoolean("sp_amoled", false)
+                            }
+                        }
+                        sp.registerOnSharedPreferenceChangeListener(listener)
+                        onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
+                    }
+
+                    val fontState = com.velunara.browser.ui.theme.rememberFontState()
+                    val colorStyle = remember(styleName) {
+                        try { ColorStyle.valueOf(styleName) } catch (_: Exception) { ColorStyle.TONAL_SPOT }
+                    }
+
+                    val hostSource = activity.findViewById<android.view.View>(com.velunara.browser.R.id.main)
+                        ?: activity.findViewById(android.R.id.content)
+                    CompositionLocalProvider(LocalVelunaraGlassSource provides hostSource) {
+                        VelunaraExpressiveTheme(
+                            darkTheme = isSystemInDarkTheme(),
+                            dynamicColor = dynamicColor,
+                            useAmoled = isAmoled,
+                            fontState = fontState,
+                            colorStyle = colorStyle,
+                            paletteId = paletteId
+                        ) {
+                            com.velunara.browser.ui.containment.VelunaraSheet(
+                                onDismissRequest = dismissAction,
+                                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                                dragHandle = { BottomSheetDefaults.DragHandle() }
+                            ) {
+                                VelunaraLensBottomSheet(
+                                    autoSnapCamera = autoSnapCamera,
+                                    onDismissRequest = dismissAction
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            decorView.addView(
+                composeView,
+                android.view.ViewGroup.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT
+                )
+            )
+        }
+    }
+
+    // Opens the Velunara Camera Scanner directly without the Lens sheet. Used by Quick Tools, Widgets, and Omnibox "QR Scanner" action.
+    @JvmStatic
+    fun showVelunaraScannerDirectly(activity: ComponentActivity) {
+        val intent = android.content.Intent(activity, VelunaraScannerActivity::class.java).apply {
+            flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        activity.startActivity(intent)
+    }
+}

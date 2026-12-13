@@ -1,0 +1,28 @@
+{
+  "spacingDp": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48
+  ],
+  "radiusDp": [
+    8,
+    12,
+    16,
+    24,
+    32,
+    48
+  ],
+  "touchMinDp": 48,
+  "bodySp": 16,
+  "titleSp": 24,
+  "motionMs": [
+    120,
+    220,
+    350
+  ],
+  "wallpaperDimDefault": 0.35
+}

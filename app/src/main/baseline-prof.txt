@@ -1,0 +1,20 @@
+# Baseline profile (wildcard form). Android pre-compiles these classes/methods at install,
+# so the first launch, first scroll and first animation don't run in the interpreter.
+# H = hot, S = startup, P = post-startup.
+HSPLcom/velunara/browser/activity/MainActivity;->**(**)**
+HSPLcom/velunara/browser/view/**;->**(**)**
+HSPLcom/velunara/browser/browser/**;->**(**)**
+HSPLcom/velunara/browser/engine/**;->**(**)**
+HSPLcom/velunara/browser/ui/**;->**(**)**
+HSPLcom/velunara/browser/compose/home/**;->**(**)**
+HSPLcom/velunara/browser/compose/tabs/**;->**(**)**
+HSPLcom/velunara/browser/predictive/**;->**(**)**
+HSPLcom/velunara/browser/haptics/**;->**(**)**
+Lcom/velunara/browser/activity/MainActivity;
+Lcom/velunara/browser/view/**;
+Lcom/velunara/browser/browser/**;
+Lcom/velunara/browser/engine/**;
+Lcom/velunara/browser/ui/**;
+Lcom/velunara/browser/compose/home/**;
+Lcom/velunara/browser/compose/tabs/**;
+Lcom/velunara/browser/predictive/**;

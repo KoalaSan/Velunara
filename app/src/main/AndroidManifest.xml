@@ -1,0 +1,1177 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Network & Connectivity -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+
+    <!-- Haptics, Audio & Media Capture -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Android 16 (API 36+) Promoted Ongoing Notifications / Live Updates -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <!-- Optional: lets the expressive live island appear over other apps on devices without Android 16 Live Updates. Off until the user enables it. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+
+    <!-- Geolocation -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <!-- Storage & Modern Media Permissions (Android 13+) -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" tools:replace="android:maxSdkVersion" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" tools:replace="android:maxSdkVersion" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+
+    <!-- Security & Biometrics (WebAuthn / Passkeys) -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <!-- Shortcuts & Desktop Integration -->
+    <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
+
+    <!-- Foreground Services & System Power/Boot -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- One-tap "Allow background activity" dialog so downloads keep running with the screen off.
+         FOSS/GitHub variant only: Google Play restricts this permission, so omit it in the Play
+         variant (VelunaraBatteryOptimization then falls back to the permission-free settings list). -->
+    <uses-permission
+        android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+        tools:ignore="BatteryLife" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Direct APK self-updater permission for velunara (FOSS / GitHub Release Variant) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <queries>
+        <package android:name="com.android.vending" />
+        <package android:name="com.github.android" />
+        <package android:name="com.google.android.googlequicksearchbox" />
+        <package android:name="com.google.android.apps.photos" />
+        <package android:name="idm.internet.download.manager" />
+        <package android:name="idm.internet.download.manager.adm.lite" />
+        <package android:name="idm.internet.download.manager.plus" />
+        <!-- Advanced Download Manager (ADM) -->
+        <package android:name="com.dv.adm" />
+        <package android:name="com.dv.adm.pay" />
+        <!-- AB Download Manager -->
+        <package android:name="com.abdownloadmanager" />
+        <package android:name="com.ab.abdownloadmanager" />
+        <!-- Navi Download Manager -->
+        <package android:name="com.arun.navi" />
+        <package android:name="com.arun.navi.pro" />
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="image/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="googleapp" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="http" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="market" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".VelunaraApplication"
+        android:allowBackup="true"
+        android:largeHeap="true"
+        android:fullBackupContent="@xml/velunara_backup_rules"
+        android:dataExtractionRules="@xml/velunara_data_extraction_rules"
+        android:hardwareAccelerated="true"
+        android:label="@string/app_name"
+        android:icon="@mipmap/velunara_launcher"
+        android:roundIcon="@mipmap/velunara_launcher_round"
+        android:supportsRtl="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:theme="@style/AppTheme"
+        android:localeConfig="@xml/locales_config"
+        android:enableOnBackInvokedCallback="true"
+        tools:ignore="GoogleAppIndexingWarning">
+
+        <!-- Central Opt-Out for WebView Metrics -->
+        <meta-data
+            android:name="android.webkit.WebView.MetricsOptOut"
+            android:value="true" />
+
+        <!-- AppLocales Metadata Holder Service for AppCompat auto-store locales -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="true"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.account.sync.VelunaraSyncJobService"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+
+        <service
+            android:name="com.velunara.browser.media.VelunaraMediaSessionService"
+            android:foregroundServiceType="mediaPlayback"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="com.velunara.browser.download.VelunaraMozillaDownloadService"
+            android:foregroundServiceType="dataSync"
+            android:stopWithTask="false"
+            android:exported="false" />
+
+
+        <!-- AndroidX Custom Tabs Provider Service -->
+        <service
+            android:name="com.velunara.browser.customtabs.VelunaraCustomTabsService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.support.customtabs.action.CustomTabsService" />
+            </intent-filter>
+        </service>
+
+        <!-- GeckoView Crash Handler Service (isolated crash handling process) -->
+        <service
+            android:name="com.velunara.browser.engine.gecko.VelunaraCrashHandlerService"
+            android:process=":gecko_crash"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Velunara System Autofill Service -->
+        <service
+            android:name="com.velunara.browser.passwords.VelunaraAutofillService"
+            android:label="@string/velunara_autofill_service_name"
+            android:permission="android.permission.BIND_AUTOFILL_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.autofill.AutofillService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.autofill"
+                android:resource="@xml/velunara_autofill_service_config" />
+        </service>
+
+        <!-- Stage 6: VelunaraAutofillAuthActivity is started internally via Velunara's own PendingIntent for dataset auth; must NOT be exported to third-party apps -->
+        <activity
+            android:name="com.velunara.browser.passwords.VelunaraAutofillAuthActivity"
+            android:theme="@style/Theme.AppCompat.Translucent"
+            android:exported="false"
+            android:excludeFromRecents="true" />
+
+        <!-- Velunara Passwords & Autofill standalone settings activity -->
+        <activity
+            android:name="com.velunara.browser.passwords.VelunaraPasswordsActivity"
+            android:label="@string/velunara_autofill_service_name"
+            android:exported="true"
+            android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Autofill Negative Action receiver for "Never for this site" -->
+        <receiver
+            android:name="com.velunara.browser.passwords.VelunaraAutofillActionReceiver"
+            android:exported="false" />
+
+        <activity
+            android:name="com.velunara.browser.activity.MainActivity"
+            android:icon="@mipmap/velunara_launcher"
+            android:roundIcon="@mipmap/velunara_launcher_round"
+            android:theme="@style/Theme.Velunara.Splash"
+            android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:supportsPictureInPicture="true"
+            android:windowSoftInputMode="adjustResize"
+            android:fitsSystemWindows="false"
+            android:exported="true"
+            android:resizeableActivity="true"
+            android:launchMode="singleTask">
+
+            <!-- Launcher-Eintrag -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <!-- No LAUNCHER category here: the home-screen entry is provided by exactly one of the
+                     com.velunara.browser.appicon.* activity-aliases below (see VelunaraAppIcons). -->
+            </intent-filter>
+
+            <!-- Standard Web Navigation (HTTP/HTTPS/VELUNARA) -->
+            <intent-filter android:priority="999" android:order="1">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:scheme="velunara" />
+            </intent-filter>
+
+            <!-- Text über das Android 'Teilen'-Menü empfangen -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+
+            <!-- Local HTML & XHTML files open in browser -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" android:mimeType="text/html" />
+                <data android:scheme="file" android:mimeType="text/html" />
+                <data android:scheme="content" android:mimeType="application/xhtml+xml" />
+                <data android:scheme="file" android:mimeType="application/xhtml+xml" />
+            </intent-filter>
+
+            <!-- Firefox WebExtension package import (.xpi) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" android:mimeType="application/x-xpinstall" />
+                <data android:scheme="file" android:mimeType="application/x-xpinstall" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" android:host="*" android:pathPattern=".*\\.xpi" />
+                <data android:scheme="file" android:host="*" android:pathPattern=".*\\.xpi" />
+            </intent-filter>
+
+            <!-- Encrypted Velunara password backups open directly into the vault importer. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" android:host="*" android:pathPattern=".*\\.velunara" />
+                <data android:scheme="file" android:host="*" android:pathPattern=".*\\.velunara" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" android:mimeType="application/vnd.velunara.password-vault" />
+                <data android:scheme="file" android:mimeType="application/vnd.velunara.password-vault" />
+            </intent-filter>
+
+            <!-- Velunara sync files (.psync): decrypted with their passphrase and merged into this device. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" android:mimeType="application/vnd.velunara.sync" />
+                <data android:scheme="file" android:mimeType="application/vnd.velunara.sync" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.psync" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.psync" />
+            </intent-filter>
+
+            <!-- Allow opening highlighted text from other apps directly in Velunara Browser -->
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <!-- Standalone Quick Search Activity (Chrome/Brave SearchActivity parity) -->
+        <activity
+            android:name="com.velunara.browser.activity.VelunaraQuickSearchActivity"
+            android:label="@string/shortcut_search"
+            android:theme="@style/Theme.Velunara.QuickSearch"
+            android:taskAffinity="com.velunara.browser.search"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:windowSoftInputMode="adjustResize|stateVisible"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.WEB_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          Legacy component alias: preserves 100% backward compatibility for OS shortcuts,
+          widgets, and external launcher targets previously mapped to BrowserActivity.
+        -->
+        <activity-alias
+            android:name="com.velunara.browser.activity.BrowserActivity"
+            android:targetActivity="com.velunara.browser.activity.MainActivity"
+            android:exported="true" />
+
+        <!--
+          Selectable app icons (Settings > App Icon). Exactly one alias is enabled at a time; it owns the
+          LAUNCHER entry. Bloom is the default. VelunaraAppIcons switches them with PackageManager.
+        -->
+        <activity-alias
+            android:name="com.velunara.browser.appicon.Bloom"
+            android:targetActivity="com.velunara.browser.activity.MainActivity"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/velunara_launcher"
+            android:roundIcon="@mipmap/velunara_launcher_round"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name="com.velunara.browser.appicon.Orbital"
+            android:targetActivity="com.velunara.browser.activity.MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/velunara_orbital"
+            android:roundIcon="@mipmap/velunara_orbital"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name="com.velunara.browser.appicon.Egirl"
+            android:targetActivity="com.velunara.browser.activity.MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/velunara_egirl"
+            android:roundIcon="@mipmap/velunara_egirl"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name="com.velunara.browser.appicon.Gotico"
+            android:targetActivity="com.velunara.browser.activity.MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/velunara_gotico"
+            android:roundIcon="@mipmap/velunara_gotico"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name="com.velunara.browser.appicon.Anime"
+            android:targetActivity="com.velunara.browser.activity.MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/velunara_anime"
+            android:roundIcon="@mipmap/velunara_anime"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name="com.velunara.browser.appicon.Minimal"
+            android:targetActivity="com.velunara.browser.activity.MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/velunara_minimal"
+            android:roundIcon="@mipmap/velunara_minimal"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name="com.velunara.browser.appicon.Y2k"
+            android:targetActivity="com.velunara.browser.activity.MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/velunara_y2k"
+            android:roundIcon="@mipmap/velunara_y2k"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name="com.velunara.browser.appicon.Amoled"
+            android:targetActivity="com.velunara.browser.activity.MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/velunara_amoled"
+            android:roundIcon="@mipmap/velunara_amoled"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name="com.velunara.browser.appicon.Neon"
+            android:targetActivity="com.velunara.browser.activity.MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/velunara_neon"
+            android:roundIcon="@mipmap/velunara_neon"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name="com.velunara.browser.appicon.Lunar"
+            android:targetActivity="com.velunara.browser.activity.MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/velunara_lunar"
+            android:roundIcon="@mipmap/velunara_lunar"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name="com.velunara.browser.appicon.Rose"
+            android:targetActivity="com.velunara.browser.activity.MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/velunara_rose"
+            android:roundIcon="@mipmap/velunara_rose"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name="com.velunara.browser.appicon.Ice"
+            android:targetActivity="com.velunara.browser.activity.MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/velunara_ice"
+            android:roundIcon="@mipmap/velunara_ice"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name="com.velunara.browser.appicon.Chrome"
+            android:targetActivity="com.velunara.browser.activity.MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/velunara_chrome"
+            android:roundIcon="@mipmap/velunara_chrome"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <!--
+          Standalone Dedicated Viewers & Players:
+          Each activity defines its own distinct android:label and intent filters
+          so the Android system "Open with" chooser displays separate, dedicated entries:
+            - "Velunara PDF Viewer" for PDF documents
+            - "Velunara Image Viewer" for pictures / graphics
+            - "Velunara Media Player" for video and audio playback
+        -->
+        <activity
+            android:name="com.velunara.browser.activity.PdfViewerActivity"
+            android:label="@string/velunara_pdf_viewer_name"
+            android:theme="@style/Theme.Velunara.StandaloneViewer"
+            android:taskAffinity="com.velunara.browser.viewer.pdf"
+            android:documentLaunchMode="always"
+            android:enableOnBackInvokedCallback="true"
+            android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="application/pdf" />
+                <data android:scheme="file" android:mimeType="application/pdf" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:host="*" android:pathPattern=".*\\.pdf" />
+                <data android:scheme="file" android:host="*" android:pathPattern=".*\\.pdf" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="com.velunara.browser.activity.FileViewerActivity"
+            android:label="@string/velunara_file_viewer_name"
+            android:theme="@style/Theme.Velunara.StandaloneViewer"
+            android:taskAffinity="com.velunara.browser.viewer.file"
+            android:documentLaunchMode="always"
+            android:enableOnBackInvokedCallback="true"
+            android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:exported="true">
+
+            <!-- Document and text files VIEW -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" android:mimeType="text/*" />
+                <data android:scheme="file" android:mimeType="text/*" />
+                <data android:scheme="content" android:mimeType="application/json" />
+                <data android:scheme="file" android:mimeType="application/json" />
+                <data android:scheme="content" android:mimeType="application/xml" />
+                <data android:scheme="file" android:mimeType="application/xml" />
+            </intent-filter>
+
+            <!-- Office documents & archives VIEW -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="application/msword" />
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                <data android:scheme="content" android:mimeType="application/vnd.ms-excel" />
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+                <data android:scheme="content" android:mimeType="application/vnd.ms-powerpoint" />
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+                <data android:scheme="content" android:mimeType="application/zip" />
+                <data android:scheme="content" android:mimeType="application/x-zip-compressed" />
+                <data android:scheme="content" android:mimeType="application/x-tar" />
+                <data android:scheme="content" android:mimeType="application/x-7z-compressed" />
+                <data android:scheme="content" android:mimeType="application/octet-stream" />
+                <data android:scheme="file" android:mimeType="application/msword" />
+                <data android:scheme="file" android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                <data android:scheme="file" android:mimeType="application/vnd.ms-excel" />
+                <data android:scheme="file" android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+                <data android:scheme="file" android:mimeType="application/vnd.ms-powerpoint" />
+                <data android:scheme="file" android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+                <data android:scheme="file" android:mimeType="application/zip" />
+                <data android:scheme="file" android:mimeType="application/x-zip-compressed" />
+                <data android:scheme="file" android:mimeType="application/x-tar" />
+                <data android:scheme="file" android:mimeType="application/x-7z-compressed" />
+                <data android:scheme="file" android:mimeType="application/octet-stream" />
+            </intent-filter>
+
+            <!-- Text & files SEND -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/*" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="com.velunara.browser.activity.ImageViewerActivity"
+            android:label="@string/velunara_image_viewer_name"
+            android:theme="@style/Theme.Velunara.StandaloneViewer"
+            android:taskAffinity="com.velunara.browser.viewer.image"
+            android:documentLaunchMode="always"
+            android:enableOnBackInvokedCallback="true"
+            android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="image/*" />
+                <data android:scheme="file" android:mimeType="image/*" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="com.velunara.browser.activity.MediaPlayerActivity"
+            android:label="@string/velunara_media_player_name"
+            android:theme="@style/Theme.Velunara.StandaloneViewer"
+            android:taskAffinity="com.velunara.browser.viewer.media"
+            android:documentLaunchMode="intoExisting"
+            android:enableOnBackInvokedCallback="true"
+            android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:supportsPictureInPicture="true"
+            android:exported="true">
+
+            <!-- Video playback (ACTION_VIEW) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="video/*" />
+                <data android:scheme="file" android:mimeType="video/*" />
+            </intent-filter>
+
+            <!-- Audio playback (ACTION_VIEW) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="audio/*" />
+                <data android:scheme="file" android:mimeType="audio/*" />
+            </intent-filter>
+
+            <!-- Video & Audio share (ACTION_SEND) -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
+        </activity>
+
+
+        <!-- Standalone PWA / Web App Shell Activity -->
+        <activity
+            android:name="com.velunara.browser.pwa.VelunaraPwaActivity"
+            android:label="@string/velunara_pwa_name"
+            android:theme="@style/AppTheme"
+            android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:documentLaunchMode="intoExisting"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.velunara.browser.action.OPEN_PWA" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+        </activity>
+
+        <!-- Standalone AndroidX Custom Tabs Activity -->
+        <activity
+            android:name="com.velunara.browser.customtabs.VelunaraCustomTabActivity"
+            android:label="@string/velunara_custom_tab_name"
+            android:theme="@style/AppTheme"
+            android:taskAffinity="com.velunara.browser.customtab"
+            android:documentLaunchMode="intoExisting"
+            android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:exported="true">
+        </activity>
+
+        <!-- Einstellungs-Activities -->
+        <activity android:name="com.velunara.browser.activity.SettingsActivity" android:label="@string/setting_title_browser" android:exported="false" />
+
+        <receiver
+            android:name="com.velunara.browser.compose.downloads.VelunaraDownloadCancelReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name="com.velunara.browser.compose.downloads.VelunaraDownloadBootReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name="com.velunara.browser.engine.gecko.WebNotificationActionReceiver"
+            android:exported="false" />
+
+
+
+        <!-- Widget configure + customization screen (add-time and "Reconfigure"; also opened from app settings). -->
+        <activity
+            android:name="com.velunara.browser.widget.glance.VelunaraWidgetSettingsActivity"
+            android:label="@string/pw_settings_label"
+            android:theme="@style/AppTheme"
+            android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
+            android:windowSoftInputMode="adjustResize"
+            android:excludeFromRecents="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+
+
+        <receiver
+            android:name="com.velunara.browser.widget.glance.VelunaraWallpaperChangedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.WALLPAPER_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name="com.velunara.browser.widget.glance.VelunaraSearchVelunara1WidgetReceiver"
+            android:label="@string/widget_search_velunara1_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/velunara_search_velunara1_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.velunara.browser.widget.glance.VelunaraSearchVelunara2WidgetReceiver"
+            android:label="@string/widget_search_velunara2_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/velunara_search_velunara2_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.velunara.browser.widget.glance.VelunaraSearchVelunara3WidgetReceiver"
+            android:label="@string/widget_search_velunara3_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/velunara_search_velunara3_widget_info" />
+        </receiver>
+
+        <!-- Dedicated Liquid Glass Widgets -->
+        <receiver
+            android:name="com.velunara.browser.widget.liquidglass.VelunaraLiquidGlassSearchWidgetReceiver"
+            android:label="@string/widget_liquid_glass_search_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/velunara_liquid_glass_search_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.velunara.browser.widget.liquidglass.VelunaraLiquidGlassPillWidgetReceiver"
+            android:label="@string/widget_liquid_glass_pill_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/velunara_liquid_glass_pill_widget_info" />
+        </receiver>
+
+        <activity
+            android:name="com.velunara.browser.widget.liquidglass.VelunaraLiquidGlassSettingsActivity"
+            android:label="@string/widget_liquid_glass_settings_title"
+            android:theme="@style/AppTheme"
+            android:excludeFromRecents="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name="com.velunara.browser.widget.liquidglass.VelunaraGlassAccessibilityService"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/velunara_glass_accessibility_service_config" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.widget.liquidglass.VelunaraGlassWallpaperService"
+            android:label="@string/velunara_glass_wallpaper_label"
+            android:permission="android.permission.BIND_WALLPAPER"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/velunara_glass_wallpaper_config" />
+        </service>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/provider_paths" />
+        </provider>
+
+        <activity android:name="com.velunara.browser.lens.VelunaraScannerActivity" android:exported="false" android:screenOrientation="portrait" />
+        <!-- Quick Settings Tiles & Preferences Alias -->
+        <activity-alias
+            android:name="com.velunara.browser.tiles.VelunaraTilePreferencesAlias"
+            android:targetActivity="com.velunara.browser.activity.SettingsActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+        </activity-alias>
+
+        <service
+            android:name="com.velunara.browser.lens.VelunaraScannerTileService"
+            android:label="@string/quick_tile_scanner_label"
+            android:icon="@drawable/ic_tile_scanner"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.tiles.VelunaraNewTabTileService"
+            android:label="@string/quick_tile_new_tab_label"
+            android:icon="@drawable/ic_tile_new_tab"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.tiles.VelunaraIncognitoTileService"
+            android:label="@string/quick_tile_incognito_label"
+            android:icon="@drawable/ic_tile_incognito"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.tiles.VelunaraVoiceSearchTileService"
+            android:label="@string/quick_tile_voice_search_label"
+            android:icon="@drawable/ic_tile_voice"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.tiles.VelunaraLensTileService"
+            android:label="@string/quick_tile_lens_label"
+            android:icon="@drawable/ic_tile_lens"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.tiles.VelunaraSnapCameraTileService"
+            android:label="@string/quick_tile_snap_camera_label"
+            android:icon="@drawable/ic_tile_camera"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.tiles.VelunaraSearchTileService"
+            android:label="@string/quick_tile_search_label"
+            android:icon="@drawable/ic_tile_search"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.tiles.VelunaraDownloadsTileService"
+            android:label="@string/quick_tile_downloads_label"
+            android:icon="@drawable/ic_tile_downloads"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.tiles.VelunaraBookmarksTileService"
+            android:label="@string/quick_tile_bookmarks_label"
+            android:icon="@drawable/ic_tile_bookmarks"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.tiles.VelunaraAiSearchTileService"
+            android:label="@string/quick_tile_ai_search_label"
+            android:icon="@drawable/ic_tile_ai"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.tiles.VelunaraDesktopTileService"
+            android:label="@string/quick_tile_desktop_site_label"
+            android:icon="@drawable/ic_tile_desktop"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.tiles.VelunaraAdBlockTileService"
+            android:label="@string/quick_tile_adblock_label"
+            android:icon="@drawable/ic_tile_adblock"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.tiles.VelunaraJavaScriptTileService"
+            android:label="@string/quick_tile_javascript_label"
+            android:icon="@drawable/ic_tile_javascript"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.tiles.VelunaraForceDarkTileService"
+            android:label="@string/quick_tile_force_dark_label"
+            android:icon="@drawable/ic_tile_dark_mode"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.tiles.VelunaraHttpsOnlyTileService"
+            android:label="@string/quick_tile_https_only_label"
+            android:icon="@drawable/ic_tile_https"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="com.velunara.browser.tiles.VelunaraCloseIncognitoTileService"
+            android:label="@string/quick_tile_close_incognito_label"
+            android:icon="@drawable/ic_tile_close_incognito"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+
+        <!-- Disable default WorkManager initialization via androidx.startup to prevent WorkDatabase startup crash -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
+    </application>
+
+</manifest>

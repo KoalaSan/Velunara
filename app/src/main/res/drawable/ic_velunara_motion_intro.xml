@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Native animated intro for the system splash (Bloom/default icon theme).
+     Adapted from lottie/intro_vector.json (2s): globe scale 15%->100%, orbit fade-in and
+     rotation -65deg->-15deg, compressed into the 900ms splash window. One-shot, no loop,
+     so cold start is never delayed beyond the system splash duration. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_velunara_motion_intro_vector">
+    <target
+        android:name="globeGroup"
+        android:animation="@animator/velunara_motion_intro_globe" />
+    <target
+        android:name="orbitGroup"
+        android:animation="@animator/velunara_motion_intro_orbit" />
+</animated-vector>

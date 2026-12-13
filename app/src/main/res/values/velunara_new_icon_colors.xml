@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="velunara_orbital_bg">#21152e</color>
+    <color name="velunara_egirl_bg">#30152d</color>
+    <color name="velunara_gotico_bg">#100b14</color>
+    <color name="velunara_anime_bg">#272044</color>
+    <color name="velunara_minimal_bg">#ece8f5</color>
+    <color name="velunara_y2k_bg">#161b39</color>
+    <color name="velunara_amoled_bg">#000000</color>
+    <color name="velunara_neon_bg">#151027</color>
+    <color name="velunara_lunar_bg">#17213a</color>
+    <color name="velunara_rose_bg">#341c2c</color>
+    <color name="velunara_ice_bg">#112b38</color>
+    <color name="velunara_chrome_bg">#292933</color>
+</resources>

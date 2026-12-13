@@ -1,0 +1,21 @@
+# Existing @Composable SharedPreferences reads/listeners grandfathered in.
+# New @Composable functions must not read SharedPreferences or register listeners directly.
+app/src/main/java/com/velunara/browser/account/progress/VelunaraProgressUi.kt
+app/src/main/java/com/velunara/browser/compose/home/VelunaraHomeScreen.kt
+app/src/main/java/com/velunara/browser/compose/settings/screens/VelunaraButtonShapePicker.kt
+app/src/main/java/com/velunara/browser/compose/tabs/VelunaraWorkspaceManager.kt
+app/src/main/java/com/velunara/browser/setup/VelunaraSetupScreen.kt
+app/src/main/java/com/velunara/browser/ui/blur/VelunaraBlurSettingsSection.kt
+app/src/main/java/com/velunara/browser/ui/blur/VelunaraWindowBlur.kt
+app/src/main/java/com/velunara/browser/ui/components/VelunaraPageBackground.kt
+app/src/main/java/com/velunara/browser/ui/components/VelunaraSearchEngineSheet.kt
+app/src/main/java/com/velunara/browser/ui/components/VelunaraWelcomeScreen.kt
+app/src/main/java/com/velunara/browser/ui/components/ScrollMotionBlurModifier.kt
+app/src/main/java/com/velunara/browser/ui/containment/VelunaraContainment.kt
+app/src/main/java/com/velunara/browser/ui/glass/GlassFxSettings.kt
+app/src/main/java/com/velunara/browser/ui/glass/GlassPrefs.kt
+app/src/main/java/com/velunara/browser/ui/glass/GlassTuning.kt
+app/src/main/java/com/velunara/browser/ui/glass/VelunaraGlassWallpaper.kt
+app/src/main/java/com/velunara/browser/ui/selection/VelunaraSelectionToolbar.kt
+app/src/main/java/com/velunara/browser/ui/theme/VelunaraFontPrefs.kt
+app/src/main/java/com/velunara/browser/ui/theme/VelunaraTheme.kt

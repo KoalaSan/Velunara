@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The wallpaper catalog persists stable Android resource URIs by drawable name. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/velunara_wallpaper_*" />

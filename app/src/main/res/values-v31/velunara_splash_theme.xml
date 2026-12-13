@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: animated cookie + pinwheel. Replaces the static-icon style in values/themes.xml. -->
+<resources>
+    <style name="Theme.Velunara.Splash" parent="Theme.SplashScreen">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowSplashScreenBackground">@color/velunara_splash_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_velunara_foreground</item>
+        <item name="windowSplashScreenAnimationDuration">900</item>
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+    </style>
+
+    <!-- Per-icon animated launch themes (Android 13+ switches between them; 12 keeps the default Bloom). -->
+    <style name="Theme.Velunara.Splash.Bloom" parent="Theme.Velunara.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_velunara_motion_intro</item>
+    </style>
+    <style name="Theme.Velunara.Splash.Swirl" parent="Theme.Velunara.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_velunara_animated</item>
+    </style>
+    <style name="Theme.Velunara.Splash.Tabs" parent="Theme.Velunara.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_tabs_animated</item>
+    </style>
+    <style name="Theme.Velunara.Splash.P" parent="Theme.Velunara.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_p_animated</item>
+    </style>
+    <style name="Theme.Velunara.Splash.Lens" parent="Theme.Velunara.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_lens_animated</item>
+    </style>
+    <style name="Theme.Velunara.Splash.Shield" parent="Theme.Velunara.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_shield_animated</item>
+    </style>
+    <style name="Theme.Velunara.Splash.Globe" parent="Theme.Velunara.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_globe_animated</item>
+    </style>
+    <style name="Theme.Velunara.Splash.Pointer" parent="Theme.Velunara.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_pointer_animated</item>
+    </style>
+    <style name="Theme.Velunara.Splash.Window" parent="Theme.Velunara.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_window_animated</item>
+    </style>
+</resources>

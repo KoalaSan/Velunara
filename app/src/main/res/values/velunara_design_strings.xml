@@ -1,0 +1,13 @@
+<resources>
+    <string name="design_shield_enabled">See protection statistics and exceptions</string>
+    <string name="design_shield_disabled">Ad blocker disabled</string>
+    <string name="design_wallpaper_violeta">Velunara Violet</string>
+    <string name="design_wallpaper_egirl">E-girl</string>
+    <string name="design_wallpaper_gotico">Gothic</string>
+    <string name="design_wallpaper_anime">Anime</string>
+    <string name="design_wallpaper_minimalista">Minimal &amp; dark</string>
+    <string name="design_wallpaper_all">All</string>
+    <string name="design_wallpaper_live">Animated</string>
+    <string name="design_wallpaper_nature">Nature</string>
+    <string name="design_settings_subtitle">Browser preferences and customization</string>
+</resources>

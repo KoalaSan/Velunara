@@ -1,0 +1,101 @@
+package com.velunara.browser.media.sniffer
+
+import android.content.Intent
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.preference.PreferenceManager
+import com.velunara.browser.activity.MediaPlayerActivity
+import com.velunara.browser.ui.theme.AppFont
+import com.velunara.browser.ui.theme.ColorStyle
+import com.velunara.browser.ui.theme.VelunaraExpressiveTheme
+
+object VelunaraMediaSnifferOverlayBridge {
+
+    // The URL of the currently visible page — updated by MainActivity on every navigation.
+    @JvmStatic
+    val currentPageUrl = mutableStateOf("")
+
+    // Mutable flag to force the media sniffer sheet to open from external controls (like the address bar button).
+    @JvmStatic
+    val isSheetForcedOpen = mutableStateOf(false)
+
+    @JvmStatic
+    fun openMediaSheet() {
+        isSheetForcedOpen.value = true
+    }
+
+    // Call from MainActivity (or tab switch events) to keep the Social Download section current.
+    @JvmStatic
+    fun setCurrentPageUrl(url: String) {
+        currentPageUrl.value = url
+    }
+
+    @JvmStatic
+    fun bind(view: ComposeView, activity: ComponentActivity) {
+        view.setViewTreeLifecycleOwner(activity)
+        view.setViewTreeViewModelStoreOwner(activity)
+        view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        view.setContent {
+            val sp = remember { PreferenceManager.getDefaultSharedPreferences(activity) }
+            val dark = androidx.compose.foundation.isSystemInDarkTheme()
+            var themeName by remember { mutableStateOf(sp.getString("sp_theme_config", "FOLLOW_SYSTEM") ?: "FOLLOW_SYSTEM") }
+            var dynamic by remember { mutableStateOf(sp.getBoolean("useDynamicColor", true)) }
+            var expressive by remember { mutableStateOf(sp.getBoolean("sp_expressive_colors", false)) }
+            val darkTheme = if (themeName == "LIGHT") false else if (themeName == "DARK") true else dark
+            val pageUrl by currentPageUrl
+            val fontState = com.velunara.browser.ui.theme.rememberFontState()
+            VelunaraExpressiveTheme(
+                darkTheme        = darkTheme,
+                dynamicColor     = dynamic,
+                expressiveColors = expressive,
+                fontState        = fontState,
+                colorStyle       = runCatching {
+                    ColorStyle.valueOf(sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT")
+                }.getOrDefault(ColorStyle.TONAL_SPOT),
+                paletteId        = sp.getString("sp_palette_id",
+                    com.velunara.browser.ui.theme.defaultPaletteId)
+                    ?: com.velunara.browser.ui.theme.defaultPaletteId
+            ) {
+                VelunaraMediaSnifferOverlay(
+                    context        = activity,
+                    currentPageUrl = pageUrl
+                ) { request -> openPlayer(activity, request) }
+            }
+        }
+    }
+
+    // Opens the in-app media player for [request], handing over playback state from the page video.
+    @JvmStatic
+    fun openPlayer(activity: ComponentActivity, request: MediaInterceptor.MediaPlaybackRequest) {
+        val act = activity as? com.velunara.browser.activity.MainActivity
+        val tabController = act?.currentAlbumController as? com.velunara.browser.browser.VelunaraTabViewController ?: act?.getOrCreateTabViewController()
+        tabController?.captureVideoHandoffState { handoff ->
+            val intent = Intent(activity, MediaPlayerActivity::class.java).apply {
+                action = Intent.ACTION_VIEW
+                setDataAndType(android.net.Uri.parse(request.url), request.mimeType)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+                if (handoff != null) {
+                    putExtra(com.velunara.browser.media.handoff.MediaHandoff.EXTRA_HANDOFF_POSITION_MS, handoff.positionMs)
+                    putExtra(com.velunara.browser.media.handoff.MediaHandoff.EXTRA_HANDOFF_SPEED, handoff.playbackSpeed)
+                    putExtra(com.velunara.browser.media.handoff.MediaHandoff.EXTRA_HANDOFF_IS_PAUSED, handoff.isPaused)
+                }
+            }
+            activity.startActivity(intent)
+        } ?: run {
+            activity.startActivity(
+                Intent(activity, MediaPlayerActivity::class.java).apply {
+                    action = Intent.ACTION_VIEW
+                    setDataAndType(android.net.Uri.parse(request.url), request.mimeType)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+                }
+            )
+        }
+    }
+}
