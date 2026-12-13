@@ -6,7 +6,7 @@
 
 # Velunara
 
-**An open-source Android browser on Firefox's GeckoView engine, with a Material 3 Expressive interface.**
+**Velunara is an independent Android browser project built with open-source components, GeckoView and a Material 3 Expressive interface. Not an official Petal or Mozilla application.**
 
 <br>
 
@@ -40,7 +40,7 @@ The launch-kit source packages are retained under [`source-assets/`](source-asse
 
 <br>
 
-Velunara is an open-source Android browser built on Mozilla's GeckoView engine and Mozilla Android Components, not the system WebView. Pages render like Firefox, Firefox add-ons work, and a built-in blocker cancels ad and tracker requests before they load. The interface is 100% Kotlin and Jetpack Compose in Material 3 Expressive.
+Velunara is an independently branded Android browser project based on open-source Petal code and using Mozilla's GeckoView engine and Android Components, not the system WebView. Velunara is not affiliated with or endorsed by Petal or Mozilla. Pages render like Firefox, Firefox add-ons work, and a built-in blocker cancels ad and tracker requests before they load. The interface is 100% Kotlin and Jetpack Compose in Material 3 Expressive.
 
 **Latest GitHub release v1.2.3** · [Release notes](https://github.com/KoalaSan/Velunara/releases/tag/v1.2.3) · [Changelog](CHANGELOG.md)
 
