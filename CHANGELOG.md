@@ -1,3 +1,9 @@
+### 1.2.3 — Actualizaciones desde GitHub
+
+- El actualizador integrado queda activo y lee las releases públicas de KoalaSan/Velunara.
+- Corregido el criterio de pre-lanzamiento: 1.2.x es estable y ya llega al actualizador (antes cualquier parche se descartaba como pre-release).
+- Los APK se publican como recursos de la release con el ABI en el nombre; el código fuente vive en el repositorio.
+
 ### 1.1.1 — Noticias y fuentes de Velunara
 
 - Catálogo RSS y Atom con recomendaciones por idioma y región, buscador, filtros y detección de fuentes desde una dirección web.

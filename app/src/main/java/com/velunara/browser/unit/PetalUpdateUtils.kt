@@ -304,15 +304,14 @@ object VelunaraUpdateUtils {
         return null
     }
 
-    // Velunara versioning: 4.6, 4.7 = stable. 4.6.1, 4.7.1 (any patch number above 0) or tags with -beta / -alpha / -rc = pre-release.
+    // Velunara versioning: a release is stable unless its tag carries a pre-release marker
+    // (-alpha, -beta, -rc, -pre, -dev) or GitHub flags it as a pre-release.
+    // Patch releases such as 1.2.2 are stable and must reach the in-app updater.
     @JvmStatic
     fun isPreReleaseVersion(version: String?): Boolean {
         if (version.isNullOrBlank()) return false
         val v = version.trim().replace(Regex("^[vV_\\s-]+"), "")
-        if (Regex("(?i)(alpha|beta|rc|pre|dev)").containsMatchIn(v)) return true
-        val nums = v.substringBefore('-').split(".")
-            .map { it.replace(Regex("[^0-9]"), "").toIntOrNull() ?: 0 }
-        return nums.size >= 3 && nums.drop(2).any { it > 0 }
+        return Regex("(?i)(?:^|[-_.])(alpha|beta|rc|pre|dev)").containsMatchIn(v)
     }
 
     @JvmStatic

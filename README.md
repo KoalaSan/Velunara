@@ -249,6 +249,13 @@ You need **JDK 17 or newer** and the Android SDK.
 
 The release APK is written to `app/build/outputs/apk/release/`. Or open the folder in Android Studio and run the `app` configuration on a device.
 
+### Updates
+
+The in-app updater reads the public releases of this repository
+([KoalaSan/Velunara](https://github.com/KoalaSan/Velunara/releases)). APK assets are named with their
+ABI (`Velunara-<version>-arm64-v8a-debug.apk`) so the app picks the right one for the device. Only the
+source lives in the repository; APKs are published as release assets and never inside the APK bundle.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
