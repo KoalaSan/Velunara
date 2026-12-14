@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="{{language}}">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{scriptHash}}'; style-src 'sha256-{{styleHash}}'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Velunara Search</title>
+  <style>{{styles}}</style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <img src="{{mark}}" alt="" width="34" height="34">
+      <h1>Velunara Search</h1>
+    </header>
+    <section class="center">
+      <div class="halo" aria-hidden="true"></div>
+      <form id="search" role="search">
+        <div class="searchbox">
+          <label for="query" class="search-icon">
+            <svg viewBox="0 0 24 24" width="22" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+          </label>
+          <input id="query" type="search" name="q" aria-label="{{placeholder}}" placeholder="{{placeholder}}" autocomplete="off" enterkeyhint="go" maxlength="4096" required>
+          <button type="submit" aria-label="{{searchLabel}}">↗</button>
+        </div>
+        <div class="bottom">
+          <label for="engine">{{engineLabel}}</label>
+          <select id="engine">{{engineOptions}}</select>
+        </div>
+      </form>
+      <div class="actions">
+        <button id="bookmarks" type="button">{{bookmarksLabel}}</button>
+        <button id="omnibox" type="button">{{omniboxLabel}}</button>
+      </div>
+    </section>
+  </main>
+  <script>{{script}}</script>
+</body>
+</html>

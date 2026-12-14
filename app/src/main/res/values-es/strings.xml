@@ -2713,4 +2713,6 @@ Velunara no opera un servidor que recopile tus datos de navegación. Los servici
     <string name="custom_tab_security_unknown">Aún no se ha confirmado la seguridad de la conexión.</string>
     <string name="custom_tab_site_security">Seguridad del sitio</string>
     <string name="custom_tab_mobile_site">Sitio móvil</string>
+    <string name="home_search_default_engine">Predeterminado del navegador</string>
+    <string name="home_search_web_addresses_only">Escribe una dirección HTTP o HTTPS, o un término de búsqueda.</string>
 </resources>

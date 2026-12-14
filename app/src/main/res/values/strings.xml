@@ -2721,5 +2721,7 @@ Velunara does not run a server that collects your browsing data. Third-party ser
     <string name="custom_tab_security_unknown">Connection security has not been confirmed.</string>
     <string name="custom_tab_site_security">Site security</string>
     <string name="custom_tab_mobile_site">Mobile site</string>
+    <string name="home_search_default_engine">Browser default</string>
+    <string name="home_search_web_addresses_only">Enter an HTTP or HTTPS address, or a search term.</string>
 </resources>
 

@@ -844,9 +844,7 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun setSearchEngineIndex(index: String) {
-        // The Compose search-engine selector is authoritative. Disable the legacy
-        // single custom-engine switch when the user explicitly selects a provider.
-        sp.edit().putString("sp_search_engine", index).putBoolean("searchEngineSwitch", false).apply()
+        com.velunara.browser.unit.VelunaraBrowserUtils.setDefaultSearchEngine(sp, index)
     }
 
     override suspend fun setHomepageType(type: String) {

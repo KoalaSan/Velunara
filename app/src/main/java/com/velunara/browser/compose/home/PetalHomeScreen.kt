@@ -808,13 +808,15 @@ fun VelunaraHomeScreen(
                             ) {
                                 Spacer(Modifier.height(20.dp))
 
-                                // Greeting Tagline (replaces removed quick shortcuts row)
-                                VelunaraGreetingTagline(profile = profile)
-
-                                Spacer(Modifier.height(18.dp))
-
-                                // Hero Search Bar (moved down into former quick-actions slot)
-                                VelunaraSearchBar(onSearch = onSearch)
+                                VelunaraSearchHome(
+                                    onSearch = onSearch,
+                                    onOpenBookmarks = onOpenBookmarksAction,
+                                    fallback = {
+                                        VelunaraGreetingTagline(profile = profile)
+                                        Spacer(Modifier.height(18.dp))
+                                        VelunaraSearchBar(onSearch = onSearch)
+                                    }
+                                )
 
                                 Spacer(Modifier.height(26.dp))
 

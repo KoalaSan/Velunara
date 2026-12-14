@@ -96,6 +96,15 @@ object VelunaraBrowserUtils {
         }
     }
 
+    fun setDefaultSearchEngine(prefs: SharedPreferences, index: String) {
+        prefs.edit()
+            .putString("sp_search_engine", index)
+            .putBoolean("sp_search_engine_chosen", true)
+            .putBoolean("searchEngineSwitch", false)
+            .remove("sp_search_customSearches")
+            .apply()
+    }
+
     @JvmStatic
     fun queryWrapper(context: Context, query: String?): String {
         if (query.isNullOrBlank()) {
