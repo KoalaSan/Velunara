@@ -1,12 +1,15 @@
 package com.velunara.browser.compose.home
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.SharedPreferences
 import android.net.Uri
 import android.text.TextUtils
 import android.util.Base64
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -16,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
@@ -26,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.preference.PreferenceManager
 import com.velunara.browser.R
+import com.velunara.browser.engine.gecko.VelunaraEngineBridge
 import com.velunara.browser.engine.gecko.VelunaraGeckoRuntime
 import com.velunara.browser.ui.components.availableSearchEngines
 import com.velunara.browser.ui.components.rememberReduceMotion
@@ -113,7 +118,9 @@ internal fun VelunaraSearchHome(
     }
 
     AndroidView(
-        modifier = Modifier.fillMaxWidth().height((230 * fontScale.coerceAtLeast(1f)).dp),
+        modifier = Modifier.fillMaxWidth()
+            .height((230 * fontScale.coerceAtLeast(1f)).dp)
+            .clip(RoundedCornerShape(24.dp)),
         factory = { ctx ->
             SearchView(ctx, assets).apply {
                 onFailure = { failed = true }
@@ -223,7 +230,11 @@ private class SearchView(context: Context, private val assets: SearchAssets) : G
     private var page: SearchPage? = null
     private var document: String? = null
     private val localSession = GeckoSession(
-        GeckoSessionSettings.Builder().usePrivateMode(true).allowJavascript(true).build()
+        GeckoSessionSettings.Builder()
+            .usePrivateMode(true)
+            .allowJavascript(true)
+            .fullAccessibilityTree(true)
+            .build()
     )
 
     init {
@@ -259,6 +270,23 @@ private class SearchView(context: Context, private val assets: SearchAssets) : G
                 if (uri == document) post { onFailure() }
                 return null
             }
+        }
+        val choices = VelunaraEngineBridge.createPromptDelegate(
+            session = localSession,
+            context = context.applicationContext,
+            sp = PreferenceManager.getDefaultSharedPreferences(context),
+            incognitoProvider = { true },
+            activityProvider = {
+                generateSequence(context) { (it as? ContextWrapper)?.baseContext }
+                    .filterIsInstance<Activity>().firstOrNull()
+            },
+        )
+        localSession.promptDelegate = object : GeckoSession.PromptDelegate {
+            override fun onChoicePrompt(
+                session: GeckoSession,
+                prompt: GeckoSession.PromptDelegate.ChoicePrompt,
+            ): GeckoResult<GeckoSession.PromptDelegate.PromptResponse>? =
+                choices.onChoicePrompt(session, prompt)
         }
         localSession.contentDelegate = object : GeckoSession.ContentDelegate {
             override fun onCrash(session: GeckoSession) { post { onFailure() } }
