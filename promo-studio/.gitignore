@@ -2,3 +2,5 @@ output/*
 !output/.gitkeep
 !output/*.srt
 !output/social-copy.txt
+campaign-output/*.mp4
+campaign-output/*.png
