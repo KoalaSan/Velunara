@@ -2716,4 +2716,5 @@ Velunara no opera un servidor que recopile tus datos de navegación. Los servici
     <string name="home_search_default_engine">Predeterminado del navegador</string>
     <string name="home_search_web_addresses_only">Escribe una dirección HTTP o HTTPS, o un término de búsqueda.</string>
     <string name="home_search_external_results">Resultados externos · %1$s</string>
+    <string name="home_search_custom_engine">Motor personalizado</string>
 </resources>

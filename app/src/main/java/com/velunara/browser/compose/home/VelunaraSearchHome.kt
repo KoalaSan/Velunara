@@ -51,6 +51,7 @@ private const val ASSETS = "velunara_search"
 private const val ACTION_HOST = "velunara-search.invalid"
 private const val MAX_QUERY_LENGTH = 4096
 private const val OTHER_ENGINE = "default"
+private const val LEGACY_CUSTOM_ENGINE = "custom"
 private const val JS_PREF = "sp_javascript"
 private const val PROFILE_JS_PREF = "profileStandard_javascript"
 private val engineKeys = setOf(
@@ -103,7 +104,10 @@ internal fun VelunaraSearchHome(
         placeholder = resources.getString(R.string.ui_search_or_type_url_2),
         search = resources.getString(R.string.ui_search),
         engine = resources.getString(R.string.ui_search_engine),
-        defaultEngine = resources.getString(R.string.home_search_default_engine),
+        defaultEngine = resources.getString(
+            if (selectedEngine == LEGACY_CUSTOM_ENGINE) R.string.home_search_custom_engine
+            else R.string.home_search_default_engine
+        ),
         mode = resources.getString(R.string.home_search_external_results, providerName(context, selectedEngine)),
         bookmarks = resources.getString(R.string.ui_bookmarks),
         omnibox = resources.getString(R.string.ui_search_suggestions),
@@ -157,7 +161,7 @@ private fun readSelectedEngine(context: Context, prefs: SharedPreferences): Stri
     val hasLegacyOverride = !prefs.getString("sp_search_customSearches", "").isNullOrEmpty() ||
         (prefs.getBoolean("searchEngineSwitch", false) &&
             !prefs.getString("sp_search_engine_custom", "").isNullOrEmpty())
-    if (hasLegacyOverride) return OTHER_ENGINE
+    if (hasLegacyOverride) return LEGACY_CUSTOM_ENGINE
 
     val index = prefs.getString("sp_search_engine", "0") ?: "0"
     return index.takeIf { value -> allProviders(context).any { it.index.toString() == value } } ?: OTHER_ENGINE
@@ -167,7 +171,10 @@ private fun allProviders(context: Context) = getStandardSearchEngines(context) +
 
 private fun providerName(context: Context, id: String): String =
     allProviders(context).firstOrNull { it.index.toString() == id }?.name
-        ?: context.getString(R.string.home_search_default_engine)
+        ?: context.getString(
+            if (id == LEGACY_CUSTOM_ENGINE) R.string.home_search_custom_engine
+            else R.string.home_search_default_engine
+        )
 
 private fun Color.css(): String = "#" + (toArgb() and 0xffffff).toString(16).padStart(6, '0')
 
@@ -199,7 +206,7 @@ private class SearchAssets(private val context: Context) {
     fun document(page: SearchPage): String {
         val stylesheet = css.replace("{{colors}}", page.colors)
         val options = buildString {
-            if (page.engine == OTHER_ENGINE) {
+            if (page.engine == OTHER_ENGINE || page.engine == LEGACY_CUSTOM_ENGINE) {
                 append("<option selected disabled value=\"default\">")
                 append(TextUtils.htmlEncode(page.copy.defaultEngine))
                 append("</option>")
