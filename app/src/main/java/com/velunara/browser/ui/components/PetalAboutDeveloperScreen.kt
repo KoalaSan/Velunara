@@ -191,25 +191,29 @@ fun VelunaraAboutDeveloperScreen(
             null
         }
     }
-    val verName = pInfo?.versionName ?: "4.5"
-    val verCode = @Suppress("DEPRECATION") (pInfo?.versionCode ?: 450)
+    val verName = pInfo?.versionName ?: com.velunara.browser.BuildConfig.VERSION_NAME
+    val verCode = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+        (pInfo?.longVersionCode ?: com.velunara.browser.BuildConfig.VERSION_CODE.toLong()).toInt()
+    } else {
+        @Suppress("DEPRECATION")
+        (pInfo?.versionCode ?: com.velunara.browser.BuildConfig.VERSION_CODE)
+    }
 
     val buildInfoText = remember(verName, verCode) {
-        """
-        Velunara Browser Build & System Diagnostics
-        ────────────────────────────────────────
-        App Name: ${localizedResources.getString(R.string.app_name)}
-        Package: ${context.packageName}
-        Version: $verName
-        Build Code: $verCode
-        Build Type: ${com.velunara.browser.BuildConfig.BUILD_TYPE}
-        Web Engine: Mozilla GeckoView 161.0 Beta Quantum
-        UI Framework: Jetpack Compose 1.8 / Material 3 Expressive
-        Android OS: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})
-        Device: ${Build.MANUFACTURER} ${Build.MODEL}
-        Supported ABIs: ${Build.SUPPORTED_ABIS.joinToString(", ")}
-        ────────────────────────────────────────
-        """.trimIndent()
+        localizedResources.getString(
+            R.string.about_build_diagnostics_text,
+            localizedResources.getString(R.string.app_name),
+            context.packageName,
+            verName,
+            verCode.toString(),
+            com.velunara.browser.BuildConfig.BUILD_TYPE,
+            com.velunara.browser.BuildConfig.GECKOVIEW_VERSION,
+            com.velunara.browser.BuildConfig.COMPOSE_VERSION,
+            Build.VERSION.RELEASE,
+            Build.VERSION.SDK_INT.toString(),
+            "${Build.MANUFACTURER} ${Build.MODEL}",
+            Build.SUPPORTED_ABIS.joinToString(", ")
+        )
     }
 
     val noticesText = remember {

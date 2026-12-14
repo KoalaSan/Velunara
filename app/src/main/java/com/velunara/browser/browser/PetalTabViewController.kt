@@ -85,6 +85,7 @@ class VelunaraTabViewController private constructor(
     // stopLoading() - which kills the link that was opened from another app.
     private var pendingNavUrl: String? = null
     private var pendingNavSince = 0L
+    private var compatibilityDesktopReloaded = false
 
     private fun isStaleInitialBlank(newUrl: String): Boolean {
         if (!newUrl.equals("about:blank", ignoreCase = true)) return false
@@ -317,6 +318,18 @@ class VelunaraTabViewController private constructor(
             }
             pageUrl = url
             applyPageSettings(url)
+            if (isCompatibilityDesktopHost(url)) {
+                if (!compatibilityDesktopReloaded) {
+                    compatibilityDesktopReloaded = true
+                    postDelayed({
+                        if (pageUrl == url && observedSession != null) {
+                            try { observedSession?.reload() } catch (_: Throwable) {}
+                        }
+                    }, 120L)
+                }
+            } else {
+                compatibilityDesktopReloaded = false
+            }
             injectPagePrivacyAndAdBlock()
             tab?.let { browserStore.dispatch(ContentAction.UpdateUrlAction(it.id, url)) }
             publishState()
@@ -1314,11 +1327,12 @@ class VelunaraTabViewController private constructor(
         }
 
         val host = try { android.net.Uri.parse(url.orEmpty()).host } catch (_: Throwable) { null }
-        val desktopEnabled = manualDesktopModeOverride ?: if (!host.isNullOrBlank() && preferences.contains("sp_desktop_site_$host")) {
+        val desktopEnabledByUser = manualDesktopModeOverride ?: if (!host.isNullOrBlank() && preferences.contains("sp_desktop_site_$host")) {
             preferences.getBoolean("sp_desktop_site_$host", false)
         } else {
             preferences.getBoolean("sp_desktop_site", false)
         }
+        val desktopEnabled = desktopEnabledByUser || isCompatibilityDesktopHost(host)
         try {
             getGeckoSession()?.settings?.let { s ->
                 s.viewportMode = if (desktopEnabled) {
@@ -1340,6 +1354,16 @@ class VelunaraTabViewController private constructor(
         com.velunara.browser.engine.gecko.VelunaraGeckoRuntime.syncPreferences(preferences)
         com.velunara.browser.accessibility.VelunaraAccessibilityEngine.applyAccessibilitySettings(this)
         applySiteColorScheme(url)
+    }
+
+    private fun isCompatibilityDesktopHost(urlOrHost: String?): Boolean {
+        val host = try {
+            val candidate = urlOrHost.orEmpty()
+            if (candidate.contains("://")) android.net.Uri.parse(candidate).host else candidate
+        } catch (_: Throwable) {
+            null
+        }?.lowercase()?.removePrefix("www.") ?: return false
+        return host == "loungefly.com" || host.endsWith(".loungefly.com")
     }
 
     /**

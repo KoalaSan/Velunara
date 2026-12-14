@@ -547,7 +547,13 @@ fun UpdaterSettingsScreenContent(
                         onModeSelected = { mode ->
                             crashReportMode = mode
                             sp.edit().putString(VelunaraAppLogger.PREF_CRASH_REPORT_MODE, mode).apply()
-                            VelunaraToast.show(context, if (mode == "auto") "Crash reporting set to Auto" else "Crash reporting disabled")
+                            VelunaraToast.show(
+                                context,
+                                context.getString(
+                                    if (mode == "auto") R.string.ui_crash_reporting_auto
+                                    else R.string.ui_crash_reporting_off
+                                )
+                            )
                         }
                     )
                     // Diagnostic Actions: Export ZIP Logs

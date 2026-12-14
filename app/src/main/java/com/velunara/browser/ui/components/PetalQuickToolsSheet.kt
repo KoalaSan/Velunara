@@ -74,58 +74,31 @@ private const val PREF_QUICK_TOOLS_ORDER = "sp_quick_tools_order_v1"
 
 enum class QuickToolId(
     val id: String,
-    val title: String,
+    @androidx.annotation.StringRes val titleRes: Int,
     val icon: ImageVector,
-    val subtitle: String,
+    @androidx.annotation.StringRes val subtitleRes: Int,
     val shapeIndex: Int
 ) {
-    QR_SCANNER("qr_scanner", "QR Scanner", Icons.Rounded.QrCodeScanner, "Scan QR with camera", 0),
-    TRANSLATOR("translator", "Translator", Icons.Rounded.Translate, "Translate page", 1),
-    EDIT_PAGE("edit_page", "Edit Page", Icons.Rounded.Edit, "Modify text on page", 2),
-    NETWORK("network", "Network", Icons.Rounded.Language, "Connection & DNS inspector", 3),
-    AUTO_SCROLL("auto_scroll", "Auto-Scroll", Icons.Rounded.ArrowDownward, "Hands-free reader", 4),
-    QR_SCAN_PAGE("qr_scan_page", "QR Scan Page", Icons.Rounded.CropFree, "Find QR codes on page", 5),
-    QR_GENERATOR("qr_generator", "QR Generator", Icons.Rounded.QrCode, "Share link as QR", 6),
-    DEV_NOTES("dev_notes", "Dev Notes", Icons.Rounded.Description, "Notes for this site", 7),
-    SITE_STYLE("site_style", "Site Style", Icons.Rounded.Palette, "Custom color & font themes", 8),
-    IMAGE_GRABBER("image_grabber", "Image Grabber", Icons.Rounded.PhotoLibrary, "Extract all images", 9),
-    INSPECTOR("inspector", "Inspector", Icons.Rounded.Code, "DOM element inspector", 10),
-    BLOCK_AREA("block_area", "Block Area", Icons.Rounded.VisibilityOff, "Element zapper", 11),
-    SPOOF_IDENTITY("spoof_identity", "Spoof Identity", Icons.Rounded.Devices, "Change User-Agent", 12),
-    FORCE_ZOOM("force_zoom", "Force Zoom", Icons.Rounded.ZoomIn, "Bypass zoom locks", 13),
-    SCREENSHOT("screenshot", "Screenshot", Icons.Rounded.Screenshot, "Capture page screenshot", 14),
-    TORRENT_MAGNET("torrent_magnet", "Torrents", Icons.Rounded.Download, "Magnet & torrent links", 15),
-    APP_LOCK("app_lock", "App Lock", Icons.Rounded.Lock, "Fingerprint or passcode", 16);
+    QR_SCANNER("qr_scanner", R.string.quick_tool_qr_scanner, Icons.Rounded.QrCodeScanner, R.string.quick_tool_qr_scanner_desc, 0),
+    TRANSLATOR("translator", R.string.quick_tool_translator, Icons.Rounded.Translate, R.string.quick_tool_translator_desc, 1),
+    EDIT_PAGE("edit_page", R.string.quick_tool_edit_page, Icons.Rounded.Edit, R.string.quick_tool_edit_page_desc, 2),
+    NETWORK("network", R.string.quick_tool_network, Icons.Rounded.Language, R.string.quick_tool_network_desc, 3),
+    AUTO_SCROLL("auto_scroll", R.string.quick_tool_auto_scroll, Icons.Rounded.ArrowDownward, R.string.quick_tool_auto_scroll_desc, 4),
+    QR_SCAN_PAGE("qr_scan_page", R.string.quick_tool_qr_scan_page, Icons.Rounded.CropFree, R.string.quick_tool_qr_scan_page_desc, 5),
+    QR_GENERATOR("qr_generator", R.string.quick_tool_qr_generator, Icons.Rounded.QrCode, R.string.quick_tool_qr_generator_desc, 6),
+    DEV_NOTES("dev_notes", R.string.quick_tool_dev_notes, Icons.Rounded.Description, R.string.quick_tool_dev_notes_desc, 7),
+    SITE_STYLE("site_style", R.string.quick_tool_site_style, Icons.Rounded.Palette, R.string.quick_tool_site_style_desc, 8),
+    IMAGE_GRABBER("image_grabber", R.string.quick_tool_image_grabber, Icons.Rounded.PhotoLibrary, R.string.quick_tool_image_grabber_desc, 9),
+    INSPECTOR("inspector", R.string.quick_tool_inspector, Icons.Rounded.Code, R.string.quick_tool_inspector_desc, 10),
+    BLOCK_AREA("block_area", R.string.quick_tool_block_area, Icons.Rounded.VisibilityOff, R.string.quick_tool_block_area_desc, 11),
+    SPOOF_IDENTITY("spoof_identity", R.string.quick_tool_spoof_identity, Icons.Rounded.Devices, R.string.quick_tool_spoof_identity_desc, 12),
+    FORCE_ZOOM("force_zoom", R.string.quick_tool_force_zoom, Icons.Rounded.ZoomIn, R.string.quick_tool_force_zoom_desc, 13),
+    SCREENSHOT("screenshot", R.string.quick_tool_screenshot, Icons.Rounded.Screenshot, R.string.quick_tool_screenshot_desc, 14),
+    TORRENT_MAGNET("torrent_magnet", R.string.quick_tool_torrents, Icons.Rounded.Download, R.string.quick_tool_torrents_desc, 15),
+    APP_LOCK("app_lock", R.string.quick_tool_app_lock, Icons.Rounded.Lock, R.string.quick_tool_app_lock_desc, 16);
 
     val shape: androidx.compose.ui.graphics.Shape
         get() = RoundedCornerShape(12.dp)
-}
-
-
-/** Localized labels are presentation-only: stable QuickToolId IDs stay unchanged. */
-@Composable
-private fun velunaraToolLabel(tool: QuickToolId): String {
-    val language = LocalContext.current.resources.configuration.locales[0].language
-    if (language != "es") return tool.title
-    return when (tool) {
-        QuickToolId.QR_SCANNER -> "Escanear QR"
-        QuickToolId.TRANSLATOR -> "Traducir"
-        QuickToolId.EDIT_PAGE -> "Editar página"
-        QuickToolId.NETWORK -> "Red"
-        QuickToolId.AUTO_SCROLL -> "Desplazamiento automático"
-        QuickToolId.QR_SCAN_PAGE -> "Buscar QR en página"
-        QuickToolId.QR_GENERATOR -> "Crear QR"
-        QuickToolId.DEV_NOTES -> "Notas"
-        QuickToolId.SITE_STYLE -> "Estilo del sitio"
-        QuickToolId.IMAGE_GRABBER -> "Extraer imágenes"
-        QuickToolId.INSPECTOR -> "Inspector"
-        QuickToolId.BLOCK_AREA -> "Bloquear elemento"
-        QuickToolId.SPOOF_IDENTITY -> "Cambiar identidad"
-        QuickToolId.FORCE_ZOOM -> "Forzar zoom"
-        QuickToolId.SCREENSHOT -> "Captura de pantalla"
-        QuickToolId.TORRENT_MAGNET -> "Torrents"
-        QuickToolId.APP_LOCK -> "Bloquear app"
-    }
 }
 
 interface VelunaraQuickToolsActionHandler {
@@ -204,7 +177,10 @@ fun VelunaraQuickToolsSheet(
                         style = VelunaraText.sheetTitle
                     )
                     Text(
-                        text = if (LocalContext.current.resources.configuration.locales[0].language == "es") { if (isReorderMode) "Usa las flechas para ordenar o restablecer" else "Mantén pulsada una herramienta para reordenar" } else { if (isReorderMode) "Tap arrows to rearrange or reset" else "Long-press any tool to rearrange" },
+                        text = stringResource(
+                            if (isReorderMode) R.string.quick_tools_reorder_mode_hint
+                            else R.string.quick_tools_reorder_hint
+                        ),
                         style = VelunaraText.caption,
                         color = if (isReorderMode) MaterialTheme.colorScheme.primary else Color.Unspecified
                     )
@@ -355,7 +331,7 @@ private fun ExpressiveQuickToolItem(
         ) {
             Icon(
                 imageVector = tool.icon,
-                contentDescription = velunaraToolLabel(tool),
+                contentDescription = stringResource(tool.titleRes),
                 tint = if (isGlass) MaterialTheme.colorScheme.primary else iconColor,
                 modifier = Modifier.size(24.dp)
             )
@@ -365,7 +341,7 @@ private fun ExpressiveQuickToolItem(
 
         // Tool Title
         Text(
-            text = velunaraToolLabel(tool),
+            text = stringResource(tool.titleRes),
             style = VelunaraText.caption,
             color = MaterialTheme.colorScheme.onSurface,
             softWrap = true,

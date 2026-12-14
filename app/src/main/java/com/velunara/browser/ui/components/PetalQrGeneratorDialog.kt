@@ -217,7 +217,7 @@ fun VelunaraQrGeneratorDialog(
                         onClick = {
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             clipboard.setPrimaryClip(ClipData.newPlainText("URL", url))
-                            VelunaraToast.show(context, "Link copied to clipboard")
+                            VelunaraToast.show(context, context.getString(R.string.ui_qr_copy_link))
                         },
                         modifier = Modifier
                             .weight(1f)
@@ -231,7 +231,7 @@ fun VelunaraQrGeneratorDialog(
                     ) {
                         Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.ui_copy), style = VelunaraText.button)
+                        Text(stringResource(R.string.ui_qr_copy_link), style = VelunaraText.button)
                     }
 
                     FilledTonalButton(
@@ -239,7 +239,7 @@ fun VelunaraQrGeneratorDialog(
                             if (qrBitmap != null) {
                                 shareQrImage(context, qrBitmap, title.ifEmpty { "Velunara QR" })
                             } else {
-                                VelunaraToast.show(context, "QR code not ready")
+                            VelunaraToast.show(context, context.getString(R.string.ui_qr_not_ready))
                             }
                         },
                         modifier = Modifier
@@ -264,7 +264,12 @@ fun VelunaraQrGeneratorDialog(
                                 putExtra(Intent.EXTRA_SUBJECT, title)
                                 putExtra(Intent.EXTRA_TEXT, url)
                             }
-                            context.startActivity(Intent.createChooser(shareIntent, "Share Link"))
+                            context.startActivity(
+                                Intent.createChooser(
+                                    shareIntent,
+                                    context.getString(R.string.ui_share_link)
+                                )
+                            )
                         },
                         modifier = Modifier
                             .weight(1f)
@@ -278,7 +283,7 @@ fun VelunaraQrGeneratorDialog(
                     ) {
                         Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.ui_link), style = VelunaraText.button)
+                        Text(stringResource(R.string.ui_share_link), style = VelunaraText.button)
                     }
                 }
             }
@@ -308,10 +313,15 @@ private fun shareQrImage(context: Context, bitmap: Bitmap, title: String) {
                 putExtra(Intent.EXTRA_SUBJECT, title)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            context.startActivity(Intent.createChooser(shareIntent, "Share QR Code Image"))
+            context.startActivity(
+                Intent.createChooser(
+                    shareIntent,
+                    context.getString(R.string.ui_share_qr)
+                )
+            )
         }
     } catch (e: Exception) {
-        VelunaraToast.show(context, "Could not share QR image: ${e.message}")
+        VelunaraToast.show(context, context.getString(R.string.ui_qr_share_failed, e.message ?: ""))
     }
 }
 

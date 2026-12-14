@@ -40,6 +40,7 @@ object VelunaraUpdateUtils {
         get() = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL.orEmpty()
     private const val PREF_KEY_LAST_CHECK_TIME = "sp_update_last_check_timestamp"
     private const val PREF_KEY_SKIP_VERSION = "sp_update_skipped_version"
+    private const val PREF_KEY_LAST_NOTIFIED_VERSION = "sp_update_last_notified_version"
 
     private val executor: ExecutorService = Executors.newSingleThreadExecutor()
 
@@ -130,14 +131,23 @@ object VelunaraUpdateUtils {
                             apkDownloadUrl = fallbackApkUrl
                         }
                     }
-                    val finalDownloadUrl = apkDownloadUrl
+                    // Never pass the release HTML page to the download engine. If a release has
+                    // no compatible APK, the sheet still opens its GitHub page for a manual
+                    // download instead of saving an HTML document as an APK.
+                    val finalDownloadUrl = apkDownloadUrl.takeIf {
+                        it.endsWith(".apk", ignoreCase = true)
+                    }.orEmpty()
 
                     val isNextUpdateAvailable = isNewerVersion(latestTag, currentVersion)
                     val skippedVersion = sp.getString(PREF_KEY_SKIP_VERSION, "") ?: ""
                     val isSkipped = isLaunchCheck && latestTag.equals(skippedVersion, ignoreCase = true)
 
                     if (isNextUpdateAvailable && !isSkipped) {
-                        sendUpdateNotification(context, latestTag, finalDownloadUrl)
+                        val lastNotified = sp.getString(PREF_KEY_LAST_NOTIFIED_VERSION, "")
+                        if (!latestTag.equals(lastNotified, ignoreCase = true)) {
+                            sendUpdateNotification(context, latestTag, finalDownloadUrl)
+                            sp.edit().putString(PREF_KEY_LAST_NOTIFIED_VERSION, latestTag).apply()
+                        }
                     }
 
                     activity.runOnUiThread {
@@ -150,7 +160,7 @@ object VelunaraUpdateUtils {
                                     activity,
                                     VelunaraUpdateInfo(
                                         latestTag,
-                                        releaseNotes,
+                                        context.getString(R.string.updater_current_version_desc),
                                         finalDownloadUrl,
                                         GITHUB_RELEASES_PAGE,
                                         true
@@ -178,7 +188,7 @@ object VelunaraUpdateUtils {
                                 activity,
                                 VelunaraUpdateInfo(
                                     getAppVersion(activity),
-                                    "You are currently running the latest build of Velunara Browser.",
+                                    activity.getString(R.string.updater_current_version_desc),
                                     "",
                                     GITHUB_RELEASES_PAGE,
                                     false
@@ -198,7 +208,7 @@ object VelunaraUpdateUtils {
                             activity,
                             VelunaraUpdateInfo(
                                 getAppVersion(activity),
-                                "You are currently running the latest build of Velunara Browser.",
+                                activity.getString(R.string.updater_current_version_desc),
                                 "",
                                 GITHUB_RELEASES_PAGE,
                                 false
@@ -271,7 +281,10 @@ object VelunaraUpdateUtils {
             conn.requestMethod = "GET"
             conn.connectTimeout = 10000
             conn.readTimeout = 10000
+            conn.useCaches = false
             conn.setRequestProperty("Accept", "application/vnd.github.v3+json")
+            conn.setRequestProperty("Cache-Control", "no-cache")
+            conn.setRequestProperty("Pragma", "no-cache")
             conn.setRequestProperty("User-Agent", "VelunaraBrowserApp/$currentVersion")
             if (conn.responseCode != 200) return null
 

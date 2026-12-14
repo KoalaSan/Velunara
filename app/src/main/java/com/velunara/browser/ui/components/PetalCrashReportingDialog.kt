@@ -452,7 +452,10 @@ fun VelunaraCrashReportingPicker(
 ) {
     val context = LocalContext.current
     val options = listOf("auto", "off")
-    val labels = listOf("Auto (Default)", "Off")
+    val labels = listOf(
+        stringResource(R.string.ui_crash_reporting_auto),
+        stringResource(R.string.ui_crash_reporting_off)
+    )
 
     val isGlass = com.velunara.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
     val pickerShape = com.velunara.browser.ui.containment.velunaraGroupShape(com.velunara.browser.ui.containment.VelunaraGroupPosition.TOP)
@@ -495,7 +498,10 @@ fun VelunaraCrashReportingPicker(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = if (selectedMode == "auto") "Automatically captures crash logs and offers recovery reports" else "Crash logs and recovery prompts are disabled",
+                        text = stringResource(
+                            if (selectedMode == "auto") R.string.ui_crash_reporting_enabled_desc
+                            else R.string.ui_crash_reporting_disabled_desc
+                        ),
                         style = VelunaraText.rowSubtitle,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -379,6 +379,42 @@
     <string name="ui_remove_from_search_suggestions">Remove \"%1$s\" from search suggestions? %2$s</string>
     <string name="ui_remove">Remove</string>
     <string name="ui_quick_tools">Quick Tools</string>
+    <string name="quick_tool_qr_scanner">QR Scanner</string>
+    <string name="quick_tool_qr_scanner_desc">Scan a QR code with the camera</string>
+    <string name="quick_tool_translator">Translator</string>
+    <string name="quick_tool_translator_desc">Translate this page</string>
+    <string name="quick_tool_edit_page">Edit page</string>
+    <string name="quick_tool_edit_page_desc">Modify text on the page</string>
+    <string name="quick_tool_network">Network</string>
+    <string name="quick_tool_network_desc">Inspect connection and DNS</string>
+    <string name="quick_tool_auto_scroll">Auto-scroll</string>
+    <string name="quick_tool_auto_scroll_desc">Read hands-free</string>
+    <string name="quick_tool_qr_scan_page">Scan QR on page</string>
+    <string name="quick_tool_qr_scan_page_desc">Find QR codes in this page</string>
+    <string name="quick_tool_qr_generator">QR generator</string>
+    <string name="quick_tool_qr_generator_desc">Share this link as a QR</string>
+    <string name="quick_tool_dev_notes">Developer notes</string>
+    <string name="quick_tool_dev_notes_desc">Notes for this site</string>
+    <string name="quick_tool_site_style">Site style</string>
+    <string name="quick_tool_site_style_desc">Custom colors and fonts</string>
+    <string name="quick_tool_image_grabber">Image grabber</string>
+    <string name="quick_tool_image_grabber_desc">Extract page images</string>
+    <string name="quick_tool_inspector">Inspector</string>
+    <string name="quick_tool_inspector_desc">Inspect page elements</string>
+    <string name="quick_tool_block_area">Block area</string>
+    <string name="quick_tool_block_area_desc">Hide an element on the page</string>
+    <string name="quick_tool_spoof_identity">Spoof identity</string>
+    <string name="quick_tool_spoof_identity_desc">Change the user agent</string>
+    <string name="quick_tool_force_zoom">Force zoom</string>
+    <string name="quick_tool_force_zoom_desc">Allow zoom on locked pages</string>
+    <string name="quick_tool_screenshot">Screenshot</string>
+    <string name="quick_tool_screenshot_desc">Capture the page</string>
+    <string name="quick_tool_torrents">Torrents</string>
+    <string name="quick_tool_torrents_desc">Open magnet and torrent links</string>
+    <string name="quick_tool_app_lock">App lock</string>
+    <string name="quick_tool_app_lock_desc">Fingerprint or passcode</string>
+    <string name="quick_tools_reorder_hint">Long-press a tool to rearrange it</string>
+    <string name="quick_tools_reorder_mode_hint">Use the arrows to rearrange or reset</string>
     <string name="ui_reset">Reset</string>
     <string name="ui_move_left">Move Left</string>
     <string name="ui_move_right">Move Right</string>
@@ -891,7 +927,7 @@
     <string name="ui_check_for_updates_on_launch">Check for Updates on Launch</string>
     <string name="ui_automatically_check_for_new_browser">Automatically check for new browser releases when app starts</string>
     <string name="ui_velunara_v">Velunara v%1$s (%2$s)</string>
-    <string name="ui_channel_github_official_last_checked">Channel: GitHub Official • Last Checked: %1$s</string>
+    <string name="ui_channel_github_official_last_checked">Channel: Velunara GitHub Releases • Last Checked: %1$s</string>
     <string name="ui_check_now">Check Now</string>
     <string name="ui_changelog">Changelog</string>
     <string name="ui_crash_reporting_diagnostics">Crash Reporting &amp; Diagnostics</string>
@@ -1840,7 +1876,7 @@
     <string name="pw_ok">OK</string>
     <string name="pw_visibility_note">Text and icon colors adjust automatically so they stay readable on any color you pick.</string>
     <string name="ui_check_prereleases">Check for pre-releases</string>
-    <string name="ui_check_prereleases_desc">Get beta builds (like 4.7.1). Might be unstable</string>
+    <string name="ui_check_prereleases_desc">Get beta builds from Velunara GitHub Releases. They might be unstable.</string>
     <string name="ui_prerelease_enable_title">Enable pre-releases?</string>
     <string name="ui_prerelease_enable_desc">Pre-release builds contain experimental features and might be unstable or introduce bugs.\n\nIt is recommended to take a backup first, from Data &amp; Backup settings.\n\nYou cannot go back to an older stable version without uninstalling. You will move to stable again when the next stable release is newer than your beta.</string>
     <string name="ui_prerelease_disable_title">Disable pre-releases?</string>
@@ -1848,7 +1884,12 @@
     <string name="ui_prerelease_abort">Abort</string>
     <string name="ui_prerelease_continue">Continue</string>
     <string name="ui_prerelease_warning">This is a pre-release version and might be unstable.</string>
-    <string name="ui_channel_github_prerelease_last_checked">Channel: GitHub Pre-release • Last Checked: %1$s</string>
+    <string name="ui_channel_github_prerelease_last_checked">Channel: Velunara GitHub beta releases • Last Checked: %1$s</string>
+    <string name="ui_crash_reporting_enabled_desc">Crash logs stay on this device until you export them; nothing is sent automatically.</string>
+    <string name="ui_crash_reporting_disabled_desc">Crash logs and recovery prompts are disabled.</string>
+    <string name="ui_crash_reporting_auto">Automatic</string>
+    <string name="ui_crash_reporting_off">Disabled</string>
+    <string name="ui_qr_copy_link">Copy link</string>
     <!-- Velunara Hop offline game -->
     <string name="offline_game_error_no_internet_title">No internet connection</string>
     <string name="offline_game_error_no_internet_desc">Check your data or Wi-Fi connection. Play a round while you wait.</string>
@@ -2000,6 +2041,7 @@
     <string name="about_feedback_desc">Prefill device, OS and engine diagnostics</string>
     <string name="about_build_info">Build &amp; Environment Details</string>
     <string name="about_build_info_desc">Version, engine, Android OS, and device hardware</string>
+    <string name="about_build_diagnostics_text">Velunara Browser — Build and environment diagnostics\n────────────────────────────────────────\nApp name: %1$s\nPackage: %2$s\nVersion: %3$s\nBuild code: %4$s\nBuild type: %5$s\nWeb engine: GeckoView %6$s\nUI framework: Jetpack Compose %7$s / Material 3 Expressive\nAndroid: %8$s (API %9$s)\nDevice: %10$s\nSupported ABIs: %11$s\n────────────────────────────────────────</string>
     <string name="about_third_party_notices">Third-Party Notices &amp; Licenses</string>
     <string name="about_third_party_notices_desc">Open-source libraries and component attributions</string>
     <string name="about_check_updates">Check for Updates</string>
@@ -2327,6 +2369,9 @@
     <string name="updater_unavailable_no_source">Automatic updates are disabled: there is no verified official release source yet.</string>
     <string name="update_notification_title">Velunara %1$s is available</string>
     <string name="update_notification_text">Open Velunara to review and install the update from GitHub Releases.</string>
+    <string name="updater_current_title">Velunara is up to date</string>
+    <string name="updater_current_version_pill">v%1$s (current)</string>
+    <string name="updater_current_version_desc">No newer release is published yet in Velunara GitHub Releases.</string>
     <string name="about_privacy_summary">Velunara is an open-source browser built on Mozilla GeckoView. History, bookmarks, downloads and open tabs stay on this device. The app includes no analytics or advertising SDKs of its own.
 
 Connections you should know about:

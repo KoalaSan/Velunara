@@ -166,7 +166,8 @@ object VelunaraUpdateManager {
                 if (path.isNotBlank() && apkFile.exists() && apkFile.length() > 0L) {
                     _downloadState.value = UpdateDownloadState.Completed(version, apkFile)
                     com.velunara.browser.live.VelunaraLiveActionBus.postSimple(com.velunara.browser.live.LiveEventKind.UPDATE_DOWNLOADED, "update_ready", "Update ready", "Velunara $version is ready to install")
-                    VelunaraUpdateInstallerReceiver.installDownloadedApk(appContext, apkFile)
+                    // A completed download is only staged. Installation must always follow an
+                    // explicit user action from the updater screen or notification.
                 } else {
                     _downloadState.value = UpdateDownloadState.Failed("The downloaded update file could not be found", version)
                     clearState(sp)

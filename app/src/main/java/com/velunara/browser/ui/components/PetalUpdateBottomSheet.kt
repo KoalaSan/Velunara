@@ -82,7 +82,7 @@ data class VelunaraUpdateInfo(
     val versionName: String,
     val releaseNotes: String,
     val downloadUrl: String,
-    val releaseUrl: String = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL.orEmpty(),
+    val releaseUrl: String = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL,
     val isUpdateAvailable: Boolean = false
 )
 
@@ -132,7 +132,8 @@ object VelunaraUpdateSheetBridge {
                         val obj = jsonArray.get(i).asJsonObject
                         val tag = obj.get("tag_name")?.asString ?: ""
                         val body = obj.get("body")?.asString ?: ""
-                        val htmlUrl = obj.get("html_url")?.asString ?: com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL.orEmpty()
+                        val htmlUrl = obj.get("html_url")?.asString
+                            ?: com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL
                         fetchedReleases.add(VelunaraUpdateInfo(versionName = tag, releaseNotes = body, downloadUrl = "", releaseUrl = htmlUrl, isUpdateAvailable = false))
                     }
                     if (fetchedReleases.isNotEmpty()) {
@@ -144,7 +145,7 @@ object VelunaraUpdateSheetBridge {
             }
 
             if (releases == null || releases.isEmpty()) {
-                releases = getFallbackReleases(activity)
+                releases = listOf(getCurrentReleaseFallback(activity))
             }
 
             val finalReleases = releases
@@ -156,11 +157,30 @@ object VelunaraUpdateSheetBridge {
         }
     }
 
-    private fun getFallbackReleases(activity: ComponentActivity): List<VelunaraUpdateInfo> {
+    private fun getCurrentReleaseFallback(activity: ComponentActivity): VelunaraUpdateInfo {
         val currentVer = try {
             activity.packageManager.getPackageInfo(activity.packageName, 0).versionName
         } catch (_: Exception) {
-            "2.1"
+            com.velunara.browser.BuildConfig.VERSION_NAME
+        }
+
+        return VelunaraUpdateInfo(
+            versionName = "v${currentVer ?: com.velunara.browser.BuildConfig.VERSION_NAME}",
+            releaseNotes = activity.getString(R.string.updater_current_version_desc),
+            downloadUrl = "",
+            releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL,
+            isUpdateAvailable = false
+        )
+    }
+
+    /* Historical fabricated release cards are intentionally unreachable. The changelog must
+       only display releases fetched from KoalaSan/Velunara. */
+    @Suppress("UNUSED_PARAMETER")
+    private fun getLegacyFallbackReleases(activity: ComponentActivity): List<VelunaraUpdateInfo> {
+        val currentVer = try {
+            activity.packageManager.getPackageInfo(activity.packageName, 0).versionName
+        } catch (_: Exception) {
+            com.velunara.browser.BuildConfig.VERSION_NAME
         }
 
         return listOf(
@@ -178,8 +198,8 @@ object VelunaraUpdateSheetBridge {
 * **🖤 AMOLED High-Contrast Engine**: Deep pitch-black surfaces with refined subtle surface borders and low-power rendering.
 * **🔄 Smooth Pull-to-Refresh & Back Gestures**: Fixed session tracking, gesture-exclusion zone management, and seamless Predictive Back support across all pages.
                 """.trimIndent(),
-                downloadUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL.orEmpty(),
-                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL.orEmpty()
+                downloadUrl = "",
+                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL
             ),
             VelunaraUpdateInfo(
                 versionName = "v$currentVer",
@@ -188,8 +208,8 @@ object VelunaraUpdateSheetBridge {
 * **First-Launch Update Changelog Showcase**: One-time interactive popup on app update highlighting new features and categorized changelogs.
 * **Full Official v2.0 Changelog History**: Complete feature documentation and offline changelog history integration.
                 """.trimIndent(),
-                downloadUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL.orEmpty(),
-                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL.orEmpty()
+                downloadUrl = "",
+                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL
             ),
             VelunaraUpdateInfo(
                 versionName = "v2.0",
@@ -203,26 +223,26 @@ object VelunaraUpdateSheetBridge {
 * **🌐 Visual Search & QR Scanner**: Full QR & Barcode scanner integration across Omnibox search bar, context menus, and home widgets.
 * **🔒 Advanced Privacy, Passkeys & High-Performance Web Engine**: Full WebAuthn & biometric passkey support, AdBlock Trie filtering engine, and 120Hz/144Hz high refresh rate hardware pacing.
                 """.trimIndent(),
-                downloadUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL.orEmpty(),
-                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL.orEmpty()
+                downloadUrl = "",
+                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL
             ),
             VelunaraUpdateInfo(
                 versionName = "v1.9.9",
                 releaseNotes = "* **Material 3 Expressive Container Colors**: High-contrast container elevation model with dynamic palette switching.\n* **Universal Touch Haptics Engine**: Multi-tiered vibration execution for tactile feedback on all Android devices.\n* **Dynamic Per-App Language & Natural Hinglish**: Full conversational Hinglish translations across all string resources.\n* **High Refresh Rate (120Hz/144Hz+) Native Synchronization**: Hardware display mode locking and frame pacing.",
-                downloadUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL.orEmpty(),
-                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL.orEmpty()
+                downloadUrl = "",
+                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL
             ),
             VelunaraUpdateInfo(
                 versionName = "v1.9.8",
                 releaseNotes = "* **100% Java-to-Kotlin Migration**: Complete codebase conversion to Kotlin with zero remaining Java files.\n* **35 Material 3 Expressive Shapes**: Full system-wide catalog integration across all UI components.\n* **120Hz Smooth Scrolling Physics**: Nested scrolling and hardware-accelerated rendering.",
-                downloadUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL.orEmpty(),
-                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL.orEmpty()
+                downloadUrl = "",
+                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL
             ),
             VelunaraUpdateInfo(
                 versionName = "v1.9.4",
                 releaseNotes = "* **Visual Search & QR Scanner**: In-app camera capture, photo picker, and context menu search.\n* **Multi-Engine Torrent & Magnet Downloader**: 1DM integration, in-app native streamer, and system downloader.\n* **Dynamic Morphing Background Timer**: Periodic ambient background shape rotation with customizable interval.",
-                downloadUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL.orEmpty(),
-                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL.orEmpty()
+                downloadUrl = "",
+                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL
             )
         )
     }
@@ -314,7 +334,8 @@ object VelunaraUpdateSheetBridge {
                         val obj = jsonArray.get(i).asJsonObject
                         val tag = obj.get("tag_name")?.asString ?: ""
                         val body = obj.get("body")?.asString ?: ""
-                        val htmlUrl = obj.get("html_url")?.asString ?: com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_URL.orEmpty()
+                        val htmlUrl = obj.get("html_url")?.asString
+                            ?: com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL
                         fetchedReleases.add(VelunaraUpdateInfo(versionName = tag, releaseNotes = body, downloadUrl = "", releaseUrl = htmlUrl, isUpdateAvailable = false))
                     }
                     if (fetchedReleases.isNotEmpty()) {
@@ -326,10 +347,10 @@ object VelunaraUpdateSheetBridge {
             }
 
             if (releases == null || releases.isEmpty()) {
-                releases = getFallbackReleases(activity)
+                releases = listOf(getCurrentReleaseFallback(activity))
             }
 
-            val finalReleases = releases
+            val finalReleases = releases ?: listOf(getCurrentReleaseFallback(activity))
             activity.runOnUiThread {
                 if (!activity.isFinishing) {
                     showChangelogDialog(activity, finalReleases)
@@ -553,7 +574,7 @@ fun VelunaraUpdateSheetContent(
                     text = if (updateInfo.isUpdateAvailable) {
                         "Velunara Browser ${updateInfo.versionName}"
                     } else {
-                        "Velunara Browser is Up to Date"
+                        stringResource(R.string.updater_current_title)
                     },
                     style = VelunaraText.sheetTitle,
                     textAlign = TextAlign.Center
@@ -597,7 +618,7 @@ fun VelunaraUpdateSheetContent(
                         modifier = Modifier.padding(top = 2.dp)
                     ) {
                         Text(
-                            text = "v$currentVersion (Current)",
+                            text = stringResource(R.string.updater_current_version_pill, currentVersion),
                             style = VelunaraText.badge,
                             color = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
@@ -609,7 +630,7 @@ fun VelunaraUpdateSheetContent(
                     text = if (updateInfo.isUpdateAvailable) {
                         "Squashed bugs, added magic. Ready to download & install!"
                     } else {
-                        "Running the latest release with all the newest features."
+                        stringResource(R.string.updater_current_version_desc)
                     },
                     style = VelunaraText.pageSubtitle,
                     textAlign = TextAlign.Center,

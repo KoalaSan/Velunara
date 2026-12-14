@@ -16,7 +16,9 @@ object VelunaraOfficialLinks {
 
     // Official repository, owned by the project's author.
     val REPOSITORY_URL: String = "https://github.com/$OWNER/$REPO"
+    /** Machine-readable endpoint used only by the updater and changelog loader. */
     val RELEASES_URL: String = "https://api.github.com/repos/$OWNER/$REPO/releases"
+    /** Human-readable page used for every external link opened in a browser. */
     val RELEASES_PAGE_URL: String = "https://github.com/$OWNER/$REPO/releases"
     val ISSUES_URL: String = "https://github.com/$OWNER/$REPO/issues"
     val REPOSITORY_API: String = "https://api.github.com/repos/$OWNER/$REPO"
