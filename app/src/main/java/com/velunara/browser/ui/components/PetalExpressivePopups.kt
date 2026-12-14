@@ -743,7 +743,7 @@ fun VelunaraExpressiveDateTimeDialog(
                     onClick = { if (goesToTime) step = 1 else onConfirm(result()) },
                     modifier = Modifier.heightIn(min = 48.dp),
                     shape = RoundedCornerShape(16.dp)
-                ) { Text(if (goesToTime) "Next" else stringResource(R.string.ui_ok), style = VelunaraText.button) }
+                ) { Text(if (goesToTime) stringResource(R.string.ui_next) else stringResource(R.string.ui_ok), style = VelunaraText.button) }
             },
             dismissButton = {
                 TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.ui_cancel), style = VelunaraText.button) }
@@ -752,9 +752,12 @@ fun VelunaraExpressiveDateTimeDialog(
             DatePicker(state = dateState, showModeToggle = false)
         }
     } else {
-        VelunaraExpressiveDialog(onDismissRequest = onDismiss) {
+        // TimePicker owns its own pointer input for the clock face and the hour/minute
+        // chips. Avoid the generic vertical scroll container here: it can consume taps
+        // and make parts of the clock appear unclickable on compact screens.
+        VelunaraExpressiveDialog(onDismissRequest = onDismiss, scrollable = false) {
             Text(
-                text = if (title.isNullOrBlank()) "Select time" else title,
+                text = if (title.isNullOrBlank()) stringResource(R.string.ui_select_time) else title,
                 style = VelunaraText.dialogTitle,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -778,7 +781,7 @@ fun VelunaraExpressiveDateTimeDialog(
                             .weight(1f)
                             .heightIn(min = 48.dp)
                     ) {
-                        Text("Back", style = VelunaraText.button)
+                        Text(stringResource(R.string.ui_back), style = VelunaraText.button)
                     }
                 }
                 Button(

@@ -324,6 +324,7 @@
     <string name="ui_recent_photos">Recent Photos</string>
     <string name="ui_spoof_identity_user_agent">Spoof Identity (User-Agent)</string>
     <string name="ui_back">Back</string>
+    <string name="ui_select_time">Select time</string>
     <string name="ui_forward">Forward</string>
     <string name="ui_home">Home</string>
     <string name="ui_tabs">Tabs</string>

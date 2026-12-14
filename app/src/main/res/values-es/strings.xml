@@ -309,6 +309,7 @@
     <string name="ui_share">Compartir</string>
     <string name="ui_cancel">Cancelar</string>
     <string name="ui_ok">DE ACUERDO</string>
+    <string name="ui_select_time">Selecciona la hora</string>
     <string name="ui_username">Nombre de usuario</string>
     <string name="ui_password">Contraseña</string>
     <string name="ui_sign_in">Iniciar sesión</string>
