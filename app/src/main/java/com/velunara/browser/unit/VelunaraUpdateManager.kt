@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.os.Build
 import android.util.Log
 import androidx.preference.PreferenceManager
+import com.velunara.browser.BuildConfig
 import com.velunara.browser.compose.downloads.DownloadItem
 import com.velunara.browser.compose.downloads.DownloadStatus
 import com.velunara.browser.compose.downloads.VelunaraFetchDownloadBridge
@@ -98,8 +99,17 @@ object VelunaraUpdateManager {
         // Check if previously completed APK file still exists on disk
         if (filePath.isNotBlank()) {
             val file = File(filePath)
-            if (file.exists() && file.length() > 0L) {
+            // A staged APK must remain newer than the installed build. Older staged files
+            // otherwise reappear beside a newly detected release (for example v1.2.8 next to
+            // v1.2.11-test.2) and make the updater UI show contradictory versions.
+            val isNewerThanInstalled = VelunaraUpdateUtils.isNewerVersion(
+                version,
+                BuildConfig.VERSION_NAME
+            )
+            if (file.exists() && file.length() > 0L && version.isNotBlank() && isNewerThanInstalled) {
                 _downloadState.value = UpdateDownloadState.Completed(version, file)
+            } else {
+                clearState(sp)
             }
         }
 
