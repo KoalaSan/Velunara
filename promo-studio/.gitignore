@@ -4,3 +4,5 @@ output/*
 !output/social-copy.txt
 campaign-output/*.mp4
 campaign-output/*.png
+studio-sample/*.mp4
+studio-sample/*.png
