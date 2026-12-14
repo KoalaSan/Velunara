@@ -1,0 +1,15 @@
+VELUNARA — CAMPAÑA CINEMATOGRÁFICA
+
+01 Presentación oficial — Tu navegador. Tu ritmo.
+02 Así funciona Velunara — Una experiencia clara con GeckoView.
+03 Privacidad — Controles locales y honestos.
+04 Diseño — Material 3 Expressive y temas dinámicos.
+05 Productividad — Herramientas y ajustes a tu alcance.
+06 Herramientas — Sustituye la demo de extensiones hasta disponer de una captura aprobada.
+07 Truco rápido — Cambia la apariencia en segundos.
+08 Personaliza — Claro, oscuro o AMOLED.
+09 Función destacada — Página de inicio local y rápida.
+10 Descarga — KoalaSan/Velunara.
+
+CTA: https://github.com/KoalaSan/Velunara/releases
+Hashtags: #Velunara #Android #Privacy #GeckoView #Material3 #OpenSource
