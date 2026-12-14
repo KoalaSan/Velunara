@@ -65,6 +65,7 @@ button, select { min-height: 44px; cursor: pointer; }
   font-size: 1.4rem;
 }
 .bottom { margin-top: 8px; color: var(--muted); }
+.mode { margin: 8px 0 0; color: var(--muted); font-size: .78rem; text-align: center; }
 select, .actions button {
   max-width: 100%;
   color: var(--text);

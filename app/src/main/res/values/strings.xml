@@ -2723,5 +2723,6 @@ Velunara does not run a server that collects your browsing data. Third-party ser
     <string name="custom_tab_mobile_site">Mobile site</string>
     <string name="home_search_default_engine">Browser default</string>
     <string name="home_search_web_addresses_only">Enter an HTTP or HTTPS address, or a search term.</string>
+    <string name="home_search_external_results">External results · %1$s</string>
 </resources>
 

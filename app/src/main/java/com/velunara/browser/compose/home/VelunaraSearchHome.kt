@@ -32,7 +32,8 @@ import androidx.preference.PreferenceManager
 import com.velunara.browser.R
 import com.velunara.browser.engine.gecko.VelunaraEngineBridge
 import com.velunara.browser.engine.gecko.VelunaraGeckoRuntime
-import com.velunara.browser.ui.components.availableSearchEngines
+import com.velunara.browser.ui.components.getCustomSearchEngines
+import com.velunara.browser.ui.components.getStandardSearchEngines
 import com.velunara.browser.ui.components.rememberReduceMotion
 import com.velunara.browser.ui.glass.GeckoGlassBackend
 import com.velunara.browser.unit.VelunaraBrowserUtils
@@ -50,7 +51,6 @@ private const val ASSETS = "velunara_search"
 private const val ACTION_HOST = "velunara-search.invalid"
 private const val MAX_QUERY_LENGTH = 4096
 private const val OTHER_ENGINE = "default"
-private val homeEngines = availableSearchEngines.filter { it.index in setOf(0, 1, 3, 4) }
 private const val JS_PREF = "sp_javascript"
 private const val PROFILE_JS_PREF = "profileStandard_javascript"
 private val engineKeys = setOf(
@@ -67,11 +67,11 @@ internal fun VelunaraSearchHome(
     val resources = LocalResources.current
     val language = resources.configuration.locales[0].toLanguageTag()
     val prefs = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
-    var selectedEngine by remember(prefs) { mutableStateOf(readSelectedEngine(prefs)) }
+    var selectedEngine by remember(prefs) { mutableStateOf(readSelectedEngine(context, prefs)) }
     var javaScriptEnabled by remember(prefs) { mutableStateOf(isJavaScriptEnabled(prefs)) }
     DisposableEffect(prefs) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key in engineKeys) selectedEngine = readSelectedEngine(prefs)
+            if (key == null || key in engineKeys) selectedEngine = readSelectedEngine(context, prefs)
             if (key == null || key == JS_PREF || key == PROFILE_JS_PREF) {
                 javaScriptEnabled = isJavaScriptEnabled(prefs)
             }
@@ -104,6 +104,7 @@ internal fun VelunaraSearchHome(
         search = resources.getString(R.string.ui_search),
         engine = resources.getString(R.string.ui_search_engine),
         defaultEngine = resources.getString(R.string.home_search_default_engine),
+        mode = resources.getString(R.string.home_search_external_results, providerName(context, selectedEngine)),
         bookmarks = resources.getString(R.string.ui_bookmarks),
         omnibox = resources.getString(R.string.ui_search_suggestions),
     )
@@ -127,7 +128,7 @@ internal fun VelunaraSearchHome(
                 onBookmarks = { bookmarks() }
                 onOmnibox = { submit("") }
                 onEngine = { engine ->
-                    if (engine != readSelectedEngine(prefs)) {
+                    if (engine != readSelectedEngine(context, prefs)) {
                         VelunaraBrowserUtils.setDefaultSearchEngine(prefs, engine)
                     }
                 }
@@ -152,15 +153,21 @@ internal fun VelunaraSearchHome(
 private fun isJavaScriptEnabled(prefs: SharedPreferences): Boolean =
     prefs.getBoolean(JS_PREF, prefs.getBoolean(PROFILE_JS_PREF, true))
 
-private fun readSelectedEngine(prefs: SharedPreferences): String {
+private fun readSelectedEngine(context: Context, prefs: SharedPreferences): String {
     val hasLegacyOverride = !prefs.getString("sp_search_customSearches", "").isNullOrEmpty() ||
         (prefs.getBoolean("searchEngineSwitch", false) &&
             !prefs.getString("sp_search_engine_custom", "").isNullOrEmpty())
     if (hasLegacyOverride) return OTHER_ENGINE
 
     val index = prefs.getString("sp_search_engine", "0") ?: "0"
-    return index.takeIf { value -> homeEngines.any { it.index.toString() == value } } ?: OTHER_ENGINE
+    return index.takeIf { value -> allProviders(context).any { it.index.toString() == value } } ?: OTHER_ENGINE
 }
+
+private fun allProviders(context: Context) = getStandardSearchEngines(context) + getCustomSearchEngines(context)
+
+private fun providerName(context: Context, id: String): String =
+    allProviders(context).firstOrNull { it.index.toString() == id }?.name
+        ?: context.getString(R.string.home_search_default_engine)
 
 private fun Color.css(): String = "#" + (toArgb() and 0xffffff).toString(16).padStart(6, '0')
 
@@ -172,17 +179,22 @@ private data class SearchCopy(
     val defaultEngine: String,
     val bookmarks: String,
     val omnibox: String,
+    val mode: String,
 )
 
 private data class SearchPage(val engine: String, val colors: String, val motion: Boolean, val copy: SearchCopy)
 
-private class SearchAssets(context: Context) {
+private class SearchAssets(private val context: Context) {
     private val template = context.assets.open("$ASSETS/index.html").bufferedReader().use { it.readText() }
     private val css = context.assets.open("$ASSETS/styles.css").bufferedReader().use { it.readText() }
     private val script = context.assets.open("$ASSETS/script.js").bufferedReader().use { it.readText() }
     private val mark = context.assets.open("$ASSETS/assets/velunara-mark.svg").use {
         "data:image/svg+xml;base64," + Base64.encodeToString(it.readBytes(), Base64.NO_WRAP)
     }
+
+    private val providers = allProviders(context)
+
+    fun isProviderId(id: String): Boolean = providers.any { it.index.toString() == id }
 
     fun document(page: SearchPage): String {
         val stylesheet = css.replace("{{colors}}", page.colors)
@@ -192,7 +204,7 @@ private class SearchAssets(context: Context) {
                 append(TextUtils.htmlEncode(page.copy.defaultEngine))
                 append("</option>")
             }
-            homeEngines.forEach { engine ->
+            providers.forEach { engine ->
                 val id = engine.index.toString()
                 val selected = if (id == page.engine) " selected" else ""
                 append("<option value=\"$id\"$selected>${TextUtils.htmlEncode(engine.name)}</option>")
@@ -206,6 +218,7 @@ private class SearchAssets(context: Context) {
             .replace("{{engineLabel}}", TextUtils.htmlEncode(page.copy.engine))
             .replace("{{bookmarksLabel}}", TextUtils.htmlEncode(page.copy.bookmarks))
             .replace("{{omniboxLabel}}", TextUtils.htmlEncode(page.copy.omnibox))
+            .replace("{{mode}}", TextUtils.htmlEncode(page.copy.mode))
             .replace("{{engineOptions}}", options)
             .replace("{{mark}}", mark)
             .replace("{{styleHash}}", hash(stylesheet))
@@ -323,9 +336,7 @@ private class SearchView(context: Context, private val assets: SearchAssets) : G
     }
 
     private fun handleAction(uri: Uri) {
-        val engine = uri.getQueryParameter("id")?.takeIf { id ->
-            homeEngines.any { it.index.toString() == id }
-        }
+        val engine = uri.getQueryParameter("id")?.takeIf(assets::isProviderId)
         when (uri.path) {
             "/bookmarks" -> onBookmarks()
             "/omnibox" -> onOmnibox()
