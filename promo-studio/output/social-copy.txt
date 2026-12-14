@@ -1,0 +1,4 @@
+ES: Velunara es un navegador Android independiente con GeckoView, Material 3 Expressive y controles de privacidad locales. Descarga v1.2.13: https://github.com/KoalaSan/Velunara/releases
+EN: Velunara is an independent Android browser with GeckoView, Material 3 Expressive and local privacy controls. Download v1.2.13: https://github.com/KoalaSan/Velunara/releases
+
+#Velunara #Android #Privacy #GeckoView #Material3 #OpenSource
