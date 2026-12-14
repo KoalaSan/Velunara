@@ -59,7 +59,7 @@ private val engineKeys = setOf(
 )
 
 @Composable
-internal fun VelunaraSearchHome(
+internal fun VelunaraSearchHomeLegacy(
     onSearch: (String) -> Unit,
     onOpenBookmarks: () -> Unit,
     fallback: @Composable () -> Unit,
