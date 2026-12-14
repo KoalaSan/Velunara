@@ -20,6 +20,10 @@ scratch/
 *.zip
 !resource-packs/*.zip
 *.keystore
+# Shared DEBUG signing keystore (password "android"): committed so CI builds keep the
+# same certificate as locally built APKs and can be installed as updates. Never put a
+# release keystore here.
+!app/debug.keystore
 *.jks
 .gsd/
 .agents/
