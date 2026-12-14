@@ -10,12 +10,15 @@ object SiteDomainRules {
 
     @Volatile
     private var psl: PublicSuffixList? = null
+    private val pslLock = Any()
 
     private fun getPsl(): PublicSuffixList? {
-        if (psl == null) {
+        psl?.let { return it }
+        synchronized(pslLock) {
+            psl?.let { return it }
             val ctx = try { com.velunara.browser.VelunaraApplication.instance } catch (_: Throwable) { null }
             if (ctx != null) {
-                psl = PublicSuffixList(ctx)
+                return PublicSuffixList(ctx).also { psl = it }
             }
         }
         return psl
@@ -40,7 +43,11 @@ object SiteDomainRules {
         } catch (_: Throwable) {
             return normalizedHost
         }
-        if (domainCache.size >= DOMAIN_CACHE_MAX) domainCache.clear()
+        if (domainCache.size >= DOMAIN_CACHE_MAX) {
+            // Evict one entry instead of clearing the whole cache. This keeps domain lookups
+            // warm during a burst of navigations and avoids a synchronized cache-miss storm.
+            domainCache.keys.firstOrNull()?.let(domainCache::remove)
+        }
         domainCache[normalizedHost] = resolved
         return resolved
     }

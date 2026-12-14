@@ -132,7 +132,12 @@ class VelunaraWebExtensionDelegate(private val context: Context) : WebExtensionD
         onPermissionsGranted: (PermissionPromptResponse) -> Unit
     ) {
         val name = nameOf(extension)
-        if (VelunaraExtensionManager.shouldAutoConfirm(extension.id, name)) {
+        // Curated one-tap installs may skip the ordinary permission dialog only when they do not
+        // request data-collection permissions. Those permissions always require an explicit user
+        // decision, even for an otherwise trusted extension.
+        if (dataCollectionPermissions.isEmpty() &&
+            VelunaraExtensionManager.shouldAutoConfirm(extension.id, name)
+        ) {
             Log.i(TAG, "Auto-granting permissions for 1-tap/curated extension install ${extension.id}")
             onPermissionsGranted(PermissionPromptResponse(true, true, true))
             return
