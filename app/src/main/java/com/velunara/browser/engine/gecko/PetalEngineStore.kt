@@ -767,7 +767,8 @@ object VelunaraEngineStore {
         url: String,
         title: String = "",
         isIncognito: Boolean = false,
-        select: Boolean = false
+        select: Boolean = false,
+        skipLoading: Boolean = false
     ): Pair<mozilla.components.browser.state.state.TabSessionState, mozilla.components.concept.engine.EngineSession> {
         val eng = getEngine(context)
         val st = getStore(context)
@@ -787,7 +788,7 @@ object VelunaraEngineStore {
             mozilla.components.browser.state.action.EngineAction.LinkEngineSessionAction(
                 tabId = tabId,
                 engineSession = session,
-                skipLoading = false
+                skipLoading = skipLoading
             )
         )
         return Pair(tabState.copy(engineState = tabState.engineState.copy(engineSession = session)), session)

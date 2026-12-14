@@ -1361,18 +1361,19 @@ class MainActivity : FragmentActivity(), BrowserController {
             }
             Intent.ACTION_VIEW -> {
                 if (!data.isNullOrBlank()) {
-                    val hasCustomTabSession = intent.hasExtra("android.support.customtabs.extra.SESSION")
-                    val forceFullBrowser = intent.getBooleanExtra("velunara_force_full_browser", false)
-                    val customTabsEnabled = sp.getBoolean("sp_custom_tabs_enabled", true)
-                    if (hasCustomTabSession && !forceFullBrowser && customTabsEnabled) {
+                    val customTabUrl = com.velunara.browser.customtabs.VelunaraCustomTabActivity.webUrl(data)
+                    if (customTabUrl != null &&
+                        intent.hasExtra(androidx.browser.customtabs.CustomTabsIntent.EXTRA_SESSION) &&
+                        !intent.getBooleanExtra("velunara_force_full_browser", false) &&
+                        sp.getBoolean("sp_custom_tabs_enabled", true)
+                    ) {
                         val customTabIntent = Intent(intent).apply {
                             setClass(this@MainActivity, com.velunara.browser.customtabs.VelunaraCustomTabActivity::class.java)
-                            component = android.content.ComponentName(
-                                this@MainActivity,
-                                com.velunara.browser.customtabs.VelunaraCustomTabActivity::class.java
-                            )
-                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
                         }
+                        // A recreated MainActivity must not dispatch the already opened Custom Tab.
+                        intent.removeExtra(androidx.browser.customtabs.CustomTabsIntent.EXTRA_SESSION)
+                        intent.action = Intent.ACTION_MAIN
                         startActivity(customTabIntent)
                         if (!com.velunara.browser.unit.VelunaraBrowserUtils.isLiveSessionActive()) {
                             finish()

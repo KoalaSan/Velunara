@@ -2709,5 +2709,17 @@ Velunara does not run a server that collects your browsing data. Third-party ser
     <string name="settings_motion_blur_title">Motion blur engine</string>
     <string name="settings_motion_blur_badge">PHYSICS</string>
     <string name="settings_motion_blur_subtitle">Velocity-scaled kinetic smearing</string>
+    <string name="custom_tab_load_failed">Could not open this page</string>
+    <string name="custom_tab_error_dns">The site address could not be resolved. Check the address or your DNS connection.</string>
+    <string name="custom_tab_error_timeout">The site took too long to respond.</string>
+    <string name="custom_tab_error_redirect">The site is stuck in a redirect loop.</string>
+    <string name="custom_tab_error_session">The browser engine lost its session. Reload to try again.</string>
+    <string name="custom_tab_error_tls">The certificate or TLS connection could not be verified.</string>
+    <string name="custom_tab_error_blocked">The browser refused to load this content for safety.</string>
+    <string name="custom_tab_error_network">Check your network connection and try again.</string>
+    <string name="custom_tab_error_generic">The browser could not load the page. Try reloading it.</string>
+    <string name="custom_tab_security_unknown">Connection security has not been confirmed.</string>
+    <string name="custom_tab_site_security">Site security</string>
+    <string name="custom_tab_mobile_site">Mobile site</string>
 </resources>
 

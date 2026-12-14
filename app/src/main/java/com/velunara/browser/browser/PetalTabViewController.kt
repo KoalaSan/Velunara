@@ -277,6 +277,11 @@ class VelunaraTabViewController private constructor(
     private var lastRecordedHistoryTitle: String? = null
 
     // Receives browser-relevant session updates without coupling the activity to GeckoView.
+    var onTopLevelLoadError: ((String?, org.mozilla.geckoview.WebRequestError) -> Unit)? = null
+    var onPageStarted: ((String) -> Unit)? = null
+    var onPageStopped: ((Boolean) -> Unit)? = null
+    var onPageSecurityChanged: ((Boolean) -> Unit)? = null
+    var onSessionFailure: (() -> Unit)? = null
     var onBrowserStateChanged: ((State) -> Unit)? = null
         set(value) {
             field = value
@@ -300,9 +305,9 @@ class VelunaraTabViewController private constructor(
             lastNavEventAt = android.os.SystemClock.uptimeMillis()
             dismissCrashErrorState()
             maybeDismissOfflineGame(url)
-            android.util.Log.d("VelunaraTabNav", "observer.onLocationChange: url=$url gesture=$hasUserGesture oldPageUrl=$pageUrl")
+            android.util.Log.d("VelunaraTabNav", "Location changed; user gesture=$hasUserGesture")
             if (isStaleInitialBlank(url)) {
-                android.util.Log.d("VelunaraTabNav", "ignoring initial about:blank while loading $pendingNavUrl")
+                android.util.Log.d("VelunaraTabNav", "Ignoring initial about:blank during navigation")
                 return
             }
             if (!url.equals("about:blank", ignoreCase = true)) {
@@ -671,6 +676,7 @@ class VelunaraTabViewController private constructor(
         }
         navUrls.clear(); navIndex = -1; navFallbackEligible = false
         currentScrollX = 0; currentScrollY = 0
+        currentSecurityInfo = null
         isSecure = pageUrl.startsWith("https://", ignoreCase = true)
         // Keep view hierarchy backgrounds transparent so SurfaceView's transparent region
         // punches through to GeckoView's hardware compositor surface. Setting an opaque background
@@ -728,7 +734,8 @@ class VelunaraTabViewController private constructor(
             val engineContent = gs.contentDelegate
             val crashCallback: () -> Unit = {
                 post {
-                    recoverCrashedSession()
+                    val failure = onSessionFailure
+                    if (failure != null) failure() else recoverCrashedSession()
                 }
             }
             if (engineContent !is VelunaraContentDelegateWrapper) {
@@ -762,7 +769,6 @@ class VelunaraTabViewController private constructor(
             // We explicitly forward all methods because Kotlin's `by` delegation drops Java default methods.
             val engineNavigation = gs.navigationDelegate
             val locationCallback: (String) -> Unit = { newUrl ->
-                android.util.Log.d("VelunaraTabNav", "ExternalSchemeNavigationDelegate: onLocationChanged -> $newUrl (current pageUrl=$pageUrl)")
                 val staleBlank = isStaleInitialBlank(newUrl)
                 if (!staleBlank && !newUrl.equals("about:blank", ignoreCase = true)) {
                     pendingNavUrl = null
@@ -821,8 +827,14 @@ class VelunaraTabViewController private constructor(
                 val act = resolveActivity(context)
                 act != null && com.velunara.browser.engine.gecko.VelunaraEngineBridge.handleExternalScheme(act, uri)
             }
-            val connectivityErrorCallback: (String?, Int) -> Unit = { failedUrl, code ->
-                VelunaraOfflineGameOverlay.nameForWebRequestCode(code)?.let { onEngineLoadError(failedUrl, it) }
+            val loadErrorCallback: (String?, org.mozilla.geckoview.WebRequestError) -> Unit = { failedUrl, error ->
+                val callback = onTopLevelLoadError
+                if (callback != null) {
+                    callback(failedUrl, error)
+                } else {
+                    VelunaraOfflineGameOverlay.nameForWebRequestCode(error.code)
+                        ?.let { onEngineLoadError(failedUrl, it) }
+                }
             }
             if (engineNavigation !is ExternalSchemeNavigationDelegate) {
                 val inner = engineNavigation ?: object : org.mozilla.geckoview.GeckoSession.NavigationDelegate {}
@@ -835,7 +847,7 @@ class VelunaraTabViewController private constructor(
                     onCanGoBackChanged = canGoBackCallback,
                     onCanGoForwardChanged = canGoForwardCallback,
                     handleExternal = externalSchemeCallback,
-                    onConnectivityError = connectivityErrorCallback
+                    onLoadFailure = loadErrorCallback
                 )
             } else {
                 // Re-bind: every callback must point at THIS view. Keeping the old view's lambdas
@@ -848,21 +860,23 @@ class VelunaraTabViewController private constructor(
                     canGoForwardCallback,
                     locationCallback,
                     externalSchemeCallback,
-                    connectivityErrorCallback
+                    loadErrorCallback
                 )
             }
 
             // Progress Delegate: keep Mozilla's engine delegate (page start/stop, progress, security)
             // and additionally capture GeckoSession.SessionState so the tab's back/forward history is tracked.
             val engineProgress = gs.progressDelegate
-            if (engineProgress is SessionStateCapturingProgressDelegate) {
-                engineProgress.onSecurity = { sec -> currentSecurityInfo = sec }
-            } else {
-                gs.progressDelegate = SessionStateCapturingProgressDelegate(
-                    engine = engineProgress,
-                    onSecurity = { sec -> currentSecurityInfo = sec }
-                )
+            val progressDelegate = (engineProgress as? SessionStateCapturingProgressDelegate)
+                ?: SessionStateCapturingProgressDelegate(engineProgress)
+            progressDelegate.onSecurity = { info ->
+                currentSecurityInfo = info
+                onPageSecurityChanged?.invoke(info.isSecure)
             }
+            progressDelegate.redactUrl = resolveActivity(context) is com.velunara.browser.customtabs.VelunaraCustomTabActivity
+            progressDelegate.onStart = { onPageStarted?.invoke(it) }
+            progressDelegate.onStop = { onPageStopped?.invoke(it) }
+            if (progressDelegate !== engineProgress) gs.progressDelegate = progressDelegate
 
             // Permission Delegate: Velunara takes sole ownership (GeckoEngineSession never installs one).
             // Use VelunaraPermissionDelegateWrapper with rebind so activitySupplier always points at
@@ -1137,6 +1151,7 @@ class VelunaraTabViewController private constructor(
             pageTitle = "Velunara Home"
             observedSession?.loadUrl("about:blank")
         } else {
+            compatibilityDesktopReloaded = isCompatibilityDesktopHost(targetUrl)
             applyPageSettings(targetUrl)
             pendingNavUrl = targetUrl
             pendingNavSince = android.os.SystemClock.uptimeMillis()
@@ -2211,7 +2226,9 @@ class VelunaraTabViewController private constructor(
         try {
             engineView.render(session)
         } catch (t: Throwable) {
-            android.util.Log.w("VelunaraTabViewController", "Could not (re)attach the engine session to the view", t)
+            val failure = onSessionFailure
+            if (failure != null) failure()
+            else android.util.Log.w("VelunaraTabViewController", "Could not (re)attach the engine session to the view", t)
         }
     }
 
@@ -2225,10 +2242,12 @@ class VelunaraTabViewController private constructor(
     override val tabId: String get() = boundTabId ?: ""
 
     @MainThread
-    override fun activate() {
+    override fun activate() = activate(selectInStore = true)
+
+    fun activate(selectInStore: Boolean) {
         active = true
         applySiteColorScheme(pageUrl)
-        tab?.let { VelunaraEngineStore.selectTab(appContext, it.id) }
+        if (selectInStore) tab?.let { VelunaraEngineStore.selectTab(appContext, it.id) }
         // SelectTabAction above is what tells WebExtensionSupport this is the active tab.
         // Same as SessionFeature.start() in Fenix: make sure the session is on screen.
         ensureSessionRendered()
@@ -2374,6 +2393,11 @@ class VelunaraTabViewController private constructor(
         observedSession = null
         tab = null
         predecessor = null
+        onTopLevelLoadError = null
+        onPageStarted = null
+        onPageStopped = null
+        onPageSecurityChanged = null
+        onSessionFailure = null
         onBrowserStateChanged = null
         attachedLifecycle?.removeObserver(engineLifecycleObserver)
         attachedLifecycle = null
@@ -2384,6 +2408,7 @@ class VelunaraTabViewController private constructor(
     }
 
     override fun onResume() {
+        ensureSessionRendered()
         try {
             engineView.onResume()
         } catch (_: Throwable) {}
@@ -2539,7 +2564,7 @@ private class ExternalSchemeNavigationDelegate(
     private var onCanGoBackChanged: ((Boolean) -> Unit)? = null,
     private var onCanGoForwardChanged: ((Boolean) -> Unit)? = null,
     private var handleExternal: (String) -> Boolean,
-    private var onConnectivityError: ((String?, Int) -> Unit)? = null
+    private var onLoadFailure: ((String?, org.mozilla.geckoview.WebRequestError) -> Unit)? = null
 ) : org.mozilla.geckoview.GeckoSession.NavigationDelegate, VelunaraOwnedDelegate {
 
     fun updateDependencies(
@@ -2550,7 +2575,7 @@ private class ExternalSchemeNavigationDelegate(
         newOnCanGoForward: ((Boolean) -> Unit)? = null,
         newOnLocationChanged: ((String) -> Unit)? = null,
         newHandleExternal: ((String) -> Boolean)? = null,
-        newOnConnectivityError: ((String?, Int) -> Unit)? = null
+        newOnLoadFailure: ((String?, org.mozilla.geckoview.WebRequestError) -> Unit)? = null
     ) {
         context = newContext
         currentUrlSupplier = newUrlSupplier
@@ -2559,7 +2584,7 @@ private class ExternalSchemeNavigationDelegate(
         if (newOnCanGoForward != null) onCanGoForwardChanged = newOnCanGoForward
         if (newOnLocationChanged != null) onLocationChanged = newOnLocationChanged
         if (newHandleExternal != null) handleExternal = newHandleExternal
-        if (newOnConnectivityError != null) onConnectivityError = newOnConnectivityError
+        onLoadFailure = newOnLoadFailure
     }
 
     private var lastUnwrappedUrl: String? = null
@@ -2571,7 +2596,7 @@ private class ExternalSchemeNavigationDelegate(
         perms: MutableList<org.mozilla.geckoview.GeckoSession.PermissionDelegate.ContentPermission>,
         hasUserGesture: Boolean
     ) {
-        android.util.Log.d("VelunaraTabNav", "ExternalSchemeNavigationDelegate: onLocationChange (4-arg): url=$url gesture=$hasUserGesture")
+        android.util.Log.d("VelunaraTabNav", "Gecko location changed; user gesture=$hasUserGesture")
         if (!url.isNullOrBlank()) {
             val now = android.os.SystemClock.uptimeMillis()
             val canUnwrap = !(url.equals(lastUnwrappedUrl, ignoreCase = true) && now - lastUnwrappedAtMs < 5_000L)
@@ -2582,7 +2607,7 @@ private class ExternalSchemeNavigationDelegate(
                 if (unbouncedUrl != null && !unbouncedUrl.equals(url, ignoreCase = true)) {
                     lastUnwrappedUrl = url
                     lastUnwrappedAtMs = now
-                    android.util.Log.i("VelunaraTabNav", "Bounce Tracking detected: bypassing $url -> $unbouncedUrl")
+                    android.util.Log.i("VelunaraTabNav", "Unwrapped a tracking redirect")
                     loadReplacingHistory(session, unbouncedUrl)
                     return
                 }
@@ -2593,7 +2618,7 @@ private class ExternalSchemeNavigationDelegate(
                 if (deAmpUrl != null && !deAmpUrl.equals(url, ignoreCase = true)) {
                     lastUnwrappedUrl = url
                     lastUnwrappedAtMs = now
-                    android.util.Log.i("VelunaraTabNav", "De-AMP triggered: redirecting $url -> $deAmpUrl")
+                    android.util.Log.i("VelunaraTabNav", "Unwrapped an AMP redirect")
                     loadReplacingHistory(session, deAmpUrl)
                     return
                 }
@@ -2654,9 +2679,12 @@ private class ExternalSchemeNavigationDelegate(
         uri: String?,
         error: org.mozilla.geckoview.WebRequestError
     ): org.mozilla.geckoview.GeckoResult<String>? {
-        android.util.Log.d("VelunaraTabNav", "ExternalSchemeNavigationDelegate: onLoadError uri=$uri error=${error.code}")
-        com.velunara.browser.logger.VelunaraLiveLogEngine.logLoadError(uri, error.code, error.category)
-        try { onConnectivityError?.invoke(uri, error.code) } catch (_: Throwable) {}
+        android.util.Log.d("VelunaraTabNav", "ExternalSchemeNavigationDelegate: onLoadError category=${error.category} code=${error.code}")
+        val loggedUri = uri.takeUnless {
+            resolveActivity() is com.velunara.browser.customtabs.VelunaraCustomTabActivity
+        }
+        com.velunara.browser.logger.VelunaraLiveLogEngine.logLoadError(loggedUri, error.code, error.category)
+        try { onLoadFailure?.invoke(uri, error) } catch (_: Throwable) {}
         if (uri != null && uri.startsWith("https://", ignoreCase = true)) {
             val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
             val httpsOnly = sp.getBoolean("sp_https_only", sp.getBoolean("profileStandard_httpsOnly", false))
@@ -2715,7 +2743,7 @@ private class ExternalSchemeNavigationDelegate(
         session: org.mozilla.geckoview.GeckoSession,
         uri: String
     ): org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession>? {
-        android.util.Log.d("VelunaraTabNav", "ExternalSchemeNavigationDelegate: onNewSession uri=$uri")
+        android.util.Log.d("VelunaraTabNav", "Gecko requested a new window")
         try {
             val engineResult = engine.onNewSession(session, uri)
             if (engineResult != null) {
@@ -2774,7 +2802,7 @@ private class ExternalSchemeNavigationDelegate(
         request: org.mozilla.geckoview.GeckoSession.NavigationDelegate.LoadRequest
     ): org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.AllowOrDeny>? {
         val uri = request.uri
-        android.util.Log.d("VelunaraTabNav", "ExternalSchemeNavigationDelegate: onLoadRequest uri=$uri target=${request.target}")
+        android.util.Log.d("VelunaraTabNav", "Load request; target=${request.target}, redirect=${request.isRedirect}")
 
         val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
         if (handleExternal(uri)) {
@@ -2866,11 +2894,15 @@ private class SessionStateCapturingProgressDelegate(
     @Volatile var onSecurity: ((org.mozilla.geckoview.GeckoSession.ProgressDelegate.SecurityInformation) -> Unit)? = null
 ) : org.mozilla.geckoview.GeckoSession.ProgressDelegate, VelunaraOwnedDelegate {
 
+    var redactUrl = false
+    var onStart: ((String) -> Unit)? = null
+    var onStop: ((Boolean) -> Unit)? = null
+
     override fun onPageStart(session: org.mozilla.geckoview.GeckoSession, url: String) {
+        onStart?.invoke(url)
         com.velunara.browser.logger.VelunaraLiveLogEngine.isLoading = true
         com.velunara.browser.logger.VelunaraLiveLogEngine.firstContentfulPaint = false
-        com.velunara.browser.logger.VelunaraLiveLogEngine.currentUrl = url
-        com.velunara.browser.logger.VelunaraLiveLogEngine.logNav("PageStart", url)
+        com.velunara.browser.logger.VelunaraLiveLogEngine.logNav("PageStart", url.takeUnless { redactUrl })
         try {
             engine?.onPageStart(session, url)
         } catch (t: Throwable) {
@@ -2879,9 +2911,10 @@ private class SessionStateCapturingProgressDelegate(
     }
 
     override fun onPageStop(session: org.mozilla.geckoview.GeckoSession, success: Boolean) {
+        onStop?.invoke(success)
         com.velunara.browser.logger.VelunaraLiveLogEngine.isLoading = false
         com.velunara.browser.logger.VelunaraLiveLogEngine.lastPageStopTimeMs = System.currentTimeMillis()
-        val currentStopUrl = com.velunara.browser.logger.VelunaraLiveLogEngine.currentUrl ?: ""
+        val currentStopUrl = com.velunara.browser.logger.VelunaraLiveLogEngine.currentUrl.takeUnless { redactUrl }
         com.velunara.browser.logger.VelunaraLiveLogEngine.logNav("PageStop", currentStopUrl, "success=$success")
         com.velunara.browser.logger.VelunaraLiveLogEngine.checkBlankPageCondition(2000L)
         try {

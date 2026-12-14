@@ -2701,4 +2701,16 @@ Velunara no opera un servidor que recopile tus datos de navegación. Los servici
     <string name="settings_motion_blur_title">Motor de desenfoque de movimiento</string>
     <string name="settings_motion_blur_badge">FÍSICA</string>
     <string name="settings_motion_blur_subtitle">Desenfoque cinético ajustado a la velocidad</string>
+    <string name="custom_tab_load_failed">No se pudo abrir esta página</string>
+    <string name="custom_tab_error_dns">No se pudo resolver el dominio. Comprueba la dirección o la conexión DNS.</string>
+    <string name="custom_tab_error_timeout">El sitio tardó demasiado en responder.</string>
+    <string name="custom_tab_error_redirect">El sitio está atrapado en un bucle de redirecciones.</string>
+    <string name="custom_tab_error_session">El motor del navegador perdió la sesión. Recarga para volver a intentarlo.</string>
+    <string name="custom_tab_error_tls">No se pudo verificar el certificado o la conexión TLS.</string>
+    <string name="custom_tab_error_blocked">El navegador bloqueó este contenido por seguridad.</string>
+    <string name="custom_tab_error_network">Comprueba tu conexión de red y vuelve a intentarlo.</string>
+    <string name="custom_tab_error_generic">El navegador no pudo cargar la página. Intenta recargarla.</string>
+    <string name="custom_tab_security_unknown">Aún no se ha confirmado la seguridad de la conexión.</string>
+    <string name="custom_tab_site_security">Seguridad del sitio</string>
+    <string name="custom_tab_mobile_site">Sitio móvil</string>
 </resources>

@@ -754,7 +754,8 @@
             android:taskAffinity="com.velunara.browser.customtab"
             android:documentLaunchMode="intoExisting"
             android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
-            android:exported="true">
+            android:exported="false"
+            android:excludeFromRecents="true">
         </activity>
 
         <!-- Einstellungs-Activities -->

@@ -12,21 +12,22 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
-import android.view.ViewGroup
+import android.view.View
 import android.widget.FrameLayout
+import org.mozilla.geckoview.WebRequestError
+import com.velunara.browser.engine.gecko.VelunaraEngineStore
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -41,25 +42,19 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.zIndex
 import androidx.preference.PreferenceManager
 import com.velunara.browser.R
 import com.velunara.browser.activity.MainActivity
 import com.velunara.browser.browser.VelunaraTabViewController
 import com.velunara.browser.compose.composable.VelunaraRefreshBarState
-import mozilla.components.feature.customtabs.createCustomTabConfigFromIntent
-import mozilla.components.feature.customtabs.getConfiguredColorSchemeParams
-import mozilla.components.feature.customtabs.getToolbarBackgroundColor
 import com.velunara.browser.ui.components.VelunaraPullRefreshIndicator
 import com.velunara.browser.ui.components.VelunaraPullRefreshNativeTheme
 import com.velunara.browser.ui.containment.isLiquidGlassEnabled
 import com.velunara.browser.ui.containment.liquidGlassChrome
 import com.velunara.browser.ui.containment.velunaraGroupSurfaceColor
-import com.velunara.browser.ui.theme.AppFont
 import com.velunara.browser.ui.theme.ColorStyle
 import com.velunara.browser.ui.theme.VelunaraExpressiveTheme
 import com.velunara.browser.ui.theme.defaultPaletteId
@@ -75,10 +70,13 @@ import com.velunara.browser.view.VelunaraToast
 class VelunaraCustomTabActivity : ComponentActivity() {
 
     private var tabSurface: VelunaraTabViewController? = null
-    private var customTabId: String? = null
+    private var tabContainer: FrameLayout? = null
+    private var sessionFailed = false
     private var currentUrlState by mutableStateOf("about:blank")
     private var currentTitleState by mutableStateOf("")
-    private var isSecureState by mutableStateOf(false)
+    private var isSecureState by mutableStateOf<Boolean?>(null)
+    private var loadError by mutableStateOf<Int?>(null)
+    private var loading by mutableStateOf(true)
     private var progressState by mutableStateOf(0)
     private var isDesktopModeState by mutableStateOf(false)
 
@@ -86,40 +84,31 @@ class VelunaraCustomTabActivity : ComponentActivity() {
     private val refreshState = VelunaraRefreshBarState()
 
     // CustomTabsIntent customizations
-    private var customToolbarColor: Color? = null
-    private var customCloseButtonBitmap: Bitmap? = null
+    private var customToolbarColor by mutableStateOf<Color?>(null)
+    private var customCloseButtonBitmap by mutableStateOf<Bitmap?>(null)
     private var isIncognitoCustomTab: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // "Custom Tabs" setting (sp_custom_tabs_enabled): when off, open the link in the full browser instead.
-        val customTabsEnabled = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
-            .getBoolean("sp_custom_tabs_enabled", true)
-        if (!customTabsEnabled) {
-            val fallbackUrl = extractUrlFromIntent(intent)
-            val forward = android.content.Intent(
-                android.content.Intent.ACTION_VIEW,
-                android.net.Uri.parse(fallbackUrl)
-            ).apply {
-                setClass(this@VelunaraCustomTabActivity, com.velunara.browser.activity.MainActivity::class.java)
-                addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            startActivity(forward)
+        val targetUrl = webUrl(savedInstanceState?.getString(STATE_URL)) ?: webUrl(intent.dataString)
+        if (targetUrl == null) {
             finish()
+            return
+        }
+        parseCustomTabsIntentExtras(intent)
+        if (!PreferenceManager.getDefaultSharedPreferences(this)
+                .getBoolean("sp_custom_tabs_enabled", true)) {
+            currentUrlState = targetUrl
+            openInVelunaraBrowser()
             return
         }
 
         com.velunara.browser.unit.VelunaraAndroidUtils.initTheme(this)
-
-        parseCustomTabsIntentExtras(intent)
         if (isIncognitoCustomTab) {
             com.velunara.browser.compose.incognito.VelunaraIncognitoSessionManager.enableIncognitoSecurity(this)
         }
-
-        val targetUrl = extractUrlFromIntent(intent)
         currentUrlState = targetUrl
-        isSecureState = targetUrl.startsWith("https://", ignoreCase = true)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -154,6 +143,7 @@ class VelunaraCustomTabActivity : ComponentActivity() {
                             title = currentTitleState,
                             isSecure = isSecureState,
                             progress = progressState,
+                            loading = loading,
                             isDesktopMode = isDesktopModeState,
                             customBgColor = customToolbarColor,
                             customCloseIcon = customCloseButtonBitmap,
@@ -163,9 +153,7 @@ class VelunaraCustomTabActivity : ComponentActivity() {
                                 isDesktopModeState = newState
                                 tabSurface?.setDesktopMode(newState)
                             },
-                            onReload = {
-                                tabSurface?.reload()
-                            },
+                            onReload = ::retryOrReload,
                             onShare = { shareCurrentUrl() },
                             onCopyUrl = { copyCurrentUrl() },
                             onOpenInVelunara = { openInVelunaraBrowser() }
@@ -183,60 +171,29 @@ class VelunaraCustomTabActivity : ComponentActivity() {
                         // SwipeRefreshFeature, so it supplies pull-to-refresh and its spinner itself.
                         AndroidView(
                             factory = { ctx ->
-                                FrameLayout(ctx).also { p2r ->
-                                    val tabId = "tab_custom_${System.currentTimeMillis()}"
-                                    val sessionPair = com.velunara.browser.engine.gecko.VelunaraEngineStore.createTabSession(
-                                        context = ctx,
-                                        tabId = tabId,
-                                        url = "about:blank",
-                                        title = "",
-                                        isIncognito = isIncognitoCustomTab,
-                                        select = false
-                                    )
-                                    val surface = VelunaraTabViewController(ctx).also { sfc ->
-                                        customTabId = tabId
-                                        refreshState.nativeLayout = sfc
-                                        sfc.bindTab(sessionPair.first)
-                                        sfc.attachLifecycle(this@VelunaraCustomTabActivity)
-                                        sfc.activate()
-                                        sfc.onBrowserStateChanged = { state ->
-                                            currentUrlState = state.url
-                                            currentTitleState = state.title
-                                            progressState = state.progress
-                                            isSecureState = state.isSecure
-                                            if (state.progress >= 100 || !state.loading) {
-                                                refreshState.isRefreshing = false
-                                                refreshState.pullProgress = 0f
-                                            }
-                                        }
-                                        sfc.onPullProgress = { p ->
-                                            refreshState.pullProgress = p
-                                        }
-                                        sfc.onRefreshStateChanged = { r ->
-                                            refreshState.isRefreshing = r
-                                            if (!r) refreshState.pullProgress = 0f
-                                        }
-                                        val customTabEtpEnabled = PreferenceManager.getDefaultSharedPreferences(ctx)
-                                            .getBoolean("sp_custom_tabs_etp", true)
-                                        if (customTabEtpEnabled) sfc.setTrackingProtection(true)
-                                        sfc.layoutParams = FrameLayout.LayoutParams(
-                                            ViewGroup.LayoutParams.MATCH_PARENT,
-                                            ViewGroup.LayoutParams.MATCH_PARENT
-                                        )
-                                        tabSurface = sfc
-                                        if (targetUrl.isNotBlank() && !targetUrl.equals("about:blank", ignoreCase = true)) {
-                                            sfc.loadUrl(targetUrl)
-                                        }
-                                    }
-                                    p2r.addView(surface)
-                                    p2r.layoutParams = FrameLayout.LayoutParams(
-                                        ViewGroup.LayoutParams.MATCH_PARENT,
-                                        ViewGroup.LayoutParams.MATCH_PARENT
-                                    )
+                                FrameLayout(ctx).also {
+                                    tabContainer = it
+                                    createSurface(it, currentUrlState)
                                 }
                             },
+                            update = { it.visibility = if (loadError == null) View.VISIBLE else View.INVISIBLE },
                             modifier = Modifier.fillMaxSize()
                         )
+
+                        loadError?.let { error ->
+                            Column(
+                                modifier = Modifier.align(Alignment.Center)
+                                    .padding(horizontal = 24.dp, vertical = 16.dp)
+                                    .verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Text(stringResource(R.string.custom_tab_load_failed), style = VelunaraText.sheetTitle)
+                                Text(stringResource(error), style = MaterialTheme.typography.bodyMedium)
+                                Button(onClick = ::retryOrReload) {
+                                    Text(stringResource(R.string.ui_reload))
+                                }
+                            }
+                        }
 
                         VelunaraPullRefreshNativeTheme(refreshState.nativeLayout)
                         VelunaraPullRefreshIndicator(
@@ -250,8 +207,103 @@ class VelunaraCustomTabActivity : ComponentActivity() {
         }
     }
 
+    private fun createSurface(container: FrameLayout, url: String) {
+        releaseSurface()
+        resetNavigation(url)
+        val (tab, _) = VelunaraEngineStore.createTabSession(
+            context = this,
+            tabId = "tab_custom_${java.util.UUID.randomUUID()}",
+            url = url,
+            isIncognito = isIncognitoCustomTab,
+            skipLoading = true
+        )
+        val surface = VelunaraTabViewController(container.context)
+        tabSurface = surface
+        refreshState.nativeLayout = surface
+        surface.onBrowserStateChanged = { state ->
+            if (loadError == null) webUrl(state.url)?.let { currentUrlState = it }
+            currentTitleState = state.title
+            progressState = state.progress
+            if (!state.loading) {
+                refreshState.isRefreshing = false
+                refreshState.pullProgress = 0f
+            }
+        }
+        surface.onPageStarted = { startedUrl ->
+            webUrl(startedUrl)?.let(::resetNavigation)
+        }
+        surface.onPageStopped = { success ->
+            loading = false
+            if (!success) android.util.Log.d(LOG_TAG, "Gecko reported an unsuccessful page stop")
+        }
+        surface.onPageSecurityChanged = { secure ->
+            if (loadError == null) isSecureState = secure
+        }
+        surface.onTopLevelLoadError = { failedUrl, error ->
+            webUrl(failedUrl)?.let { currentUrlState = it }
+            currentTitleState = ""
+            isSecureState = null
+            loading = false
+            loadError = loadErrorMessage(error)
+            android.util.Log.w(LOG_TAG, "Navigation failed: category=${error.category} code=${error.code}")
+        }
+        surface.onSessionFailure = {
+            android.util.Log.w(LOG_TAG, "Gecko content session terminated")
+            sessionFailed = true
+            loadError = R.string.custom_tab_error_session
+            loading = false
+            isSecureState = null
+        }
+        surface.onPullProgress = { refreshState.pullProgress = it }
+        surface.onRefreshStateChanged = {
+            refreshState.isRefreshing = it
+            if (!it) refreshState.pullProgress = 0f
+        }
+        container.addView(surface, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+        surface.bindTab(tab)
+        surface.attachLifecycle(this)
+        surface.activate(selectInStore = false)
+        if (PreferenceManager.getDefaultSharedPreferences(this).getBoolean("sp_custom_tabs_etp", true)) {
+            surface.setTrackingProtection(true)
+        }
+        surface.loadUrl(url)
+    }
+
+    private fun resetNavigation(url: String) {
+        currentUrlState = url
+        currentTitleState = ""
+        isSecureState = null
+        loadError = null
+        progressState = 0
+        loading = true
+    }
+
+    private fun releaseSurface() {
+        tabSurface?.destroy()
+        tabContainer?.removeAllViews()
+        tabSurface = null
+        refreshState.nativeLayout = null
+        sessionFailed = false
+    }
+
+    private fun retryOrReload() {
+        val surface = tabSurface ?: return
+        val url = currentUrlState
+        when {
+            sessionFailed -> tabContainer?.let { createSurface(it, url) }
+            loadError != null -> {
+                resetNavigation(url)
+                surface.loadUrl(url)
+            }
+            else -> surface.reload()
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        val url = webUrl(intent.dataString) ?: return
         setIntent(intent)
         val wasIncognito = isIncognitoCustomTab
         parseCustomTabsIntentExtras(intent)
@@ -260,33 +312,17 @@ class VelunaraCustomTabActivity : ComponentActivity() {
         } else {
             com.velunara.browser.compose.incognito.VelunaraIncognitoSessionManager.disableIncognitoSecurity(this)
         }
-        val targetUrl = extractUrlFromIntent(intent)
-        if (wasIncognito != isIncognitoCustomTab && tabSurface != null) {
-            val prevId = customTabId
-            tabSurface?.destroy()
-            if (prevId != null) {
-                com.velunara.browser.engine.gecko.VelunaraEngineStore.removeTab(this, prevId)
-            }
-            val newTabId = "tab_custom_${System.currentTimeMillis()}"
-            customTabId = newTabId
-            val pair = com.velunara.browser.engine.gecko.VelunaraEngineStore.createTabSession(
-                context = this,
-                tabId = newTabId,
-                url = targetUrl.ifBlank { "about:blank" },
-                title = "",
-                isIncognito = isIncognitoCustomTab,
-                select = false
-            )
-            tabSurface?.let {
-                it.bindTab(pair.first)
-                it.activate()
-            }
+        if (wasIncognito != isIncognitoCustomTab || sessionFailed) {
+            tabContainer?.let { createSurface(it, url) }
+        } else {
+            resetNavigation(url)
+            tabSurface?.loadUrl(url)
         }
-        if (targetUrl.isNotBlank() && !targetUrl.equals("about:blank", ignoreCase = true)) {
-            currentUrlState = targetUrl
-            isSecureState = targetUrl.startsWith("https://", ignoreCase = true)
-            tabSurface?.loadUrl(targetUrl)
-        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (!isIncognitoCustomTab) outState.putString(STATE_URL, currentUrlState)
     }
 
     override fun onResume() {
@@ -295,7 +331,6 @@ class VelunaraCustomTabActivity : ComponentActivity() {
             com.velunara.browser.compose.incognito.VelunaraIncognitoSessionManager.enableIncognitoSecurity(this)
         }
         super.onResume()
-        updateCurrentUrlAndTitle()
     }
 
     override fun onPause() {
@@ -313,10 +348,8 @@ class VelunaraCustomTabActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        tabSurface?.destroy()
-        tabSurface = null
-        customTabId?.let { com.velunara.browser.engine.gecko.VelunaraEngineStore.removeTab(this, it) }
-        customTabId = null
+        releaseSurface()
+        tabContainer = null
         super.onDestroy()
     }
 
@@ -342,34 +375,8 @@ class VelunaraCustomTabActivity : ComponentActivity() {
         } catch (_: Throwable) {}
     }
 
-    private fun extractUrlFromIntent(intent: Intent?): String {
-        if (intent == null) return "about:blank"
-        val dataUri = intent.data
-        if (dataUri != null) {
-            val uriStr = dataUri.toString()
-            if (uriStr.isNotBlank()) return uriStr
-        }
-        val extraUrl = intent.getStringExtra(Intent.EXTRA_TEXT)
-            ?: intent.getStringExtra("url")
-        return extraUrl?.takeIf { it.isNotBlank() } ?: "about:blank"
-    }
-
-    private fun updateCurrentUrlAndTitle() {
-        val state = tabSurface?.currentState() ?: return
-        val url = state.url
-        if (url.isNotBlank()) {
-            currentUrlState = url
-            isSecureState = state.isSecure
-        }
-        val title = state.title
-        if (title.isNotBlank()) {
-            currentTitleState = title
-        }
-    }
-
     private fun shareCurrentUrl() {
-        val urlToShare = currentUrlState.takeIf { it.isNotBlank() && !it.equals("about:blank", ignoreCase = true) }
-            ?: tabSurface?.url ?: return
+        val urlToShare = webUrl(currentUrlState) ?: return
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, urlToShare)
@@ -379,8 +386,7 @@ class VelunaraCustomTabActivity : ComponentActivity() {
     }
 
     private fun copyCurrentUrl() {
-        val urlToCopy = currentUrlState.takeIf { it.isNotBlank() && !it.equals("about:blank", ignoreCase = true) }
-            ?: tabSurface?.url ?: return
+        val urlToCopy = webUrl(currentUrlState) ?: return
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         val clip = ClipData.newPlainText("URL", urlToCopy)
         clipboard?.setPrimaryClip(clip)
@@ -388,13 +394,11 @@ class VelunaraCustomTabActivity : ComponentActivity() {
     }
 
     private fun openInVelunaraBrowser() {
-        val urlToOpen = tabSurface?.url?.takeIf { it.isNotBlank() && !it.equals("about:blank", ignoreCase = true) }
-            ?: currentUrlState.takeIf { it.isNotBlank() && !it.equals("about:blank", ignoreCase = true) }
-            ?: "about:blank"
-
+        val urlToOpen = webUrl(currentUrlState) ?: return
         val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(urlToOpen)).apply {
             component = ComponentName(this@VelunaraCustomTabActivity, MainActivity::class.java)
             putExtra("velunara_force_full_browser", true)
+            putExtra(com.velunara.browser.activity.VelunaraQuickSearchActivity.EXTRA_OPEN_IN_NEW_TAB, true)
             if (isIncognitoCustomTab) {
                 putExtra("com.velunara.browser.extra.OPEN_PRIVATE_TAB", true)
             }
@@ -402,6 +406,19 @@ class VelunaraCustomTabActivity : ComponentActivity() {
         }
         startActivity(browserIntent)
         finish()
+    }
+
+    companion object {
+        private const val LOG_TAG = "VelunaraCustomTab"
+        private const val STATE_URL = "custom_tab_url"
+
+        fun webUrl(value: String?): String? {
+            val uri = value?.let(Uri::parse) ?: return null
+            return value.takeIf {
+                (uri.scheme.equals("https", true) || uri.scheme.equals("http", true)) &&
+                    !uri.host.isNullOrBlank()
+            }
+        }
     }
 
     override fun onRequestPermissionsResult(
@@ -431,12 +448,26 @@ class VelunaraCustomTabActivity : ComponentActivity() {
     }
 }
 
+private fun loadErrorMessage(error: WebRequestError): Int = when {
+    error.code == WebRequestError.ERROR_UNKNOWN_HOST -> R.string.custom_tab_error_dns
+    error.code == WebRequestError.ERROR_NET_TIMEOUT -> R.string.custom_tab_error_timeout
+    error.code == WebRequestError.ERROR_REDIRECT_LOOP -> R.string.custom_tab_error_redirect
+    error.code == WebRequestError.ERROR_CONTENT_CRASHED -> R.string.custom_tab_error_session
+    error.category == WebRequestError.ERROR_CATEGORY_SECURITY -> R.string.custom_tab_error_tls
+    error.category == WebRequestError.ERROR_CATEGORY_SAFEBROWSING ||
+        error.code == WebRequestError.ERROR_UNSAFE_CONTENT_TYPE -> R.string.custom_tab_error_blocked
+    error.category == WebRequestError.ERROR_CATEGORY_NETWORK ||
+        error.category == WebRequestError.ERROR_CATEGORY_PROXY -> R.string.custom_tab_error_network
+    else -> R.string.custom_tab_error_generic
+}
+
 @Composable
 private fun CustomTabTopBar(
     url: String,
     title: String,
-    isSecure: Boolean,
+    isSecure: Boolean?,
     progress: Int,
+    loading: Boolean,
     isDesktopMode: Boolean,
     customBgColor: Color?,
     customCloseIcon: Bitmap?,
@@ -448,6 +479,24 @@ private fun CustomTabTopBar(
     onOpenInVelunara: () -> Unit
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
+    var showSecurity by remember { mutableStateOf(false) }
+    val securityLabel = stringResource(when (isSecure) {
+        true -> R.string.ui_secure_connection
+        false -> R.string.ui_insecure_connection
+        null -> R.string.custom_tab_security_unknown
+    })
+    if (showSecurity) {
+        AlertDialog(
+            onDismissRequest = { showSecurity = false },
+            title = { Text(stringResource(R.string.custom_tab_site_security)) },
+            text = { Text(securityLabel) },
+            confirmButton = {
+                TextButton(onClick = { showSecurity = false }) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            }
+        )
+    }
 
     val displayHost = remember(url) {
         try {
@@ -503,7 +552,7 @@ private fun CustomTabTopBar(
                     // Left: Navigation Close Button
                     IconButton(
                         onClick = onClose,
-                        modifier = Modifier.size(42.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         if (customCloseIcon != null) {
                             Image(
@@ -538,7 +587,7 @@ private fun CustomTabTopBar(
 
                         Text(
                             text = displayTitle,
-                            style = VelunaraText.sheetTitle,
+                            style = VelunaraText.sheetTitleCompact,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -551,13 +600,13 @@ private fun CustomTabTopBar(
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             when {
-                                isSecure -> Icon(
+                                isSecure == true -> Icon(
                                     imageVector = Icons.Rounded.Lock,
                                     contentDescription = stringResource(R.string.ui_secure_connection),
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(12.dp)
                                 )
-                                !url.equals("about:blank", ignoreCase = true) -> Icon(
+                                isSecure == false -> Icon(
                                     imageVector = Icons.Rounded.Warning,
                                     contentDescription = stringResource(R.string.ui_insecure_connection),
                                     tint = MaterialTheme.colorScheme.error,
@@ -580,7 +629,7 @@ private fun CustomTabTopBar(
                     FilledTonalIconButton(
                         onClick = onOpenInVelunara,
                         shape = ExpressiveButtonShape,
-                        modifier = Modifier.size(38.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
@@ -602,7 +651,7 @@ private fun CustomTabTopBar(
                         IconButton(
                             onClick = { menuExpanded = true },
                             modifier = Modifier
-                                .size(38.dp)
+                                .size(48.dp)
                                 .graphicsLayer { rotationZ = menuRotation }
                         ) {
                             Icon(
@@ -618,23 +667,7 @@ private fun CustomTabTopBar(
                             onDismissRequest = { menuExpanded = false },
                         ) {
                             com.velunara.browser.ui.containment.VelunaraPopupMenuItem(
-                                text = stringResource(R.string.ui_open_in_velunara_browser),
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(20.dp),
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                },
-                                onClick = {
-                                    menuExpanded = false
-                                    onOpenInVelunara()
-                                }
-                            )
-                            com.velunara.browser.ui.containment.VelunaraMenuDivider()
-                            com.velunara.browser.ui.containment.VelunaraPopupMenuItem(
-                                text = "Reload page",
+                                text = stringResource(R.string.ui_reload),
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.Rounded.Refresh,
@@ -675,9 +708,17 @@ private fun CustomTabTopBar(
                                     onCopyUrl()
                                 }
                             )
+                            com.velunara.browser.ui.containment.VelunaraPopupMenuItem(
+                                text = stringResource(R.string.custom_tab_site_security),
+                                leadingIcon = { Icon(Icons.Rounded.Info, contentDescription = null) },
+                                onClick = {
+                                    menuExpanded = false
+                                    showSecurity = true
+                                }
+                            )
                             com.velunara.browser.ui.containment.VelunaraMenuDivider()
                             com.velunara.browser.ui.containment.VelunaraPopupMenuItem(
-                                text = if (isDesktopMode) "Mobile site" else "Desktop site",
+                                text = stringResource(if (isDesktopMode) R.string.custom_tab_mobile_site else R.string.ui_desktop_site),
                                 leadingIcon = {
                                     Icon(
                                         imageVector = if (isDesktopMode) Icons.Rounded.PhoneAndroid else Icons.Rounded.DesktopWindows,
@@ -702,18 +743,16 @@ private fun CustomTabTopBar(
                 )
 
                 AnimatedVisibility(
-                    visible = progress in 1..99,
+                    visible = loading,
                     enter = fadeIn(animationSpec = VelunaraSpring.calm()),
                     exit = fadeOut(animationSpec = VelunaraSpring.calm())
                 ) {
-                    LinearProgressIndicator(
-                        progress = { animatedProgress },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(2.5.dp),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = Color.Transparent
-                    )
+                    val indicatorModifier = Modifier.fillMaxWidth().height(2.5.dp)
+                    if (progress in 1..99) {
+                        LinearProgressIndicator(progress = { animatedProgress }, modifier = indicatorModifier)
+                    } else {
+                        LinearProgressIndicator(modifier = indicatorModifier)
+                    }
                 }
             }
         }
