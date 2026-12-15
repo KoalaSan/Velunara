@@ -582,6 +582,8 @@
     <string name="ui_search_your_tabs">Busca tus pestañas</string>
     <string name="ui_search">Buscar</string>
     <string name="ui_tab_closed">Pestaña cerrada</string>
+    <string name="ui_closed_tab_summary">Cerrada: %1$s</string>
+    <string name="ui_closed_tabs_count">Cerradas %1$d pestañas</string>
     <string name="ui_undo">Deshacer</string>
     <string name="ui_close_tab">Cerrar pestaña</string>
     <string name="ui_active">Activo</string>

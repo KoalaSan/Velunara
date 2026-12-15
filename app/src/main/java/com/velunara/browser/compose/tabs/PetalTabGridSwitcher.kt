@@ -489,7 +489,14 @@ fun VelunaraTabGridSwitcher(
             pendingRemovalIds.add(tab.id)
             ClosedTabEntry(tab = tab, originalIndex = originalIndex)
         }
-        val label = customLabel ?: if (entries.size > 1) "Closed ${entries.size} tabs" else null
+        val label = customLabel ?: if (entries.size > 1) {
+            context.getString(R.string.ui_closed_tabs_count, entries.size)
+        } else {
+            context.getString(
+                R.string.ui_closed_tab_summary,
+                entries.first().tab.title.ifBlank { context.getString(R.string.ui_tab_closed) }
+            )
+        }
         undoStack.add(ClosedTabBatch(tabs = entries, customLabel = label))
         undoBannerKey = System.currentTimeMillis()
         isUndoBannerVisible = true
@@ -614,7 +621,11 @@ fun VelunaraTabGridSwitcher(
     val regularTabCount = tabs.count { !it.isIncognito }
     // Header count must match what the grid/workspace chips show for the active workspace (or all regular tabs when chips are off).
     val activeWorkspaceTabCount = VelunaraWorkspaceManager.filterRegularTabs(
-        tabs = tabs,
+        // Keep the header count in sync with the grid while a close is being
+        // committed. The old count used the raw session list, so it could say
+        // “3 active tabs” while the closing card was still painted underneath
+        // the undo banner.
+        tabs = tabs.filter { !it.isIncognito && it.id !in pendingRemovalIds },
         activeWorkspaceId = effectiveWorkspaceId,
         showWorkspaceChips = showWorkspaceChips,
     ).size
@@ -3402,7 +3413,7 @@ fun ExpressiveTabUndoBanner(
                 contentAlignment = Alignment.CenterStart
             ) {
                 AnimatedContent(
-                    targetState = closedTab?.id.orEmpty() to (customLabel ?: "Closed $tabTitle"),
+                    targetState = closedTab?.id.orEmpty() to (customLabel ?: stringResource(R.string.ui_closed_tab_summary, tabTitle)),
                     transitionSpec = {
                         (slideInVertically { height -> -height } + fadeIn(animationSpec = VelunaraSpring.calm()))
                             .togetherWith(slideOutVertically { height -> height } + fadeOut(animationSpec = VelunaraSpring.calm()))
