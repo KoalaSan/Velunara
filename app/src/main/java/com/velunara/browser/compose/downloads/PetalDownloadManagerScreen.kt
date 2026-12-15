@@ -242,8 +242,11 @@ enum class DownloadSortOption(val label: String) {
 }
 
 // Status filter shown as a connected button group at the top of the Downloads list.
-private enum class DownloadStatusFilter(val label: String) {
-    ALL("All"), ACTIVE("Active"), DONE("Done"), FAILED("Failed")
+private enum class DownloadStatusFilter(val labelRes: Int) {
+    ALL(R.string.downloads_filter_all),
+    ACTIVE(R.string.downloads_filter_active),
+    DONE(R.string.downloads_filter_done),
+    FAILED(R.string.downloads_filter_failed)
 }
 
 fun formatDownloadTime(timestampMs: Long, includeDate: Boolean = false): String {
@@ -625,21 +628,21 @@ fun VelunaraDownloadManagerScreen(
                     modifier = headerModifier,
                     backdrop = headerBackdrop,
 
-                title = if (isSelectionMode) "${selectedIds.size} Selected" else "Downloads",
-                subtitle = if (isSelectionMode) android.text.format.Formatter.formatFileSize(context, downloadList.filter { selectedIds.contains(it.id) }.sumOf { if (it.totalSize > 0) it.totalSize else it.bytesDownloaded }) else "${downloadList.size} files",
+                title = if (isSelectionMode) stringResource(R.string.downloads_selected_count, selectedIds.size) else stringResource(R.string.ui_downloads),
+                subtitle = if (isSelectionMode) android.text.format.Formatter.formatFileSize(context, downloadList.filter { selectedIds.contains(it.id) }.sumOf { if (it.totalSize > 0) it.totalSize else it.bytesDownloaded }) else stringResource(R.string.downloads_files_count, downloadList.size),
                 onBack = { if (hasSubOverlay) handleDismiss() else onBackPress() },
                 actions = {
                     if (isSelectionMode) {
                         HeaderActionIcon(
                             icon = if (selectedIds.size == downloadList.size) Icons.Rounded.Deselect else Icons.Rounded.SelectAll,
-                            contentDescription = "Select All",
+                            contentDescription = stringResource(R.string.downloads_select_all),
                             onClick = { toggleSelectAll() }
                         )
                     } else {
                         Box {
                             HeaderActionIcon(
                                 icon = Icons.Rounded.Sort,
-                                contentDescription = "Sort Downloads",
+                                contentDescription = stringResource(R.string.ui_sort_downloads),
                                 onClick = { sortMenuExpanded = true }
                             )
                             com.velunara.browser.ui.containment.VelunaraPopupMenu(
@@ -726,7 +729,7 @@ fun VelunaraDownloadManagerScreen(
                             options = DownloadStatusFilter.values().map { f ->
                                 com.velunara.browser.ui.components.VelunaraButtonGroupItem(
                                     value = f,
-                                    label = f.label,
+                                    label = stringResource(f.labelRes),
                                     icon = when (f) {
                                         DownloadStatusFilter.ALL -> Icons.Rounded.Download
                                         DownloadStatusFilter.ACTIVE -> Icons.Rounded.Downloading
@@ -953,7 +956,7 @@ fun VelunaraDownloadManagerScreen(
         ) {
             Box {
                 com.velunara.browser.ui.components.ExpressiveSplitButton(
-                    label = "Paste links",
+                    label = stringResource(R.string.downloads_paste_links),
                     icon = Icons.Rounded.ContentPaste,
                     onPrimaryClick = { importMenuExpanded = false; importFromClipboard() },
                     onMenuClick = { importMenuExpanded = !importMenuExpanded },

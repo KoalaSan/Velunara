@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -22,6 +23,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.velunara.browser.R
+import com.velunara.browser.ui.containment.VelunaraAlertDialog
+import com.velunara.browser.ui.containment.VelunaraPopupMenuItem
+import com.velunara.browser.ui.containment.VelunaraDialog
 import com.velunara.browser.ui.containment.VelunaraSheet
 import com.velunara.browser.ui.theme.VelunaraText
 import java.util.Locale
@@ -161,7 +165,7 @@ internal fun VelunaraNewsSourceSheet(
                             }, label = { Text(stringResource(option.label)) })
                         }
                     }
-                    OutlinedTextField(
+                    TextField(
                         value = query, onValueChange = { query = it }, singleLine = true,
                         label = { Text(stringResource(if (view == NewsView.SOURCES) R.string.news_search_sources else R.string.news_search_articles)) },
                         modifier = Modifier.fillMaxWidth()
@@ -206,7 +210,7 @@ internal fun VelunaraNewsSourceSheet(
                             FilterChip(favoritesOnly, { favoritesOnly = !favoritesOnly },
                                 label = { Text(stringResource(R.string.news_favorites)) })
                         }
-                        OutlinedTextField(value = address, onValueChange = { address = it }, singleLine = true,
+                        TextField(value = address, onValueChange = { address = it }, singleLine = true,
                             label = { Text(stringResource(R.string.news_address)) }, modifier = Modifier.fillMaxWidth())
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilledTonalButton(enabled = !busy && address.isNotBlank(), onClick = {
@@ -271,17 +275,13 @@ internal fun VelunaraNewsSourceSheet(
             }
         }
     }
-    if (clearHistory) AlertDialog(
+    if (clearHistory) VelunaraAlertDialog(
         onDismissRequest = { clearHistory = false },
-        title = { Text(stringResource(R.string.news_clear_history)) },
-        confirmButton = {
-            TextButton(onClick = { onClearHistory(); clearHistory = false }) {
-                Text(stringResource(R.string.news_clear_confirm))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = { clearHistory = false }) { Text(stringResource(android.R.string.cancel)) }
-        }
+        title = stringResource(R.string.news_clear_history),
+        confirmText = stringResource(R.string.news_clear_confirm),
+        onConfirm = { onClearHistory(); clearHistory = false },
+        dismissText = stringResource(android.R.string.cancel),
+        onDismiss = { clearHistory = false }
     )
 }
 
@@ -293,12 +293,25 @@ private fun NewsFilter(label: String, value: String, options: List<Pair<String, 
         FilterChip(selected = value.isNotEmpty(), onClick = { expanded = true }, enabled = options.isNotEmpty(),
             label = { Text(options.firstOrNull { it.first == value }?.second ?: label, maxLines = 1,
                 overflow = TextOverflow.Ellipsis) })
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            if (all) DropdownMenuItem(text = { Text(stringResource(R.string.news_filter_all)) },
-                onClick = { onChange(""); expanded = false })
-            options.forEach { (key, name) ->
-                DropdownMenuItem(text = { Text(name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                    onClick = { onChange(key); expanded = false })
+        if (expanded) {
+            VelunaraDialog(onDismissRequest = { expanded = false }) {
+                Text(label, style = VelunaraText.dialogTitle)
+                LazyColumn {
+                    if (all) item {
+                        VelunaraPopupMenuItem(
+                            text = { Text(stringResource(R.string.news_filter_all)) },
+                            onClick = { onChange(""); expanded = false }
+                        )
+                    }
+                    options.forEach { (key, name) ->
+                        item {
+                            VelunaraPopupMenuItem(
+                                text = { Text(name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                                onClick = { onChange(key); expanded = false }
+                            )
+                        }
+                    }
+                }
             }
         }
     }

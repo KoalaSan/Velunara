@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
+import com.velunara.browser.ui.containment.VelunaraAlertDialog
 import com.velunara.browser.ui.kit.IconButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -486,15 +487,13 @@ private fun CustomTabTopBar(
         null -> R.string.custom_tab_security_unknown
     })
     if (showSecurity) {
-        AlertDialog(
+        VelunaraAlertDialog(
             onDismissRequest = { showSecurity = false },
-            title = { Text(stringResource(R.string.custom_tab_site_security)) },
-            text = { Text(securityLabel) },
-            confirmButton = {
-                TextButton(onClick = { showSecurity = false }) {
-                    Text(stringResource(android.R.string.ok))
-                }
-            }
+            title = stringResource(R.string.custom_tab_site_security),
+            message = securityLabel,
+            confirmText = stringResource(android.R.string.ok),
+            onConfirm = { showSecurity = false },
+            dismissText = null
         )
     }
 

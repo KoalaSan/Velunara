@@ -43,6 +43,9 @@ object VelunaraUpdateManager {
     // Every download id ever started by the updater, so rows keep their UPDATE tag after a restart.
     private const val PREF_KEY_UPDATE_IDS = "sp_update_download_ids"
 
+    private fun canonicalVersion(raw: String?): String =
+        raw.orEmpty().trim().removePrefix("v").removePrefix("V")
+
     private val UPDATE_REFERRER: String = com.velunara.browser.util.VelunaraOfficialLinks.REPOSITORY_URL.orEmpty()
 
     sealed class UpdateDownloadState {
@@ -103,11 +106,11 @@ object VelunaraUpdateManager {
             // otherwise reappear beside a newly detected release (for example v1.2.8 next to
             // v1.2.11-test.2) and make the updater UI show contradictory versions.
             val isNewerThanInstalled = VelunaraUpdateUtils.isNewerVersion(
-                version,
+                canonicalVersion(version),
                 BuildConfig.VERSION_NAME
             )
             if (file.exists() && file.length() > 0L && version.isNotBlank() && isNewerThanInstalled) {
-                _downloadState.value = UpdateDownloadState.Completed(version, file)
+                _downloadState.value = UpdateDownloadState.Completed(canonicalVersion(version), file)
             } else {
                 clearState(sp)
             }
@@ -134,7 +137,7 @@ object VelunaraUpdateManager {
         val sp = PreferenceManager.getDefaultSharedPreferences(appContext)
         val targetUuid = sp.getString(PREF_KEY_UPDATE_DOWNLOAD_UUID, "").orEmpty()
         if (targetUuid.isBlank()) return
-        val version = sp.getString(PREF_KEY_UPDATE_VERSION, "") ?: ""
+        val version = canonicalVersion(sp.getString(PREF_KEY_UPDATE_VERSION, ""))
         val item = items.firstOrNull { it.downloadId == targetUuid } ?: return
 
         val progress = when {
@@ -173,13 +176,17 @@ object VelunaraUpdateManager {
                     .remove(PREF_KEY_UPDATE_DOWNLOAD_UUID)
                     .putString(PREF_KEY_UPDATE_FILE_PATH, apkFile.absolutePath)
                     .apply()
-                if (path.isNotBlank() && apkFile.exists() && apkFile.length() > 0L) {
+                if (path.isNotBlank() && apkFile.exists() && apkFile.length() > 0L &&
+                    VelunaraUpdateUtils.isNewerVersion(version, BuildConfig.VERSION_NAME)) {
                     _downloadState.value = UpdateDownloadState.Completed(version, apkFile)
                     com.velunara.browser.live.VelunaraLiveActionBus.postSimple(com.velunara.browser.live.LiveEventKind.UPDATE_DOWNLOADED, "update_ready", "Update ready", "Velunara $version is ready to install")
                     // A completed download is only staged. Installation must always follow an
                     // explicit user action from the updater screen or notification.
                 } else {
-                    _downloadState.value = UpdateDownloadState.Failed("The downloaded update file could not be found", version)
+                    if (apkFile.exists()) {
+                        try { apkFile.delete() } catch (_: Exception) { }
+                    }
+                    _downloadState.value = UpdateDownloadState.Failed("The downloaded update is not newer than the installed version", version)
                     clearState(sp)
                 }
             }
@@ -210,13 +217,14 @@ object VelunaraUpdateManager {
         val sp = PreferenceManager.getDefaultSharedPreferences(appContext)
         startObserver(appContext)
 
-        val cleanVersion = version.replace(Regex("[^a-zA-Z0-9]"), "_")
+        val canonical = canonicalVersion(version)
+        val cleanVersion = canonical.replace(Regex("[^a-zA-Z0-9]"), "_")
         val fileName = "Velunara_v${cleanVersion}.apk"
 
         // The Mozilla file writer saves into the public Downloads collection. Before Android 10
         // that needs the legacy storage permission.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && !VelunaraBackupManager.checkPermissionStorage(appContext)) {
-            _downloadState.value = UpdateDownloadState.Failed("Storage permission is required to download the update", version)
+            _downloadState.value = UpdateDownloadState.Failed("Storage permission is required to download the update", canonical)
             return 0L
         }
 
@@ -240,7 +248,7 @@ object VelunaraUpdateManager {
                     .putString(PREF_KEY_UPDATE_DOWNLOAD_UUID, uuid)
                     .putLong(PREF_KEY_UPDATE_DOWNLOAD_ID, startedId)
                     .remove(PREF_KEY_UPDATE_FILE_PATH)
-                    .putString(PREF_KEY_UPDATE_VERSION, version)
+                    .putString(PREF_KEY_UPDATE_VERSION, canonical)
                     .putString(PREF_KEY_UPDATE_URL, downloadUrl)
                     .apply()
             },
@@ -248,11 +256,11 @@ object VelunaraUpdateManager {
         )
 
         if (startedId == 0L) {
-            _downloadState.value = UpdateDownloadState.Failed(failure ?: "The update download could not be started", version)
+            _downloadState.value = UpdateDownloadState.Failed(failure ?: "The update download could not be started", canonical)
             return 0L
         }
 
-        _downloadState.value = UpdateDownloadState.Downloading(0, version, startedId)
+        _downloadState.value = UpdateDownloadState.Downloading(0, canonical, startedId)
         // The store may already have emitted progress before the uuid was saved; sync once now.
         applyItems(appContext, VelunaraFetchDownloadBridge.downloadItems.value)
         return startedId

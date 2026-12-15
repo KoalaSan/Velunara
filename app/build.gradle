@@ -25,8 +25,8 @@ android {
         applicationId "com.velunara.browser"
         minSdkVersion 26
         targetSdkVersion 36
-        versionCode 39
-        versionName "1.2.18"
+        versionCode 41
+        versionName "1.2.20"
         multiDexEnabled true
         vectorDrawables.useSupportLibrary = true
         resConfigs "ar", "b+hi+Latn", "b+sr+Latn", "cs", "de", "el", "es", "et", "fa", "fr", "he", "hi", "hu", "id", "it", "ja", "nl", "pl", "pt", "ro", "ru", "sr", "sv", "tr", "uk", "vi", "zh", "zh-rTW"

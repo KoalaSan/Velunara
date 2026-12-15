@@ -769,6 +769,14 @@
     <string name="ui_delete_selected">Eliminar seleccionado</string>
     <string name="ui_files">Archivos %1$s</string>
     <string name="ui_sort_downloads">Ordenar descargas</string>
+    <string name="downloads_filter_all">Todas</string>
+    <string name="downloads_filter_active">Activas</string>
+    <string name="downloads_filter_done">Completadas</string>
+    <string name="downloads_filter_failed">Fallidas</string>
+    <string name="downloads_files_count">%1$d archivos</string>
+    <string name="downloads_selected_count">%1$d seleccionados</string>
+    <string name="downloads_select_all">Seleccionar todo</string>
+    <string name="downloads_paste_links">Pegar enlaces</string>
     <string name="ui_download_settings">Descargar configuración</string>
     <string name="ui_downloaded_images">Imágenes descargadas</string>
     <string name="ui_view_image">Ver imagen</string>
@@ -1980,6 +1988,23 @@
     <string name="updater_current_title">Velunara está actualizado</string>
     <string name="updater_current_version_pill">v%1$s (actual)</string>
     <string name="updater_current_version_desc">Todavía no hay una versión más reciente publicada en GitHub Releases de Velunara.</string>
+    <string name="updater_eyebrow_downloading">Descargando actualización</string>
+    <string name="updater_eyebrow_paused">Descarga pausada</string>
+    <string name="updater_eyebrow_ready">Lista para instalar</string>
+    <string name="updater_eyebrow_failed">Descarga fallida</string>
+    <string name="updater_eyebrow_available">Nueva actualización disponible</string>
+    <string name="updater_eyebrow_current">Ya está actualizado</string>
+    <string name="updater_download_complete">Descarga completada</string>
+    <string name="updater_ready_desc">Velunara %1$s está lista para revisarla e instalarla.</string>
+    <string name="updater_install">Instalar actualización</string>
+    <string name="updater_available_subtitle">Correcciones y mejoras listas para descargar.</string>
+    <string name="updater_downloading">Descargando actualización…</string>
+    <string name="updater_connecting">Conectando…</string>
+    <string name="updater_pause">Pausar</string>
+    <string name="updater_resume">Reanudar</string>
+    <string name="updater_cancel">Cancelar</string>
+    <string name="updater_keep_browsing">Seguir navegando</string>
+    <string name="updater_download_background">La actualización se descarga en segundo plano. Puedes seguir navegando.</string>
     <string name="about_privacy_summary">Velunara es un navegador de código abierto basado en Mozilla GeckoView. El historial, los marcadores, las descargas y las pestañas abiertas permanecen en este dispositivo. La aplicación no incluye SDK de analítica ni de publicidad propios.
 
 Conexiones que conviene conocer:

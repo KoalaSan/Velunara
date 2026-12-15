@@ -86,6 +86,9 @@ data class VelunaraUpdateInfo(
     val isUpdateAvailable: Boolean = false
 )
 
+private fun normalizedVersionLabel(raw: String?): String =
+    raw.orEmpty().trim().removePrefix("v").removePrefix("V").let { "v$it" }
+
 object VelunaraUpdateSheetBridge {
     private val executor = Executors.newSingleThreadExecutor()
 
@@ -165,85 +168,11 @@ object VelunaraUpdateSheetBridge {
         }
 
         return VelunaraUpdateInfo(
-            versionName = "v${currentVer ?: com.velunara.browser.BuildConfig.VERSION_NAME}",
+            versionName = normalizedVersionLabel(currentVer ?: com.velunara.browser.BuildConfig.VERSION_NAME),
             releaseNotes = activity.getString(R.string.updater_current_version_desc),
             downloadUrl = "",
             releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL,
             isUpdateAvailable = false
-        )
-    }
-
-    /* Historical fabricated release cards are intentionally unreachable. The changelog must
-       only display releases fetched from KoalaSan/Velunara. */
-    @Suppress("UNUSED_PARAMETER")
-    private fun getLegacyFallbackReleases(activity: ComponentActivity): List<VelunaraUpdateInfo> {
-        val currentVer = try {
-            activity.packageManager.getPackageInfo(activity.packageName, 0).versionName
-        } catch (_: Exception) {
-            com.velunara.browser.BuildConfig.VERSION_NAME
-        }
-
-        return listOf(
-            VelunaraUpdateInfo(
-                versionName = "v3.5",
-                releaseNotes = """
-* **🚀 Smart Omnibox Engine Quick-Switcher**: Instant horizontal chips for Google, DuckDuckGo, Brave, Wikipedia, GitHub, YouTube, and Reddit right inside the search overlay.
-* **📋 Smart Clipboard Paste & Search Action Pill**: Automatic clipboard detection with one-tap "Search clipboard" or "Open link" actions and direct input insertion.
-* **📍 Haptic Fast-Scrubber & Jump-to-Top/Bottom Pill**: Edge-docked floating capsule indicating live scroll progress with smooth animated jump-to-top and jump-to-bottom actions.
-* **⚡ Thumb-Zone Radial Speed Dial Arc**: Long-pressing Home or Menu on the floating bottom bar fans out an ergonomic 5-action one-handed quick launcher with tactile haptics.
-* **🛡️ Privacy & Tracker Shield HUD**: Direct tap on the address bar security lock or favicon launches a live privacy diagnostic sheet with tracker counters and whitelist controls.
-* **🎵 Persistent Floating Media Island**: Floating bottom pill with play/pause, seek, mute, and speed controls for background and foreground web media.
-* **↔️ Edge-to-Edge Tab Switching**: Smooth horizontal swipe gestures directly across the floating bottom navigation bar to switch between adjacent tabs.
-* **🔗 Clean Link Parameter Stripper**: One-tap removal of invasive tracking queries (utm_, fbclid, gclid, etc.) from address bar and context menu.
-* **🖤 AMOLED High-Contrast Engine**: Deep pitch-black surfaces with refined subtle surface borders and low-power rendering.
-* **🔄 Smooth Pull-to-Refresh & Back Gestures**: Fixed session tracking, gesture-exclusion zone management, and seamless Predictive Back support across all pages.
-                """.trimIndent(),
-                downloadUrl = "",
-                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL
-            ),
-            VelunaraUpdateInfo(
-                versionName = "v$currentVer",
-                releaseNotes = """
-* **Compose Ripple Modernization & Compile Hotfix**: Migrated deprecated `rememberRipple` indication to official Material 3 `ripple()` API in `VelunaraBottomNavBar.kt`.
-* **First-Launch Update Changelog Showcase**: One-time interactive popup on app update highlighting new features and categorized changelogs.
-* **Full Official v2.0 Changelog History**: Complete feature documentation and offline changelog history integration.
-                """.trimIndent(),
-                downloadUrl = "",
-                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL
-            ),
-            VelunaraUpdateInfo(
-                versionName = "v2.0",
-                releaseNotes = """
-* **✨ Real-Time Vector Shape Morphing Background (`androidx.graphics.shapes.Morph`)**: Organic vector shape morphing between all 35 official Material 3 Expressive shapes with luminous gradient halos and kinetic breathing.
-* **🎨 Floating Bottom Navigation Bar (Zenith Parity)**: 68dp height, stadium pill shape, 36dp bottom offset, 26dp icons, and dynamic indicator selection.
-* **📦 PixelPlayer Expressive Containment System**: Elevated surface container cards with 16dp rounded corners and animated tactile switch thumbs.
-* **🖼️ Profile Picture & Interactive Cropper Overhaul**: Circular crop viewport with real-time pinch-to-zoom (1.0x - 4.0x), pan gesture alignment, 90° rotation, and immediate Coil cache updates.
-* **🗂️ Clean Settings Categorization & Miscellaneous Hub**: Intuitive reorganization into Appearance & Theme, Accessibility, Privacy & Security, Experimental, and Miscellaneous.
-* **⚡ Complete Kotlin & Jetpack Compose Modernization (100% Kotlin)**: Pure Material 3 Expressive UI, predictive back navigation with 24dp background depth blur, and adaptive dynamic theming.
-* **🌐 Visual Search & QR Scanner**: Full QR & Barcode scanner integration across Omnibox search bar, context menus, and home widgets.
-* **🔒 Advanced Privacy, Passkeys & High-Performance Web Engine**: Full WebAuthn & biometric passkey support, AdBlock Trie filtering engine, and 120Hz/144Hz high refresh rate hardware pacing.
-                """.trimIndent(),
-                downloadUrl = "",
-                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL
-            ),
-            VelunaraUpdateInfo(
-                versionName = "v1.9.9",
-                releaseNotes = "* **Material 3 Expressive Container Colors**: High-contrast container elevation model with dynamic palette switching.\n* **Universal Touch Haptics Engine**: Multi-tiered vibration execution for tactile feedback on all Android devices.\n* **Dynamic Per-App Language & Natural Hinglish**: Full conversational Hinglish translations across all string resources.\n* **High Refresh Rate (120Hz/144Hz+) Native Synchronization**: Hardware display mode locking and frame pacing.",
-                downloadUrl = "",
-                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL
-            ),
-            VelunaraUpdateInfo(
-                versionName = "v1.9.8",
-                releaseNotes = "* **100% Java-to-Kotlin Migration**: Complete codebase conversion to Kotlin with zero remaining Java files.\n* **35 Material 3 Expressive Shapes**: Full system-wide catalog integration across all UI components.\n* **120Hz Smooth Scrolling Physics**: Nested scrolling and hardware-accelerated rendering.",
-                downloadUrl = "",
-                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL
-            ),
-            VelunaraUpdateInfo(
-                versionName = "v1.9.4",
-                releaseNotes = "* **Visual Search & QR Scanner**: In-app camera capture, photo picker, and context menu search.\n* **Multi-Engine Torrent & Magnet Downloader**: 1DM integration, in-app native streamer, and system downloader.\n* **Dynamic Morphing Background Timer**: Periodic ambient background shape rotation with customizable interval.",
-                downloadUrl = "",
-                releaseUrl = com.velunara.browser.util.VelunaraOfficialLinks.RELEASES_PAGE_URL
-            )
         )
     }
 
@@ -350,7 +279,7 @@ object VelunaraUpdateSheetBridge {
                 releases = listOf(getCurrentReleaseFallback(activity))
             }
 
-            val finalReleases = releases ?: listOf(getCurrentReleaseFallback(activity))
+            val finalReleases = releases
             activity.runOnUiThread {
                 if (!activity.isFinishing) {
                     showChangelogDialog(activity, finalReleases)
@@ -380,7 +309,7 @@ object VelunaraUpdateSheetBridge {
                                 val dismissAction: () -> Unit = {
                                     val isDownloading = VelunaraUpdateManager.downloadState.value is VelunaraUpdateManager.UpdateDownloadState.Downloading
                                     if (isDownloading) {
-                                        VelunaraToast.show(activity, "Update downloading in background. You can keep browsing.")
+                                        VelunaraToast.show(activity, activity.getString(R.string.updater_download_background))
                                     }
                                     showSheet = false
                                     val parent = composeView?.parent as? android.view.ViewGroup
@@ -518,22 +447,22 @@ fun VelunaraUpdateSheetContent(
             // Status-driven Hero styling (Velunara Expressive style)
             val (heroTint, heroIcon, eyebrowText) = when (val state = liveUpdateState) {
                 is VelunaraUpdateManager.UpdateDownloadState.Downloading -> {
-                    Triple(MaterialTheme.colorScheme.primary, Icons.Rounded.Downloading, "Update Downloading")
+                    Triple(MaterialTheme.colorScheme.primary, Icons.Rounded.Downloading, stringResource(R.string.updater_eyebrow_downloading))
                 }
                 is VelunaraUpdateManager.UpdateDownloadState.Paused -> {
-                    Triple(MaterialTheme.colorScheme.tertiary, Icons.Rounded.PauseCircle, "Download Paused")
+                    Triple(MaterialTheme.colorScheme.tertiary, Icons.Rounded.PauseCircle, stringResource(R.string.updater_eyebrow_paused))
                 }
                 is VelunaraUpdateManager.UpdateDownloadState.Completed -> {
-                    Triple(MaterialTheme.colorScheme.primary, Icons.Rounded.CheckCircle, "Ready to Install")
+                    Triple(MaterialTheme.colorScheme.primary, Icons.Rounded.CheckCircle, stringResource(R.string.updater_eyebrow_ready))
                 }
                 is VelunaraUpdateManager.UpdateDownloadState.Failed -> {
-                    Triple(MaterialTheme.colorScheme.error, Icons.Rounded.ErrorOutline, "Download Failed")
+                    Triple(MaterialTheme.colorScheme.error, Icons.Rounded.ErrorOutline, stringResource(R.string.updater_eyebrow_failed))
                 }
                 else -> {
                     if (updateInfo.isUpdateAvailable) {
-                        Triple(MaterialTheme.colorScheme.primary, Icons.Rounded.SystemUpdate, "New Update Available")
+                        Triple(MaterialTheme.colorScheme.primary, Icons.Rounded.SystemUpdate, stringResource(R.string.updater_eyebrow_available))
                     } else {
-                        Triple(MaterialTheme.colorScheme.secondary, Icons.Rounded.Verified, "All Caught Up")
+                        Triple(MaterialTheme.colorScheme.secondary, Icons.Rounded.Verified, stringResource(R.string.updater_eyebrow_current))
                     }
                 }
             }
@@ -572,7 +501,7 @@ fun VelunaraUpdateSheetContent(
 
                 Text(
                     text = if (updateInfo.isUpdateAvailable) {
-                        "Velunara Browser ${updateInfo.versionName}"
+                        "Velunara Browser ${normalizedVersionLabel(updateInfo.versionName)}"
                     } else {
                         stringResource(R.string.updater_current_title)
                     },
@@ -594,7 +523,7 @@ fun VelunaraUpdateSheetContent(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "v$currentVersion",
+                                text = normalizedVersionLabel(currentVersion),
                                 style = VelunaraText.badge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -605,7 +534,7 @@ fun VelunaraUpdateSheetContent(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = "v${updateInfo.versionName.replace(Regex("^[vV]"), "")}",
+                                text = normalizedVersionLabel(updateInfo.versionName),
                                 style = VelunaraText.badge,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -628,7 +557,7 @@ fun VelunaraUpdateSheetContent(
 
                 Text(
                     text = if (updateInfo.isUpdateAvailable) {
-                        "Squashed bugs, added magic. Ready to download & install!"
+                        stringResource(R.string.updater_available_subtitle)
                     } else {
                         stringResource(R.string.updater_current_version_desc)
                     },
@@ -669,7 +598,7 @@ fun VelunaraUpdateSheetContent(
                                             .background(MaterialTheme.colorScheme.primary)
                                     )
                                     Text(
-                                        text = "Downloading update...",
+                                        text = stringResource(R.string.updater_downloading),
                                         style = VelunaraText.cardTitle,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
@@ -703,7 +632,7 @@ fun VelunaraUpdateSheetContent(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = if (state.bytesPerSecond > 0) formatSpeed(state.bytesPerSecond) else "Connecting...",
+                                    text = if (state.bytesPerSecond > 0) formatSpeed(state.bytesPerSecond) else stringResource(R.string.updater_connecting),
                                     style = VelunaraText.listItemMeta,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -727,12 +656,12 @@ fun VelunaraUpdateSheetContent(
                                 ) {
                                     Icon(Icons.Rounded.PauseCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Pause", style = VelunaraText.button)
+                                    Text(stringResource(R.string.updater_pause), style = VelunaraText.button)
                                 }
                                 Button(
                                     onClick = {
                                         onDismiss()
-                                        VelunaraToast.show(context, "Update downloading in background. You can keep browsing.")
+                                        VelunaraToast.show(context, context.getString(R.string.updater_download_background))
                                     },
                                     modifier = Modifier.weight(1.2f).heightIn(min = 48.dp),
                                     shape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 50.dp, bottomEnd = 50.dp),
@@ -741,7 +670,7 @@ fun VelunaraUpdateSheetContent(
                                         contentColor = MaterialTheme.colorScheme.onPrimary
                                     )
                                 ) {
-                                    Text("Keep Browsing", style = VelunaraText.button)
+                                    Text(stringResource(R.string.updater_keep_browsing), style = VelunaraText.button)
                                 }
                             }
                         }
@@ -776,7 +705,7 @@ fun VelunaraUpdateSheetContent(
                                             .background(MaterialTheme.colorScheme.tertiary)
                                     )
                                     Text(
-                                        text = "Download paused",
+                                        text = stringResource(R.string.updater_eyebrow_paused),
                                         style = VelunaraText.cardTitle,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
@@ -798,11 +727,11 @@ fun VelunaraUpdateSheetContent(
                             )
 
                             com.velunara.browser.ui.containment.VelunaraActionRow(
-                                confirmText = "Resume",
+                                confirmText = stringResource(R.string.updater_resume),
                                 onConfirm = {
                                     VelunaraUpdateManager.resumeUpdateDownload(context)
                                 },
-                                dismissText = "Cancel",
+                                dismissText = stringResource(R.string.updater_cancel),
                                 onDismiss = {
                                     VelunaraUpdateManager.cancelUpdateDownload(context)
                                 }
@@ -844,11 +773,14 @@ fun VelunaraUpdateSheetContent(
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "Download Complete",
+                                        text = stringResource(R.string.updater_download_complete),
                                         style = VelunaraText.cardTitle
                                     )
                                     Text(
-                                        text = "Velunara v${state.version} is ready to be inspected & installed.",
+                                        text = stringResource(
+                                            R.string.updater_ready_desc,
+                                            normalizedVersionLabel(state.version)
+                                        ),
                                         style = VelunaraText.cardBody
                                     )
                                 }
@@ -865,7 +797,7 @@ fun VelunaraUpdateSheetContent(
                             ) {
                                 Icon(Icons.Rounded.DownloadDone, contentDescription = null, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Install Update", style = VelunaraText.button)
+                                Text(stringResource(R.string.updater_install), style = VelunaraText.button)
                             }
                         }
                     }
@@ -888,7 +820,7 @@ fun VelunaraUpdateSheetContent(
                             Icon(Icons.Rounded.FileDownload, contentDescription = null, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = "Download & Install Update",
+                                text = stringResource(R.string.ui_download_install_update),
                                 style = VelunaraText.button
                             )
                         }

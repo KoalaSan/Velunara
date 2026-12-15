@@ -18,14 +18,13 @@ import androidx.compose.material.icons.rounded.Bookmarks
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.velunara.browser.ui.containment.VelunaraAlertDialog
 import androidx.preference.PreferenceManager
 import com.velunara.browser.R
 import com.velunara.browser.unit.VelunaraBrowserUtils
@@ -102,7 +102,7 @@ internal fun VelunaraSearchHome(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(
+                TextField(
                     value = query,
                     onValueChange = { query = it.take(4096) },
                     modifier = Modifier
@@ -141,10 +141,10 @@ internal fun VelunaraSearchHome(
     }
 
     if (enginePickerVisible) {
-        AlertDialog(
+        VelunaraAlertDialog(
             onDismissRequest = { enginePickerVisible = false },
-            title = { Text(stringResource(R.string.ui_search_engine)) },
-            text = {
+            title = stringResource(R.string.ui_search_engine),
+            content = {
                 LazyColumn {
                     items(engines, key = { it.index }) { engine ->
                         TextButton(
@@ -168,7 +168,9 @@ internal fun VelunaraSearchHome(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { enginePickerVisible = false }) { Text(stringResource(android.R.string.cancel)) } }
+            confirmText = stringResource(android.R.string.cancel),
+            onConfirm = { enginePickerVisible = false },
+            dismissText = null
         )
     }
 }
