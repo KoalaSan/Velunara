@@ -85,6 +85,7 @@ import com.velunara.browser.compose.extensions.VelunaraExtensionsMenuSheet
 import com.velunara.browser.compose.extensions.VelunaraExtensionsScreen
 import com.velunara.browser.compose.history.VelunaraHistoryScreen
 import com.velunara.browser.compose.home.VelunaraHomeScreen
+import com.velunara.browser.compose.VelunaraMediaIsland
 import com.velunara.browser.compose.incognito.VelunaraIncognitoHomeScreen
 import com.velunara.browser.compose.incognito.VelunaraIncognitoSessionManager
 import com.velunara.browser.compose.find.VelunaraFindInPageBar
@@ -1219,6 +1220,17 @@ fun VelunaraRootApp(
                 }
             }
         }
+
+        // In-app media island. It is intentionally hidden over full-screen sheets and
+        // only reflects the MediaSession owned by a Velunara tab.
+        VelunaraMediaIsland(
+            visible = !isFullscreen && !isOverlayShowing,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(top = 8.dp)
+                .zIndex(8f)
+        )
 
         // Persistent Bottom Navigation Bar
         androidx.compose.animation.AnimatedVisibility(

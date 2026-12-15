@@ -115,6 +115,17 @@ class VelunaraMediaSessionService : Service() {
                 service.stopSelf()
             }
         }
+
+        /** Controls the media session owned by the active Velunara tab. */
+        @JvmStatic
+        fun toggleActiveMedia() {
+            activeInstance?.togglePlaybackFromUi()
+        }
+
+        @JvmStatic
+        fun skipActiveMedia(deltaSeconds: Int) {
+            activeInstance?.skipFromUi(deltaSeconds)
+        }
     }
 
     private val binder: IBinder = LocalBinder()
@@ -277,6 +288,19 @@ class VelunaraMediaSessionService : Service() {
 
     fun setMediaControlListener(listener: MediaControlListener?) {
         this.controlListener = listener
+    }
+
+    private fun togglePlaybackFromUi() {
+        val nextPlaying = !isPlaying
+        if (nextPlaying) controlListener?.onPlay() else controlListener?.onPause()
+        updateMediaState(currentTitle, currentArtist, nextPlaying, currentPosition, currentDuration, currentArtwork, targetActivityClass)
+    }
+
+    private fun skipFromUi(deltaSeconds: Int) {
+        controlListener?.onSkip(deltaSeconds.coerceIn(-60, 60))
+        val next = (currentPosition + deltaSeconds.coerceIn(-60, 60) * 1000L)
+            .coerceIn(0L, currentDuration.takeIf { it > 0L } ?: Long.MAX_VALUE)
+        updateMediaState(currentTitle, currentArtist, isPlaying, next, currentDuration, currentArtwork, targetActivityClass)
     }
 
     @JvmOverloads
