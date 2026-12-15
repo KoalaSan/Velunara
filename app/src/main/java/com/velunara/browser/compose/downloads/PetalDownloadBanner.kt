@@ -330,9 +330,12 @@ fun VelunaraDownloadBanner(
         iconContainerColor = iconBg,
         iconContentColor = iconTint,
         primaryActionLabel = when (bannerData.state) {
-            BannerState.DOWNLOADING -> "Details"
+            // A download now offers a direct route to the manager as soon as it
+            // starts. The card itself remains dismissible, so this is optional
+            // and never interrupts the transfer.
+            BannerState.DOWNLOADING -> stringResource(R.string.menu_download)
             BannerState.COMPLETED -> "Open"
-            BannerState.FAILED -> "Details"
+            BannerState.FAILED -> stringResource(R.string.menu_download)
             else -> null
         },
         onPrimaryAction = when (bannerData.state) {
