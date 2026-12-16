@@ -3,7 +3,7 @@
  * Injected at document_start before page scripts execute.
  *
  * Capabilities:
- * 1. Anti-Adblock Defusers (Brave-style): nowoif, prevent-bab, abort-on-property-write, fake consent tokens.
+ * 1. Anti-Adblock Defusers: prevent-bab, abort-on-property-write, consent tokens.
  * 2. Cross-origin ephemeral localStorage isolation for embedded iframes.
  * 3. Native Port Bridge: Evaluates JavaScript in page context for Velunara Browser with real results.
  * 4. Document-Start Privacy Protections: DNT/GPC headers, safe WebRTC wrapper, noise injection.
@@ -88,17 +88,9 @@
     // ─────────────────────────────────────────────────────────────────────────
     // 2. Anti-Adblock & Defusers (Brave-Style)
     // ─────────────────────────────────────────────────────────────────────────
-    // 2.1 nowoif — prevent window.open abuse for pop-unders
-    try {
-        const origOpen = rawWin.open;
-        if (typeof origOpen === 'function') {
-            rawWin.open = function (url, name, features) {
-                if (!url || url === 'about:blank' || url.startsWith('javascript:')) return null;
-                if (name === '_blank' && !features) return null;
-                return origOpen.apply(this, arguments);
-            };
-        }
-    } catch (_) {}
+    // Keep native window.open semantics, including empty/about:blank windows and
+    // _blank targets. OAuth SDKs prepare these windows before assigning the login URL.
+    // Gecko's popup permission prompt and network filters own popup protection.
 
     // 2.2 prevent-bab — defuse BlockAdBlock and similar detection libraries
     try {

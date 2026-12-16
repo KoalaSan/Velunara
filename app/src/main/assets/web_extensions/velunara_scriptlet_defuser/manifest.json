@@ -1,7 +1,7 @@
 {
     "manifest_version": 2,
     "name": "Velunara Scriptlet Defuser",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Brave-style anti-adblock scriptlets: neutralizes adblock detection, paywall blockers, and anti-copy scripts before page load.",
     "browser_specific_settings": {
         "gecko": {

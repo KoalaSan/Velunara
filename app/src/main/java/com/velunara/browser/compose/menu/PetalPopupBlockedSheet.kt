@@ -97,8 +97,7 @@ fun VelunaraPopupBlockedSheet(
         selectedId = id
         scope.launch {
             delay(120)
-            onDismiss()
-            action()
+            dispatchPopupAction(action, onDismiss)
         }
     }
 
