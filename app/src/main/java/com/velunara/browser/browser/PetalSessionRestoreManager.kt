@@ -201,8 +201,8 @@ object VelunaraSessionRestoreManager {
         val appContext = context.applicationContext
         val sessionFile = File(appContext.filesDir, "mozilla_components_session_storage_gecko.json")
         if (sessionFile.exists() && sessionFile.length() > 0L) {
-            // Already using Mozilla SessionStorage, clean any leftover legacy remnants
-            cleanLegacyData(appContext)
+            // File existence alone cannot prove that the destination is readable. Preserve
+            // any legacy recovery copy until migration itself has verified a durable snapshot.
             return
         }
 
@@ -213,9 +213,12 @@ object VelunaraSessionRestoreManager {
             if (legacyJson.isNullOrBlank()) {
                 try {
                     val repo = HistoryBookmarkRepository(appContext)
-                    repo.open(false)
-                    legacyJson = repo.sessionStateJson
-                    repo.close()
+                    try {
+                        repo.open(false)
+                        legacyJson = repo.sessionStateJson
+                    } finally {
+                        repo.close()
+                    }
                 } catch (t: Throwable) {
                     Log.w(TAG, "Failed reading legacy SQLite session: ${t.message}")
                 }
@@ -307,13 +310,21 @@ object VelunaraSessionRestoreManager {
                 )
 
                 val storage = VelunaraEngineStore.getSessionStorage(appContext)
-                storage.save(migratedState)
+                if (!storage.save(migratedState)) {
+                    Log.w(TAG, "Migration save failed; preserving legacy recovery data")
+                    return
+                }
+                val verified = storage.restore { !it.state.private }
+                val persistedIds = verified?.tabs?.map { it.state.id }?.toSet().orEmpty()
+                if (!tabs.all { it.id in persistedIds }) {
+                    Log.w(TAG, "Migration verification failed; preserving legacy recovery data")
+                    return
+                }
+                cleanLegacyData(appContext)
                 Log.i(TAG, "Successfully migrated ${tabs.size} tabs into Mozilla SessionStorage")
             }
         } catch (t: Throwable) {
             Log.w(TAG, "Error during legacy session migration: ${t.message}", t)
-        } finally {
-            cleanLegacyData(appContext)
         }
     }
 

@@ -37,6 +37,11 @@ object VelunaraTabMetadataStore {
 
     private val writer: java.util.concurrent.ExecutorService =
         java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "velunara-tabmeta-writer") }
+    private val snapshotWriter = LatestSnapshotWriter<Pair<Context, List<VelunaraTabMetadataEntity>>>(
+        execute = { task -> writer.execute { task() } },
+        write = { (app, rows) -> VelunaraTabMetadataDatabase.get(app).dao().replaceAll(rows) },
+        onFailure = { error -> Log.w(TAG, "Failed to persist tab metadata to Room", error) }
+    )
 
     // Loads Room (and migrates the legacy prefs blob once). Blocks only on the very first access.
     @Synchronized
@@ -84,13 +89,7 @@ object VelunaraTabMetadataStore {
     private fun persist(context: Context) {
         val app = context.applicationContext
         val rows = cache.values.map { VelunaraTabMetadataEntity.from(it) }
-        writer.execute {
-            try {
-                VelunaraTabMetadataDatabase.get(app).dao().replaceAll(rows)
-            } catch (e: Exception) {
-                Log.w(TAG, "Failed to persist tab metadata to Room", e)
-            }
-        }
+        snapshotWriter.submit(app to rows)
     }
 
     @JvmStatic
