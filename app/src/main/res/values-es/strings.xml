@@ -2745,4 +2745,12 @@ Velunara no opera un servidor que recopile tus datos de navegación. Los servici
     <string name="home_search_web_addresses_only">Escribe una dirección HTTP o HTTPS, o un término de búsqueda.</string>
     <string name="home_search_external_results">Resultados externos · %1$s</string>
     <string name="home_search_custom_engine">Motor personalizado</string>
+    <string name="updater_check_failed">No se pudieron comprobar las actualizaciones. Revisa la conexión y vuelve a intentarlo.</string>
+    <string name="updater_file_missing">No se encuentra el archivo de la actualización descargada.</string>
+    <string name="updater_invalid_download">La actualización no es más reciente o no tiene una descarga oficial de APK válida.</string>
+    <string name="updater_install_permission">Permite que Velunara instale actualizaciones y vuelve a pulsar Instalar.</string>
+    <string name="updater_install_failed">No se pudo abrir el instalador de la actualización.</string>
+    <string name="updater_wrong_package">Esta APK no contiene una versión más reciente de Velunara.</string>
+    <string name="media_seek_back">Retroceder 10 segundos</string>
+    <string name="media_seek_forward">Avanzar 10 segundos</string>
 </resources>

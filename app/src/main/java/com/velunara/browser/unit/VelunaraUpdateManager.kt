@@ -44,7 +44,7 @@ object VelunaraUpdateManager {
     private const val PREF_KEY_UPDATE_IDS = "sp_update_download_ids"
 
     private fun canonicalVersion(raw: String?): String =
-        raw.orEmpty().trim().removePrefix("v").removePrefix("V")
+        VelunaraReleasePolicy.canonicalVersion(raw)
 
     private val UPDATE_REFERRER: String = com.velunara.browser.util.VelunaraOfficialLinks.REPOSITORY_URL.orEmpty()
 
@@ -129,6 +129,7 @@ object VelunaraUpdateManager {
                 VelunaraFetchDownloadBridge.downloadItems.collect { items -> applyItems(appContext, items) }
             }
         } catch (t: Throwable) {
+            isObserving = false
             Log.e(TAG, "Failed to observe the download bridge: ${t.message}", t)
         }
     }
@@ -179,14 +180,18 @@ object VelunaraUpdateManager {
                 if (path.isNotBlank() && apkFile.exists() && apkFile.length() > 0L &&
                     VelunaraUpdateUtils.isNewerVersion(version, BuildConfig.VERSION_NAME)) {
                     _downloadState.value = UpdateDownloadState.Completed(version, apkFile)
-                    com.velunara.browser.live.VelunaraLiveActionBus.postSimple(com.velunara.browser.live.LiveEventKind.UPDATE_DOWNLOADED, "update_ready", "Update ready", "Velunara $version is ready to install")
+                    com.velunara.browser.live.VelunaraLiveActionBus.postSimple(
+                        com.velunara.browser.live.LiveEventKind.UPDATE_DOWNLOADED, "update_ready",
+                        appContext.getString(com.velunara.browser.R.string.updater_eyebrow_ready),
+                        appContext.getString(com.velunara.browser.R.string.updater_ready_desc, "v$version")
+                    )
                     // A completed download is only staged. Installation must always follow an
                     // explicit user action from the updater screen or notification.
                 } else {
-                    if (apkFile.exists()) {
-                        try { apkFile.delete() } catch (_: Exception) { }
-                    }
-                    _downloadState.value = UpdateDownloadState.Failed("The downloaded update is not newer than the installed version", version)
+                    // Clearing stale updater state must not delete files from the user's Downloads.
+                    _downloadState.value = if (!VelunaraUpdateUtils.isNewerVersion(version, BuildConfig.VERSION_NAME)) {
+                        UpdateDownloadState.Idle
+                    } else UpdateDownloadState.Failed(appContext.getString(com.velunara.browser.R.string.updater_file_missing), version)
                     clearState(sp)
                 }
             }
@@ -218,6 +223,11 @@ object VelunaraUpdateManager {
         startObserver(appContext)
 
         val canonical = canonicalVersion(version)
+        if (!VelunaraReleasePolicy.isNewer(canonical, BuildConfig.VERSION_NAME) ||
+            !VelunaraReleasePolicy.isOfficialApkUrl(downloadUrl, com.velunara.browser.util.VelunaraOfficialLinks.REPOSITORY_SLUG)) {
+            _downloadState.value = UpdateDownloadState.Failed(appContext.getString(com.velunara.browser.R.string.updater_invalid_download), canonical)
+            return 0L
+        }
         val cleanVersion = canonical.replace(Regex("[^a-zA-Z0-9]"), "_")
         val fileName = "Velunara_v${cleanVersion}.apk"
 
@@ -301,12 +311,19 @@ object VelunaraUpdateManager {
 
     fun installActiveUpdate(context: Context): Boolean {
         val currentState = _downloadState.value
-        if (currentState is UpdateDownloadState.Completed && currentState.apkFile.exists()) {
+        if (currentState is UpdateDownloadState.Completed && currentState.apkFile.exists() &&
+            VelunaraReleasePolicy.isNewer(currentState.version, BuildConfig.VERSION_NAME)) {
             VelunaraUpdateInstallerReceiver.installDownloadedApk(context, currentState.apkFile)
             return true
         }
         val sp = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
         val filePath = sp.getString(PREF_KEY_UPDATE_FILE_PATH, "") ?: ""
+        val stagedVersion = sp.getString(PREF_KEY_UPDATE_VERSION, "")
+        if (!VelunaraReleasePolicy.isNewer(stagedVersion, BuildConfig.VERSION_NAME)) {
+            clearState(sp)
+            _downloadState.value = UpdateDownloadState.Idle
+            return false
+        }
         if (filePath.isNotBlank()) {
             val file = File(filePath)
             if (file.exists() && file.length() > 0L) {

@@ -2753,5 +2753,13 @@ Velunara does not run a server that collects your browsing data. Third-party ser
     <string name="home_search_web_addresses_only">Enter an HTTP or HTTPS address, or a search term.</string>
     <string name="home_search_external_results">External results · %1$s</string>
     <string name="home_search_custom_engine">Custom engine</string>
+    <string name="updater_check_failed">Could not check for updates. Check your connection and try again.</string>
+    <string name="updater_file_missing">The downloaded update file could not be found.</string>
+    <string name="updater_invalid_download">This update is not newer or has no valid official APK download.</string>
+    <string name="updater_install_permission">Allow Velunara to install updates, then tap Install again.</string>
+    <string name="updater_install_failed">Could not open the update installer.</string>
+    <string name="updater_wrong_package">This APK does not contain a newer version of Velunara.</string>
+    <string name="media_seek_back">Rewind 10 seconds</string>
+    <string name="media_seek_forward">Forward 10 seconds</string>
 </resources>
 

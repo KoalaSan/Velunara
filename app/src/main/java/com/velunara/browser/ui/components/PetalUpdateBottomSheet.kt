@@ -87,7 +87,7 @@ data class VelunaraUpdateInfo(
 )
 
 private fun normalizedVersionLabel(raw: String?): String =
-    raw.orEmpty().trim().removePrefix("v").removePrefix("V").let { "v$it" }
+    com.velunara.browser.unit.VelunaraReleasePolicy.canonicalVersion(raw).let { "v$it" }
 
 object VelunaraUpdateSheetBridge {
     private val executor = Executors.newSingleThreadExecutor()
@@ -371,13 +371,21 @@ fun VelunaraUpdateSheetContent(
 
     val currentVersion = remember(context) {
         try {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "4.4"
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: com.velunara.browser.BuildConfig.VERSION_NAME
         } catch (_: Exception) {
-            "4.4"
+            com.velunara.browser.BuildConfig.VERSION_NAME
         }
     }
 
-    val liveUpdateState by VelunaraUpdateManager.downloadState.collectAsStateWithLifecycle()
+    val downloadState by VelunaraUpdateManager.downloadState.collectAsStateWithLifecycle()
+    val liveUpdateState = when (val state = downloadState) {
+        is VelunaraUpdateManager.UpdateDownloadState.Completed -> if (
+            updateInfo.isUpdateAvailable &&
+            normalizedVersionLabel(state.version) == normalizedVersionLabel(updateInfo.versionName) &&
+            com.velunara.browser.unit.VelunaraUpdateUtils.isNewerVersion(state.version, currentVersion)
+        ) state else VelunaraUpdateManager.UpdateDownloadState.Idle
+        else -> state
+    }
     LaunchedEffect(Unit) {
         VelunaraUpdateManager.initialize(context)
     }
@@ -437,7 +445,7 @@ fun VelunaraUpdateSheetContent(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Dismiss",
+                        contentDescription = stringResource(R.string.ui_close_dialog),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )

@@ -296,7 +296,7 @@ private fun NewsFilter(label: String, value: String, options: List<Pair<String, 
         if (expanded) {
             VelunaraDialog(onDismissRequest = { expanded = false }) {
                 Text(label, style = VelunaraText.dialogTitle)
-                LazyColumn {
+                LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
                     if (all) item {
                         VelunaraPopupMenuItem(
                             text = { Text(stringResource(R.string.news_filter_all)) },

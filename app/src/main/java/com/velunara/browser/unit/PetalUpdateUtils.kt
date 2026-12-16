@@ -93,50 +93,18 @@ object VelunaraUpdateUtils {
                         "Performance polish, security enhancements, and stability improvements."
                     )
 
-                    var apkDownloadUrl = json.optString("html_url", GITHUB_RELEASES_PAGE)
+                    val releaseUrl = json.optString("html_url", GITHUB_RELEASES_PAGE)
                     val assets = json.optJSONArray("assets")
-                    if (assets != null && assets.length() > 0) {
-                        var abiUrl: String? = null
-                        var abiRank = Int.MAX_VALUE
-                        var universalUrl: String? = null
-                        var fallbackApkUrl: String? = null
-                        val abis = Build.SUPPORTED_ABIS
-                        for (i in 0 until assets.length()) {
-                            val asset = assets.getJSONObject(i)
-                            val assetName = asset.optString("name", "")
-                            if (!assetName.endsWith(".apk")) continue
-                            val downloadUrl = asset.optString("browser_download_url", "")
-                            if (downloadUrl.isEmpty()) continue
-                            val lower = assetName.lowercase()
-                            if (lower.contains("universal")) {
-                                if (universalUrl == null) universalUrl = downloadUrl
-                                continue
-                            }
-                            if (abis != null) {
-                                for (a in 0 until Math.min(abis.size, abiRank)) {
-                                    if (lower.contains("-" + abis[a].lowercase() + "-")) {
-                                        abiUrl = downloadUrl
-                                        abiRank = a
-                                        break
-                                    }
-                                }
-                            }
-                            if (fallbackApkUrl == null) fallbackApkUrl = downloadUrl
-                        }
-                        if (abiUrl != null) {
-                            apkDownloadUrl = abiUrl
-                        } else if (universalUrl != null) {
-                            apkDownloadUrl = universalUrl
-                        } else if (fallbackApkUrl != null) {
-                            apkDownloadUrl = fallbackApkUrl
+                    val candidates = buildList {
+                        if (assets != null) for (i in 0 until assets.length()) {
+                            val asset = assets.optJSONObject(i) ?: continue
+                            add(VelunaraReleasePolicy.Asset(asset.optString("name"), asset.optString("browser_download_url")))
                         }
                     }
-                    // Never pass the release HTML page to the download engine. If a release has
-                    // no compatible APK, the sheet still opens its GitHub page for a manual
-                    // download instead of saving an HTML document as an APK.
-                    val finalDownloadUrl = apkDownloadUrl.takeIf {
-                        it.endsWith(".apk", ignoreCase = true)
-                    }.orEmpty()
+                    val finalDownloadUrl = VelunaraReleasePolicy.selectApk(
+                        candidates, Build.SUPPORTED_ABIS.toList(),
+                        com.velunara.browser.util.VelunaraOfficialLinks.REPOSITORY_SLUG
+                    )
 
                     val isNextUpdateAvailable = isNewerVersion(latestTag, currentVersion)
                     val skippedVersion = sp.getString(PREF_KEY_SKIP_VERSION, "") ?: ""
@@ -160,9 +128,9 @@ object VelunaraUpdateUtils {
                                     activity,
                                     VelunaraUpdateInfo(
                                         latestTag,
-                                        context.getString(R.string.updater_current_version_desc),
+                                        releaseNotes,
                                         finalDownloadUrl,
-                                        GITHUB_RELEASES_PAGE,
+                                        releaseUrl,
                                         true
                                     )
                                 )
@@ -171,8 +139,8 @@ object VelunaraUpdateUtils {
                                     activity,
                                     VelunaraUpdateInfo(
                                         currentVersion,
-                                        releaseNotes,
-                                        finalDownloadUrl,
+                                        context.getString(R.string.updater_current_version_desc),
+                                        "",
                                         GITHUB_RELEASES_PAGE,
                                         false
                                     )
@@ -203,17 +171,8 @@ object VelunaraUpdateUtils {
                 Log.e(TAG, "Error checking for updates", e)
                 activity.runOnUiThread {
                     onComplete?.run()
-                    if (!isLaunchCheck && activity is ComponentActivity) {
-                        VelunaraUpdateSheetBridge.showUpdateSheet(
-                            activity,
-                            VelunaraUpdateInfo(
-                                getAppVersion(activity),
-                                activity.getString(R.string.updater_current_version_desc),
-                                "",
-                                GITHUB_RELEASES_PAGE,
-                                false
-                            )
-                        )
+                    if (!isLaunchCheck && !activity.isFinishing) {
+                        com.velunara.browser.view.VelunaraToast.show(activity, activity.getString(R.string.updater_check_failed))
                     }
                 }
             }
@@ -269,15 +228,15 @@ object VelunaraUpdateUtils {
     private fun getAppVersion(activity: Activity): String {
         return try {
             val pInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
-            "v" + pInfo.versionName
+            "v" + (pInfo.versionName ?: BuildConfig.VERSION_NAME)
         } catch (_: Exception) {
-            "v1.0.2"
+            "v${BuildConfig.VERSION_NAME}"
         }
     }
 
     private fun fetchLatestReleaseJson(currentVersion: String, includePreReleases: Boolean): JSONObject? {
+        val conn = URL(GITHUB_RELEASES_LIST_API).openConnection() as HttpURLConnection
         try {
-            val conn = URL(GITHUB_RELEASES_LIST_API).openConnection() as HttpURLConnection
             conn.requestMethod = "GET"
             conn.connectTimeout = 10000
             conn.readTimeout = 10000
@@ -286,7 +245,7 @@ object VelunaraUpdateUtils {
             conn.setRequestProperty("Cache-Control", "no-cache")
             conn.setRequestProperty("Pragma", "no-cache")
             conn.setRequestProperty("User-Agent", "VelunaraBrowserApp/$currentVersion")
-            if (conn.responseCode != 200) return null
+            if (conn.responseCode != 200) throw java.io.IOException("Release check HTTP ${conn.responseCode}")
 
             val text = conn.inputStream.bufferedReader().use { it.readText() }
             val array = JSONArray(text)
@@ -296,7 +255,7 @@ object VelunaraUpdateUtils {
                 val rel = array.getJSONObject(i)
                 if (rel.optBoolean("draft", false)) continue
                 val tag = rel.optString("tag_name", "")
-                if (tag.isEmpty()) continue
+                if (!VelunaraReleasePolicy.isValidVersion(tag)) continue
                 val isPre = rel.optBoolean("prerelease", false) || isPreReleaseVersion(tag)
                 if (isPre && !includePreReleases) continue
                 if (best == null || isNewerVersion(tag, bestTag)) {
@@ -305,48 +264,14 @@ object VelunaraUpdateUtils {
                 }
             }
             return best
-        } catch (_: Exception) {}
-        return null
-    }
-
-    // Velunara versioning: a release is stable unless its tag carries a pre-release marker
-    // (-alpha, -beta, -rc, -pre, -dev) or GitHub flags it as a pre-release.
-    // Patch releases such as 1.2.2 are stable and must reach the in-app updater.
-    @JvmStatic
-    fun isPreReleaseVersion(version: String?): Boolean {
-        if (version.isNullOrBlank()) return false
-        val v = version.trim().replace(Regex("^[vV_\\s-]+"), "")
-        return Regex("(?i)(?:^|[-_.])(alpha|beta|rc|pre|dev)").containsMatchIn(v)
-    }
-
-    @JvmStatic
-    fun isNewerVersion(latest: String?, current: String?): Boolean {
-        if (latest == null || current == null) return false
-        val cleanLatest = latest.trim().replace("(?i)^[vV_\\s-]+".toRegex(), "").replace("(?i)[^0-9.].*$".toRegex(), "")
-        val cleanCurrent = current.trim().replace("(?i)^[vV_\\s-]+".toRegex(), "").replace("(?i)[^0-9.].*$".toRegex(), "")
-
-        if (cleanLatest.isEmpty() || cleanCurrent.isEmpty()) return false
-
-        val latestParts = cleanLatest.split(".")
-        val currentParts = cleanCurrent.split(".")
-
-        val length = Math.max(latestParts.size, currentParts.size)
-        for (i in 0 until length) {
-            var latestNum = 0
-            var currentNum = 0
-            if (i < latestParts.size) {
-                try {
-                    latestNum = latestParts[i].replace("[^0-9]".toRegex(), "").toInt()
-                } catch (_: Exception) {}
-            }
-            if (i < currentParts.size) {
-                try {
-                    currentNum = currentParts[i].replace("[^0-9]".toRegex(), "").toInt()
-                } catch (_: Exception) {}
-            }
-            if (latestNum > currentNum) return true
-            if (latestNum < currentNum) return false
+        } finally {
+            conn.disconnect()
         }
-        return false
     }
+
+    @JvmStatic
+    fun isPreReleaseVersion(version: String?): Boolean = VelunaraReleasePolicy.isPreRelease(version)
+
+    @JvmStatic
+    fun isNewerVersion(latest: String?, current: String?): Boolean = VelunaraReleasePolicy.isNewer(latest, current)
 }

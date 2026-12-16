@@ -11,6 +11,7 @@ import androidx.core.content.FileProvider
 import androidx.preference.PreferenceManager
 import com.velunara.browser.compose.downloads.VelunaraFetchDownloadBridge
 import com.velunara.browser.view.VelunaraToast
+import com.velunara.browser.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -46,7 +47,7 @@ class VelunaraUpdateInstallerReceiver : BroadcastReceiver() {
 
         /**
          * Enqueues the update download through the shared Velunara download bridge (Mozilla download engine).
-         * Runs in background with notification and automatically prompts to install on completion.
+         * Stages the file in the background. Installation requires a separate user action.
          */
         @JvmStatic
         fun enqueueVelunaraUpdateDownload(context: Context, downloadUrl: String, version: String): Long {
@@ -65,7 +66,7 @@ class VelunaraUpdateInstallerReceiver : BroadcastReceiver() {
             try {
                 if (!apkFile.exists() || apkFile.length() == 0L) {
                     Log.e(TAG, "APK file not found: ${apkFile.absolutePath}")
-                    VelunaraToast.show(context, "Update installer file not found")
+                    VelunaraToast.show(context, context.getString(R.string.updater_file_missing))
                     return
                 }
 
@@ -76,7 +77,7 @@ class VelunaraUpdateInstallerReceiver : BroadcastReceiver() {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         }
                         context.startActivity(settingsIntent)
-                        VelunaraToast.show(context, "Please grant permission to install updates")
+                        VelunaraToast.show(context, context.getString(R.string.updater_install_permission))
                         return
                     }
                 }
@@ -95,7 +96,7 @@ class VelunaraUpdateInstallerReceiver : BroadcastReceiver() {
                 context.startActivity(installIntent)
             } catch (e: Exception) {
                 Log.e(TAG, "Error installing APK", e)
-                VelunaraToast.show(context, "Failed to launch installer: ${e.message}")
+                VelunaraToast.show(context, context.getString(R.string.updater_install_failed))
             }
         }
     }
