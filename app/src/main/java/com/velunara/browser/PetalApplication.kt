@@ -117,7 +117,9 @@ class VelunaraApplication : Application(), androidx.work.Configuration.Provider 
         try {
             com.velunara.browser.logger.VelunaraAppLogger.init(this)
             com.velunara.browser.logger.VelunaraLiveLogEngine.init(this)
-            com.velunara.browser.logger.VelunaraMainThreadWatchdog.start()
+            if (com.velunara.browser.logger.VelunaraLiveLogEngine.isEnabled) {
+                com.velunara.browser.logger.VelunaraMainThreadWatchdog.start()
+            }
             com.velunara.browser.download.VelunaraNotificationChannelOptimizer.install()
 
             // Stage 4: Startup reflection self-check for GeckoSession extraction
@@ -170,9 +172,7 @@ class VelunaraApplication : Application(), androidx.work.Configuration.Provider 
                 com.velunara.browser.collections.VelunaraCollectionManager.init(this)
                 com.velunara.browser.compose.downloads.VelunaraFetchDownloadBridge.ensureInitialized(this)
                 com.velunara.browser.download.queue.DownloadQueueManager.start(this)
-                // Sweep ephemeral upload buffers & compact SQLite databases
-                com.velunara.browser.engine.gecko.VelunaraStorageManager.cleanEphemeralStorage(this)
-                com.velunara.browser.engine.gecko.VelunaraStorageManager.optimizeDatabases(this)
+                // Storage maintenance runs after the last visible activity stops, away from startup.
             } catch (t: Throwable) {
                 Log.w(TAG, "Early profile/wallpaper/download init failed", t)
             }
@@ -215,6 +215,10 @@ class VelunaraApplication : Application(), androidx.work.Configuration.Provider 
             }
             override fun onActivityStopped(activity: Activity) {
                 startedActivityCount = maxOf(0, startedActivityCount - 1)
+                if (startedActivityCount == 0) {
+                    com.velunara.browser.engine.gecko.VelunaraStorageManager.cleanEphemeralStorage(this@VelunaraApplication)
+                    com.velunara.browser.engine.gecko.VelunaraStorageManager.optimizeDatabases(this@VelunaraApplication)
+                }
                 if (startedActivityCount == 0 && activity.isFinishing && liveMainActivityCount <= 1 &&
                     (activity is com.velunara.browser.activity.MainActivity || liveMainActivityCount == 0)
                 ) {

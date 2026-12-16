@@ -147,6 +147,9 @@ class VelunaraMediaBridge(private val context: Context, var listener: MediaState
     private var lastPolledPlaying = false
     private var lastPolledPositionMs = 0L
     private var lastPolledDurationMs = 0L
+    private var pollGeneration = 0L
+    private var pollSequence = 0L
+    private var pollInFlight = false
 
     // GeckoView does not expose a MediaSession for every site (notably some YouTube
     // player variants). Poll the DOM as a small fallback so the Android media
@@ -154,10 +157,32 @@ class VelunaraMediaBridge(private val context: Context, var listener: MediaState
     private val mediaPollRunnable = object : Runnable {
         override fun run() {
             if (!mediaPollActive) return
-            tabViewController?.evaluateJavascript(POLL_MEDIA_JS) { raw ->
-                handlePolledMedia(raw)
+            if (activeEngineMediaController != null || activeGeckoMediaSession != null) {
+                // Native MediaSession callbacks already supply state and progress.
+                mediaPollHandler.postDelayed(this, 8000L)
+                return
             }
-            mediaPollHandler.postDelayed(this, 1500L)
+            if (pollInFlight) return
+            val controller = tabViewController ?: return
+            val generation = pollGeneration
+            val sequence = ++pollSequence
+            pollInFlight = true
+            val timeout = Runnable {
+                if (mediaPollActive && generation == pollGeneration && sequence == pollSequence) {
+                    pollInFlight = false
+                    mediaPollHandler.postDelayed(this, 8000L)
+                }
+            }
+            mediaPollHandler.postDelayed(timeout, 6000L)
+            controller.evaluateJavascript(POLL_MEDIA_JS) { raw ->
+                if (!mediaPollActive || generation != pollGeneration || sequence != pollSequence) return@evaluateJavascript
+                mediaPollHandler.removeCallbacks(timeout)
+                // Invalidate a late callback after its timeout before starting another request.
+                if (!pollInFlight) return@evaluateJavascript
+                pollInFlight = false
+                handlePolledMedia(raw)
+                mediaPollHandler.postDelayed(this, if (lastPolledPlaying) 1500L else 8000L)
+            }
         }
     }
 
@@ -184,6 +209,7 @@ class VelunaraMediaBridge(private val context: Context, var listener: MediaState
 
     fun startMediaPolling() {
         if (mediaPollActive) return
+        pollGeneration++
         mediaPollActive = true
         mediaPollHandler.removeCallbacks(mediaPollRunnable)
         mediaPollHandler.post(mediaPollRunnable)
@@ -191,7 +217,9 @@ class VelunaraMediaBridge(private val context: Context, var listener: MediaState
 
     fun stopMediaPolling() {
         mediaPollActive = false
-        mediaPollHandler.removeCallbacks(mediaPollRunnable)
+        pollGeneration++
+        pollInFlight = false
+        mediaPollHandler.removeCallbacksAndMessages(null)
         if (lastPolledPlaying) {
             listener?.onMediaPause(lastPolledPositionMs, lastPolledDurationMs)
         }

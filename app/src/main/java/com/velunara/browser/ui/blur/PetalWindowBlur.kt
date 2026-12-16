@@ -361,6 +361,11 @@ internal class VelunaraBackdropCapturer(
     private val tick = object : Runnable {
         override fun run() {
             if (!running) return
+            val decor = hostWindow()?.decorView
+            if (decor == null || !decor.isShown || decor.windowVisibility != View.VISIBLE) {
+                main.postDelayed(this, 1000L)
+                return
+            }
             capture()
             main.postDelayed(this, FRAME_INTERVAL_MS)
         }
@@ -411,7 +416,8 @@ internal class VelunaraBackdropCapturer(
         if (!running || inFlight) return
         val window = hostWindow() ?: return
         val decor = window.decorView
-        if (!decor.isAttachedToWindow || decor.width <= 0 || decor.height <= 0) return
+        if (!decor.isAttachedToWindow || !decor.isShown || decor.windowVisibility != View.VISIBLE ||
+            decor.width <= 0 || decor.height <= 0) return
         val w = max(MIN_SIDE, decor.width / DOWNSCALE)
         val h = max(MIN_SIDE, decor.height / DOWNSCALE)
         var bmp = copy

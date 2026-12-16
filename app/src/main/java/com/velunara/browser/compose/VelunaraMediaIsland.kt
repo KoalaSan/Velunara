@@ -32,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.velunara.browser.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.velunara.browser.live.LiveActionItem
 import com.velunara.browser.live.VelunaraLiveActionBus
@@ -78,12 +80,12 @@ fun VelunaraMediaIsland(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     IconButton(onClick = { VelunaraMediaSessionService.skipActiveMedia(-10) }) {
-                        Icon(Icons.Rounded.FastRewind, contentDescription = "Retroceder 10 segundos")
+                        Icon(Icons.Rounded.FastRewind, contentDescription = stringResource(R.string.media_seek_back))
                     }
                     IconButton(onClick = { VelunaraMediaSessionService.toggleActiveMedia() }) {
                         Icon(
                             if (item.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (item.isPlaying) "Pausar" else "Reproducir",
+                            contentDescription = stringResource(if (item.isPlaying) R.string.ui_pause else R.string.ui_play),
                             modifier = Modifier.size(26.dp)
                         )
                     }
@@ -92,7 +94,7 @@ fun VelunaraMediaIsland(
                         Text(item.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick = { VelunaraMediaSessionService.skipActiveMedia(10) }) {
-                        Icon(Icons.Rounded.FastForward, contentDescription = "Avanzar 10 segundos")
+                        Icon(Icons.Rounded.FastForward, contentDescription = stringResource(R.string.media_seek_forward))
                     }
                 }
                 if (item.durationMs > 0L) {

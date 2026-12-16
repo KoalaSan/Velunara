@@ -57,7 +57,7 @@ object VelunaraLiveLogEngine {
     const val LOG_FILENAME = "velunara_live.log"
 
     @Volatile
-    var isEnabled: Boolean = true
+    var isEnabled: Boolean = false
         private set
 
     private var appContext: Context? = null
@@ -123,7 +123,7 @@ object VelunaraLiveLogEngine {
         appContext = app
 
         val sp = PreferenceManager.getDefaultSharedPreferences(app)
-        isEnabled = sp.getBoolean("sp_live_log_enabled", true)
+        isEnabled = sp.getBoolean("sp_live_log_enabled", false)
         if (!isEnabled) {
             Log.i(TAG, "VelunaraLiveLogEngine disabled by preference")
             return

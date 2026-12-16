@@ -40,7 +40,9 @@ object VelunaraBuiltInExtensionManager {
     private val sessionPorts = Collections.synchronizedMap(WeakHashMap<GeckoSession, WebExtension.Port>())
     @Volatile
     private var blockerPort: WebExtension.Port? = null
-    private val pendingEvaluations = ConcurrentHashMap<String, (String?) -> Unit>()
+    private val evaluationHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private data class PendingEvaluation(val callback: (String?) -> Unit, val timeout: Runnable)
+    private val pendingEvaluations = ConcurrentHashMap<String, PendingEvaluation>()
 
     private val defuserPortDelegate = object : WebExtension.PortDelegate {
         override fun onPortMessage(message: Any, port: WebExtension.Port) {
@@ -50,7 +52,9 @@ object VelunaraBuiltInExtensionManager {
                 val id = json.optString("id")
                 val error = json.optString("error").takeIf { it.isNotBlank() }
                 val result = json.optString("result").takeIf { it.isNotBlank() && it != "null" }
-                val cb = pendingEvaluations.remove(id)
+                val pending = pendingEvaluations.remove(id)
+                pending?.let { evaluationHandler.removeCallbacks(it.timeout) }
+                val cb = pending?.callback
                 if (error != null) {
                     cb?.invoke("ERROR: $error")
                 } else {
@@ -798,7 +802,11 @@ object VelunaraBuiltInExtensionManager {
         if (port != null) {
             val reqId = java.util.UUID.randomUUID().toString()
             if (callback != null) {
-                pendingEvaluations[reqId] = callback
+                // Pages can navigate or disconnect before replying. Bound callback lifetime so
+                // media polling and page tools do not retain Activities and tab views forever.
+                val timeout = Runnable { pendingEvaluations.remove(reqId)?.callback?.invoke(null) }
+                pendingEvaluations[reqId] = PendingEvaluation(callback, timeout)
+                evaluationHandler.postDelayed(timeout, 5000L)
             }
             val json = JSONObject().apply {
                 put("type", "EVAL_JS")
@@ -809,7 +817,7 @@ object VelunaraBuiltInExtensionManager {
                 port.postMessage(json)
                 return
             } catch (t: Throwable) {
-                pendingEvaluations.remove(reqId)
+                pendingEvaluations.remove(reqId)?.let { evaluationHandler.removeCallbacks(it.timeout) }
                 Log.w(TAG, "Failed to post EVAL_JS message to port", t)
             }
         }
