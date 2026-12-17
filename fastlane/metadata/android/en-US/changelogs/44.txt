@@ -1,0 +1,11 @@
+Velunara 1.2.21-test.3 — actualización de prueba
+
+- Menos trabajo de disco y sondeos multimedia durante el uso normal.
+- Corrección de ventanas emergentes utilizadas por flujos de inicio de sesión.
+- Guardado de metadatos de pestañas con una sola escritura pendiente.
+- Conservación del respaldo antiguo si falla la migración de sesiones.
+- Mejoras del actualizador, descargas y controles multimedia dentro del navegador.
+
+Validación: APK debug ARM64 compilada y firma verificada. Pruebas de regresión de pestañas, actualizador y ventanas emergentes correctas. La suite completa anterior pasó 530 de 531 pruebas: queda un fallo de traducciones incompletas. La prueba automatizada adicional con 50 pestañas y deshacer pasó; la saturación física en Android sigue pendiente. No se ha completado un inicio de sesión real con Google.
+
+Es una versión preliminar; activa «Buscar versiones de prueba» para detectarla desde la app. La instalación requiere tu confirmación. No sustituye la versión estable.
