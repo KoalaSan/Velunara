@@ -1,0 +1,1570 @@
+[
+  {
+    "url": "https://www.20minutos.es/rss",
+    "name": "20minutos",
+    "country": "ES",
+    "language": "es",
+    "category": "general"
+  },
+  {
+    "url": "https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml",
+    "name": "El Mundo",
+    "country": "ES",
+    "language": "es",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada",
+    "name": "El País",
+    "country": "ES",
+    "language": "es",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/cultura/portada",
+    "name": "El País · Cultura",
+    "country": "ES",
+    "language": "es",
+    "category": "culture"
+  },
+  {
+    "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/tecnologia/portada",
+    "name": "El País · Tecnología",
+    "country": "ES",
+    "language": "es",
+    "category": "technology"
+  },
+  {
+    "url": "https://www.eldiario.es/rss/",
+    "name": "elDiario.es",
+    "country": "ES",
+    "language": "es",
+    "category": "general"
+  },
+  {
+    "url": "https://rss.elconfidencial.com/espana/",
+    "name": "España",
+    "country": "ES",
+    "language": "es",
+    "category": "general"
+  },
+  {
+    "url": "https://www.espinof.com/feedburner.xml",
+    "name": "Espinof",
+    "country": "ES",
+    "language": "es",
+    "category": "culture"
+  },
+  {
+    "url": "https://euroweeklynews.com/feed/",
+    "name": "Euro Weekly News Spain",
+    "country": "ES",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.europapress.es/rss/rss.aspx",
+    "name": "Europa Press",
+    "country": "ES",
+    "language": "es",
+    "category": "general"
+  },
+  {
+    "url": "https://e00-expansion.uecdn.es/rss/portada.xml",
+    "name": "Expansión",
+    "country": "ES",
+    "language": "es",
+    "category": "business"
+  },
+  {
+    "url": "https://www.genbeta.com/feedburner.xml",
+    "name": "Genbeta",
+    "country": "ES",
+    "language": "es",
+    "category": "technology"
+  },
+  {
+    "url": "https://www.huffingtonpost.es/feeds/index.xml",
+    "name": "huffingtonpost.es",
+    "country": "ES",
+    "language": "es",
+    "category": "general"
+  },
+  {
+    "url": "https://www.lavanguardia.com/rss/home.xml",
+    "name": "La Vanguardia",
+    "country": "ES",
+    "language": "es",
+    "category": "general"
+  },
+  {
+    "url": "https://www.lavanguardia.com/rss/cultura.xml",
+    "name": "La Vanguardia · Cultura",
+    "country": "ES",
+    "language": "es",
+    "category": "culture"
+  },
+  {
+    "url": "https://www.lavanguardia.com/rss/economia.xml",
+    "name": "La Vanguardia · Economía",
+    "country": "ES",
+    "language": "es",
+    "category": "business"
+  },
+  {
+    "url": "https://e00-xlk-ue-marca.uecdn.es/rss/googlenews/portada.xml",
+    "name": "Marca",
+    "country": "ES",
+    "language": "es",
+    "category": "sports"
+  },
+  {
+    "url": "https://www.mundodeportivo.com/rss/home.xml",
+    "name": "Mundo Deportivo",
+    "country": "ES",
+    "language": "es",
+    "category": "sports"
+  },
+  {
+    "url": "https://feeds.thelocal.com/rss/es",
+    "name": "The Local",
+    "country": "ES",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.xataka.com/feedburner.xml",
+    "name": "Xataka",
+    "country": "ES",
+    "language": "es",
+    "category": "technology"
+  },
+  {
+    "url": "https://www.xatakandroid.com/feedburner.xml",
+    "name": "Xataka Android",
+    "country": "ES",
+    "language": "es",
+    "category": "technology"
+  },
+  {
+    "url": "https://feeds.feedburner.com/ConservationInternationalBlog",
+    "name": "\"Human Nature\" Blog Feed",
+    "country": "",
+    "language": "",
+    "category": "science"
+  },
+  {
+    "url": "https://ayearofreadingtheworld.com/feed/",
+    "name": "A year of reading the world",
+    "country": "",
+    "language": "en",
+    "category": "culture"
+  },
+  {
+    "url": "https://cdn.atp.fm/rss/public?dwlttvpd",
+    "name": "Accidental Tech Podcast",
+    "country": "",
+    "language": "en",
+    "category": "technology"
+  },
+  {
+    "url": "https://aestasbookblog.com/feed.xml",
+    "name": "Aestas Book Blog",
+    "country": "",
+    "language": "",
+    "category": "culture"
+  },
+  {
+    "url": "https://www.investing.com/rss/news.rss",
+    "name": "All News",
+    "country": "",
+    "language": "",
+    "category": "business"
+  },
+  {
+    "url": "https://feeds.arstechnica.com/arstechnica/index",
+    "name": "Ars Technica - All content",
+    "country": "",
+    "language": "en",
+    "category": "technology"
+  },
+  {
+    "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+    "name": "BBC News",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://feeds.bbci.co.uk/sport/rss.xml",
+    "name": "BBC Sport",
+    "country": "",
+    "language": "en",
+    "category": "sports"
+  },
+  {
+    "url": "https://feeds.bbci.co.uk/sport/football/rss.xml",
+    "name": "BBC Sport",
+    "country": "",
+    "language": "en",
+    "category": "sports"
+  },
+  {
+    "url": "https://rss.libsyn.com/shows/81028/destinations/375080.xml",
+    "name": "Bionic Planet: Reversing Climate Change by Restoring Nature",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://www.youtube.com/feeds/videos.xml?user=Bloomberg",
+    "name": "Bloomberg Originals",
+    "country": "",
+    "language": "",
+    "category": "business"
+  },
+  {
+    "url": "https://bookriot.com/feed/",
+    "name": "BOOK RIOT",
+    "country": "",
+    "language": "en",
+    "category": "culture"
+  },
+  {
+    "url": "https://seekingalpha.com/market_currents.xml",
+    "name": "Breaking News on Seeking Alpha",
+    "country": "",
+    "language": "",
+    "category": "business"
+  },
+  {
+    "url": "https://www.youtube.com/feeds/videos.xml?user=businessinsider",
+    "name": "Business Insider",
+    "country": "",
+    "language": "",
+    "category": "business"
+  },
+  {
+    "url": "https://www.cnet.com/rss/news/",
+    "name": "CNET",
+    "country": "",
+    "language": "en",
+    "category": "technology"
+  },
+  {
+    "url": "https://www.youtube.com/feeds/videos.xml?user=CNETTV",
+    "name": "CNET",
+    "country": "",
+    "language": "",
+    "category": "technology"
+  },
+  {
+    "url": "https://consequence.net/feed/",
+    "name": "Consequence",
+    "country": "",
+    "language": "en",
+    "category": "culture"
+  },
+  {
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCam5sCp6mzGBcn8ZBB2RBJg",
+    "name": "Conservation International",
+    "country": "",
+    "language": "",
+    "category": "science"
+  },
+  {
+    "url": "https://feeds.feedburner.com/TechCrunch",
+    "name": "Crunch Hype",
+    "country": "",
+    "language": "",
+    "category": "technology"
+  },
+  {
+    "url": "https://feeds.simplecast.com/wgl4xEgL",
+    "name": "EconTalk",
+    "country": "",
+    "language": "en",
+    "category": "business"
+  },
+  {
+    "url": "https://www.engadget.com/rss.xml",
+    "name": "Engadget - Technology News & Expert Reviews",
+    "country": "",
+    "language": "en",
+    "category": "technology"
+  },
+  {
+    "url": "https://theconversation.com/au/environment/articles.atom",
+    "name": "Environment + Energy – The Conversation",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://timesofindia.indiatimes.com/rssfeeds/2647163.cms",
+    "name": "Environment News, Earth News, Global Warming, Wild Life, Carbon Trading, Climate Business, Climate Change & Pollution News",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://www.theguardian.com/us/environment/rss",
+    "name": "Environment | The Guardian",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://flowingdata.com/feed",
+    "name": "FlowingData",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://www.thehindu.com/sport/football/feeder/default.rss",
+    "name": "Football News, Football Scores, Premier League, La Liga, ISL | The Hindu",
+    "country": "",
+    "language": "en",
+    "category": "sports"
+  },
+  {
+    "url": "https://www.theguardian.com/football/rss",
+    "name": "Football | The Guardian",
+    "country": "",
+    "language": "en",
+    "category": "sports"
+  },
+  {
+    "url": "https://www.forbes.com/business/feed/",
+    "name": "Forbes - Business",
+    "country": "",
+    "language": "en",
+    "category": "business"
+  },
+  {
+    "url": "https://fortune.com/feed/fortune-feeds/?id=3230629",
+    "name": "Fortune | FORTUNE",
+    "country": "",
+    "language": "en",
+    "category": "business"
+  },
+  {
+    "url": "https://feeds.megaphone.fm/VMP6255701211",
+    "name": "Gastropod",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://gizmodo.com/feed",
+    "name": "Gizmodo",
+    "country": "",
+    "language": "en",
+    "category": "technology"
+  },
+  {
+    "url": "https://www.goodgoodgood.co/articles/rss.xml",
+    "name": "Good Good Good",
+    "country": "",
+    "language": "",
+    "category": "science"
+  },
+  {
+    "url": "https://news.ycombinator.com/rss",
+    "name": "Hacker News",
+    "country": "",
+    "language": "",
+    "category": "technology"
+  },
+  {
+    "url": "https://feeds.acast.com/public/shows/ccf7969c-5963-5145-8c40-7f2b2eed9d71",
+    "name": "Harry Potter and the Sacred Text",
+    "country": "",
+    "language": "en",
+    "category": "culture"
+  },
+  {
+    "url": "https://feeds.simplecast.com/kwWc0lhf",
+    "name": "Hidden Brain",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://feeds.npr.org/510307/podcast.xml",
+    "name": "Invisibilia",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://www.kirkusreviews.com/feeds/rss/",
+    "name": "Kirkus Reviews",
+    "country": "",
+    "language": "en",
+    "category": "culture"
+  },
+  {
+    "url": "https://www.space.com/feeds.xml",
+    "name": "Latest from Space.com",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://www.sciencedaily.com/rss/all.xml",
+    "name": "Latest Science News -- ScienceDaily",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://lifehacker.com/feed/rss",
+    "name": "Lifehacker",
+    "country": "",
+    "language": "en",
+    "category": "technology"
+  },
+  {
+    "url": "https://www.youtube.com/feeds/videos.xml?user=LinusTechTips",
+    "name": "Linus Tech Tips",
+    "country": "",
+    "language": "",
+    "category": "technology"
+  },
+  {
+    "url": "https://www.youtube.com/feeds/videos.xml?user=marquesbrownlee",
+    "name": "Marques Brownlee",
+    "country": "",
+    "language": "",
+    "category": "technology"
+  },
+  {
+    "url": "https://feeds.feedburner.com/metalinjection",
+    "name": "Metal Injection",
+    "country": "",
+    "language": "en",
+    "category": "culture"
+  },
+  {
+    "url": "https://www.musicbusinessworldwide.com/feed/",
+    "name": "Music Business Worldwide",
+    "country": "",
+    "language": "en",
+    "category": "culture"
+  },
+  {
+    "url": "https://www.nasa.gov/news-release/feed/",
+    "name": "NASA",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://www.nature.com/nature.rss?error=cookies_not_supported&code=e3d62a30-0c59-4f32-9891-ddedcab4aa6c",
+    "name": "Nature",
+    "country": "",
+    "language": "",
+    "category": "science"
+  },
+  {
+    "url": "https://www.newscientist.com/subject/space/feed/",
+    "name": "New Scientist - Space",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://www.newinbooks.com/feed/",
+    "name": "NewInBooks",
+    "country": "",
+    "language": "en",
+    "category": "culture"
+  },
+  {
+    "url": "https://feeds.npr.org/1025/rss.xml",
+    "name": "NPR Topics: Environment",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml",
+    "name": "NYT > Climate and Environment",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml",
+    "name": "NYT > Science",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/Soccer.xml",
+    "name": "NYT > Sports > Soccer",
+    "country": "",
+    "language": "en",
+    "category": "sports"
+  },
+  {
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+    "name": "NYT > Technology",
+    "country": "",
+    "language": "en",
+    "category": "technology"
+  },
+  {
+    "url": "https://phys.org/rss-feed/",
+    "name": "Phys.org - latest science and technology news stories",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://feeds.npr.org/510289/podcast.xml",
+    "name": "Planet Money",
+    "country": "",
+    "language": "en",
+    "category": "business"
+  },
+  {
+    "url": "https://www.popsci.com/feed/",
+    "name": "Popular Science",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://prakati.in/feed/",
+    "name": "Prakati India",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://rss.libsyn.com/shows/35408/destinations/88459.xml",
+    "name": "Probably Science",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://readwrite.com/feed/",
+    "name": "ReadWrite",
+    "country": "",
+    "language": "en",
+    "category": "technology"
+  },
+  {
+    "url": "https://feeds.megaphone.fm/replyall",
+    "name": "Reply All",
+    "country": "",
+    "language": "en",
+    "category": "technology"
+  },
+  {
+    "url": "https://pitchfork.com/feed/feed-news/rss",
+    "name": "RSS: News",
+    "country": "",
+    "language": "en",
+    "category": "culture"
+  },
+  {
+    "url": "https://feeds.simplecast.com/y1LF_sn2",
+    "name": "Sawbones: A Marital Tour of Misguided Medicine",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://gizmodo.com/tag/science/feed",
+    "name": "Science",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://www.wired.com/feed/category/science/latest/rss",
+    "name": "Science Latest",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://rss.libsyn.com/shows/88719/destinations/436327.xml",
+    "name": "Shirtloads of Science",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://rss.slashdot.org/Slashdot/slashdotMain",
+    "name": "Slashdot",
+    "country": "",
+    "language": "",
+    "category": "technology"
+  },
+  {
+    "url": "https://www.soccernews.com/feed/",
+    "name": "Soccer News",
+    "country": "",
+    "language": "en",
+    "category": "sports"
+  },
+  {
+    "url": "https://feed.songexploder.net/songexploder",
+    "name": "Song Exploder",
+    "country": "",
+    "language": "en",
+    "category": "culture"
+  },
+  {
+    "url": "https://www.theguardian.com/science/space/rss",
+    "name": "Space | The Guardian",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://www.youtube.com/feeds/videos.xml?user=spacexchannel",
+    "name": "SpaceX",
+    "country": "",
+    "language": "",
+    "category": "science"
+  },
+  {
+    "url": "https://www.theguardian.com/uk/sport/rss",
+    "name": "Sport | The Guardian",
+    "country": "",
+    "language": "en",
+    "category": "sports"
+  },
+  {
+    "url": "https://feeds.skynews.com/feeds/rss/sports.xml",
+    "name": "Sports News - Latest Sports and Football News | Sky News",
+    "country": "",
+    "language": "en",
+    "category": "sports"
+  },
+  {
+    "url": "https://timesofindia.indiatimes.com/rssfeeds/4719148.cms",
+    "name": "Sports News: Cricket Live Scorecard, Latest Cricket News, Football, NBA, NFL, WWE, NHL, MLB News & More",
+    "country": "",
+    "language": "en",
+    "category": "sports"
+  },
+  {
+    "url": "https://indianexpress.com/section/sports/feed/",
+    "name": "Sports | The Indian Express",
+    "country": "",
+    "language": "en",
+    "category": "sports"
+  },
+  {
+    "url": "https://feeds.feedburner.com/Mixergy-main-podcast",
+    "name": "Startup Stories - Mixergy",
+    "country": "",
+    "language": "en",
+    "category": "business"
+  },
+  {
+    "url": "https://stratechery.com/feed/",
+    "name": "Stratechery by Ben Thompson",
+    "country": "",
+    "language": "en",
+    "category": "technology"
+  },
+  {
+    "url": "https://tim.blog/feed/",
+    "name": "The Blog of Author Tim Ferriss",
+    "country": "",
+    "language": "en",
+    "category": "business"
+  },
+  {
+    "url": "https://rss.libsyn.com/shows/18353/destinations/12167.xml",
+    "name": "The Duct Tape Marketing Podcast",
+    "country": "",
+    "language": "en",
+    "category": "business"
+  },
+  {
+    "url": "https://blog.google/rss/",
+    "name": "The Keyword",
+    "country": "",
+    "language": "en",
+    "category": "technology"
+  },
+  {
+    "url": "https://thenextweb.com/feed",
+    "name": "The Next Web",
+    "country": "",
+    "language": "en",
+    "category": "technology"
+  },
+  {
+    "url": "https://www.theverge.com/rss/index.xml",
+    "name": "The Verge",
+    "country": "",
+    "language": "en",
+    "category": "technology"
+  },
+  {
+    "url": "https://www.youtube.com/feeds/videos.xml?user=TheVerge",
+    "name": "The Verge",
+    "country": "",
+    "language": "",
+    "category": "technology"
+  },
+  {
+    "url": "https://www.twis.org/feed/",
+    "name": "This Week in Science – The Kickass Science Podcast",
+    "country": "",
+    "language": "en",
+    "category": "science"
+  },
+  {
+    "url": "https://feeds.twit.tv/twit.xml",
+    "name": "This Week in Tech (Audio)",
+    "country": "",
+    "language": "en",
+    "category": "technology"
+  },
+  {
+    "url": "https://www.youtube.com/feeds/videos.xml?user=unboxtherapy",
+    "name": "Unbox Therapy",
+    "country": "",
+    "language": "",
+    "category": "technology"
+  },
+  {
+    "url": "https://wokeread.home.blog/feed/",
+    "name": "Wokeread",
+    "country": "",
+    "language": "en",
+    "category": "culture"
+  },
+  {
+    "url": "https://www.espn.com/espn/rss/news",
+    "name": "www.espn.com - TOP",
+    "country": "",
+    "language": "en",
+    "category": "sports"
+  },
+  {
+    "url": "https://api.theregister.com/api/v1/article?orderBy=published&site_id=2&remapper=rss&content=node",
+    "name": "www.theregister.com - Articles",
+    "country": "",
+    "language": "",
+    "category": "technology"
+  },
+  {
+    "url": "https://www.abc.net.au/news/feed/1948/rss.xml",
+    "name": "ABC News",
+    "country": "AU",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.brisbanetimes.com.au/rss/feed.xml",
+    "name": "Brisbane Times - Latest News",
+    "country": "AU",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.feedburner.com/com/rCTl",
+    "name": "Crikey",
+    "country": "AU",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.feedburner.com/IndependentAustralia",
+    "name": "Independent Australia",
+    "country": "AU",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.perthnow.com.au/news/feed",
+    "name": "PerthNow",
+    "country": "AU",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.smh.com.au/rss/feed.xml",
+    "name": "Sydney Morning Herald - Latest News",
+    "country": "AU",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.theage.com.au/rss/feed.xml",
+    "name": "The Age - Latest News",
+    "country": "AU",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.canberratimes.com.au/rss.xml",
+    "name": "The Canberra Times - Local News",
+    "country": "AU",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.brasilwire.com/feed/",
+    "name": "Brasil Wire",
+    "country": "BR",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.folha.uol.com.br/emcimadahora/rss091.xml",
+    "name": "Folha de S.Paulo - Em cima da hora - Principal",
+    "country": "BR",
+    "language": "pt",
+    "category": "general"
+  },
+  {
+    "url": "https://www.riotimesonline.com/feed/",
+    "name": "The Rio Times",
+    "country": "BR",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.uol.com.br/vueland/api/?loadComponent=XmlFeedRss",
+    "name": "UOL",
+    "country": "BR",
+    "language": "pt",
+    "category": "general"
+  },
+  {
+    "url": "https://www.cbc.ca/webfeed/rss/rss-topstories",
+    "name": "CBC | Top Stories News",
+    "country": "CA",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.lapresse.ca/actualites/rss",
+    "name": "LaPresse.ca - Actualités",
+    "country": "CA",
+    "language": "fr",
+    "category": "general"
+  },
+  {
+    "url": "https://theprovince.com/feed",
+    "name": "The Province",
+    "country": "CA",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://torontosun.com/category/news/feed.xml",
+    "name": "Toronto Sun - RSS Feed",
+    "country": "CA",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.faz.net/rss/aktuell/",
+    "name": "Aktuell - FAZ.NET",
+    "country": "DE",
+    "language": "de",
+    "category": "general"
+  },
+  {
+    "url": "https://rss.dw.com/rdf/rss-en-all",
+    "name": "Deutsche Welle",
+    "country": "DE",
+    "language": "de",
+    "category": "general"
+  },
+  {
+    "url": "https://www.tagesschau.de/infoservices/alle-meldungen-100~rss2.xml",
+    "name": "tagesschau.de - Die Nachrichten der ARD",
+    "country": "DE",
+    "language": "de",
+    "category": "general"
+  },
+  {
+    "url": "https://newsfeed.zeit.de/index",
+    "name": "ZEIT ONLINE | Nachrichten, Hintergründe und Debatten",
+    "country": "DE",
+    "language": "de",
+    "category": "general"
+  },
+  {
+    "url": "https://www.france24.com/en/rss",
+    "name": "france24.com",
+    "country": "FR",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.franceinfo.fr/titres.rss",
+    "name": "Franceinfo - Les Titres",
+    "country": "FR",
+    "language": "fr",
+    "category": "general"
+  },
+  {
+    "url": "https://www.nouvelobs.com/a-la-une/rss.xml",
+    "name": "L'Obs - A la une",
+    "country": "FR",
+    "language": "fr",
+    "category": "general"
+  },
+  {
+    "url": "https://www.ladepeche.fr/rss.xml",
+    "name": "La Dépêche du Midi : actualités et info en direct de la région Occitanie et des environs - ladepeche.fr",
+    "country": "FR",
+    "language": "fr",
+    "category": "general"
+  },
+  {
+    "url": "https://www.huffingtonpost.fr/rss/all_headline.xml",
+    "name": "Le Huffington Post",
+    "country": "FR",
+    "language": "fr",
+    "category": "general"
+  },
+  {
+    "url": "https://www.lemonde.fr/rss/une.xml",
+    "name": "Le Monde.fr - Actualités et Infos en France et dans le monde",
+    "country": "FR",
+    "language": "fr",
+    "category": "general"
+  },
+  {
+    "url": "https://www.mediapart.fr/articles/feed",
+    "name": "Mediapart",
+    "country": "FR",
+    "language": "fr",
+    "category": "general"
+  },
+  {
+    "url": "https://www.ouest-france.fr/rss/une",
+    "name": "Ouest-France - Actualité",
+    "country": "FR",
+    "language": "fr",
+    "category": "general"
+  },
+  {
+    "url": "https://www.parisstaronline.com/feed",
+    "name": "Paris Star",
+    "country": "FR",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.bbci.co.uk/news/rss.xml",
+    "name": "BBC News - Home",
+    "country": "GB",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.dailymail.com/home/index.rss",
+    "name": "Home | Mail Online",
+    "country": "GB",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.theguardian.com/world/rss",
+    "name": "World news | The Guardian",
+    "country": "GB",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.republika.co.id/rss/",
+    "name": "Republika Online RSS Feed",
+    "country": "ID",
+    "language": "id",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.breakingnews.ie/bntopstories",
+    "name": "All: BreakingNews.ie",
+    "country": "IE",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.irishmirror.ie/?service=rss",
+    "name": "Irish Mirror - Home",
+    "country": "IE",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.feedburner.com/IrishCentral",
+    "name": "IrishCentral.com - Top Stories",
+    "country": "IE",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.feedburner.com/ietopstories",
+    "name": "IrishExaminer.com",
+    "country": "IE",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.the42.ie/feed/",
+    "name": "The42",
+    "country": "IE",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.thejournal.ie/feed/",
+    "name": "TheJournal.ie",
+    "country": "IE",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.bbci.co.uk/news/world/asia/india/rss.xml",
+    "name": "BBC News - India",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.thehindubusinessline.com/feeder/default.rss",
+    "name": "Business Line - Home",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.deccanchronicle.com/feeds.xml",
+    "name": "Deccan Chronicle - Latest India news | Breaking news | Hyderabad News | World news | Business news | Politics | Technology news",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://economictimes.indiatimes.com/rssfeedsdefault.cms",
+    "name": "Economic Times",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.freepressjournal.in/stories.rss",
+    "name": "Free Press Journal",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.business-standard.com/rss/home_page_top_stories.rss",
+    "name": "Home Page",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.indiatoday.in/rss/home",
+    "name": "India Today | Latest Stories",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.theguardian.com/world/india/rss",
+    "name": "India | The Guardian",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.amarujala.com/rss/breaking-news.xml",
+    "name": "Latest And Breaking Hindi News Headlines, News In Hindi | अमर उजाला हिंदी न्यूज़ | - Amar Ujala",
+    "country": "IN",
+    "language": "hi",
+    "category": "general"
+  },
+  {
+    "url": "https://feed.livehindustan.com/rss/3127",
+    "name": "Live Hindustan Rss feed",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.feedburner.com/ndtvnews-top-stories",
+    "name": "NDTV News -   Topstories",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.oneindia.com/rss/news-fb.xml",
+    "name": "News, Latest News, Today's News Headlines, Breaking News, LIVE News - Oneindia",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.feedburner.com/opindia",
+    "name": "OpIndia",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.feedburner.com/ScrollinArticles.rss",
+    "name": "Scroll.in",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.sebi.gov.in/sebirss.xml",
+    "name": "SEBI RSS Feed",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://prod-qt-images.s3.amazonaws.com/production/swarajya/feed.xml",
+    "name": "Swarajya",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.feedburner.com/techgenyz",
+    "name": "TechGenyz",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.thehindu.com/feeder/default.rss",
+    "name": "The Hindu - Home",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://timesofindia.indiatimes.com/rssfeedstopstories.cms",
+    "name": "Times of India",
+    "country": "IN",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.bhaskar.com/rss-feed/1061/",
+    "name": "देश | दैनिक भास्कर",
+    "country": "IN",
+    "language": "hi",
+    "category": "general"
+  },
+  {
+    "url": "https://www.divyabhaskar.co.in/rss-feed/1037/",
+    "name": "ઈન્ડિયા | દિવ્ય ભાસ્કર",
+    "country": "IN",
+    "language": "gu",
+    "category": "general"
+  },
+  {
+    "url": "https://www.adnkronos.com/RSS_PrimaPagina.xml",
+    "name": "Adnkronos - ultimoratop",
+    "country": "IT",
+    "language": "it",
+    "category": "general"
+  },
+  {
+    "url": "https://www.ilmattino.it/?sez=XML&args&p=search&args[box]=Home&limit=20&layout=rss",
+    "name": "Il Mattino Web",
+    "country": "IT",
+    "language": "it",
+    "category": "general"
+  },
+  {
+    "url": "https://www.internazionale.it/sitemaps/rss.xml",
+    "name": "Internazionale",
+    "country": "IT",
+    "language": "it",
+    "category": "general"
+  },
+  {
+    "url": "https://www.theguardian.com/world/italy/rss",
+    "name": "Italy | The Guardian",
+    "country": "IT",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.milannews.it/rss/",
+    "name": "Milan News",
+    "country": "IT",
+    "language": "it",
+    "category": "general"
+  },
+  {
+    "url": "https://www.panorama.it/feed/gn",
+    "name": "Panorama",
+    "country": "IT",
+    "language": "it",
+    "category": "general"
+  },
+  {
+    "url": "https://www.repubblica.it/rss/homepage/rss2.0.xml",
+    "name": "Repubblica.it > Homepage",
+    "country": "IT",
+    "language": "it",
+    "category": "general"
+  },
+  {
+    "url": "https://www.ansa.it/sito/ansait_rss.xml",
+    "name": "RSS di   - ANSA.it",
+    "country": "IT",
+    "language": "it",
+    "category": "general"
+  },
+  {
+    "url": "https://www.diariodelweb.it/rss/home/",
+    "name": "RSS DiariodelWeb.it",
+    "country": "IT",
+    "language": "it",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.thelocal.com/rss/it",
+    "name": "The Local",
+    "country": "IT",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.feedburner.com/SdJapan",
+    "name": "BRIDGE（ブリッジ）テクノロジー＆スタートアップ情報",
+    "country": "JP",
+    "language": "ja",
+    "category": "general"
+  },
+  {
+    "url": "https://www.japantimes.co.jp/feed/topstories/",
+    "name": "Japan Times latest articles",
+    "country": "JP",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.nytimes.com/svc/collections/v1/publish/http://www.nytimes.com/topic/destination/japan/rss.xml",
+    "name": "NYT > Japan",
+    "country": "JP",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://24-horas.mx/feed/",
+    "name": "24 Horas",
+    "country": "MX",
+    "language": "es",
+    "category": "general"
+  },
+  {
+    "url": "https://8columnas.com.mx/feed/",
+    "name": "8 Columnas",
+    "country": "MX",
+    "language": "es",
+    "category": "general"
+  },
+  {
+    "url": "https://www.elfinanciero.com.mx/arc/outboundfeeds/rss/?outputType=xml",
+    "name": "El Financiero",
+    "country": "MX",
+    "language": "es",
+    "category": "general"
+  },
+  {
+    "url": "https://www.informador.mx/rss/ultimas-noticias.xml",
+    "name": "El Informador :: Noticias de Jalisco, México, Deportes & Entretenimiento",
+    "country": "MX",
+    "language": "es",
+    "category": "general"
+  },
+  {
+    "url": "https://www.elnorte.com/rss/portada.xml",
+    "name": "ElNorte",
+    "country": "MX",
+    "language": "es",
+    "category": "general"
+  },
+  {
+    "url": "https://vanguardia.com.mx/rss.xml",
+    "name": "Lo último en Vanguardia MX",
+    "country": "MX",
+    "language": "es",
+    "category": "general"
+  },
+  {
+    "url": "https://mexiconewsdaily.com/feed/",
+    "name": "Mexico News Daily",
+    "country": "MX",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.theguardian.com/world/mexico/rss",
+    "name": "Mexico | The Guardian",
+    "country": "MX",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.elsiglodetorreon.com.mx/index.xml",
+    "name": "Portada, El Siglo de Torreón",
+    "country": "MX",
+    "language": "es",
+    "category": "general"
+  },
+  {
+    "url": "https://www.reforma.com/rss/portada.xml",
+    "name": "Reforma",
+    "country": "MX",
+    "language": "es",
+    "category": "general"
+  },
+  {
+    "url": "https://dailypost.ng/feed/",
+    "name": "Daily Post Nigeria",
+    "country": "NG",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.informationng.com/feed",
+    "name": "Information Nigeria",
+    "country": "NG",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.legit.ng/rss/all.rss",
+    "name": "Legit.ng",
+    "country": "NG",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.feedburner.com/Nigerianeye",
+    "name": "Nigerian News. Latest Nigeria News. Your online Nigerian Newspaper.",
+    "country": "NG",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://tribuneonlineng.com/feed/",
+    "name": "Tribune Online",
+    "country": "NG",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.rp.pl/rss_main?unknown-old-rss",
+    "name": "https://www.rp.pl",
+    "country": "PL",
+    "language": "pl",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.feedburner.com/wPolitycepl",
+    "name": "Najnowsze",
+    "country": "PL",
+    "language": "pl",
+    "category": "general"
+  },
+  {
+    "url": "https://www.newsweek.pl/rss.xml",
+    "name": "Newsweek Polska",
+    "country": "PL",
+    "language": "pl",
+    "category": "general"
+  },
+  {
+    "url": "https://www.rmf24.pl/feed",
+    "name": "RMF24.pl",
+    "country": "PL",
+    "language": "pl",
+    "category": "general"
+  },
+  {
+    "url": "https://www.wirtualnemedia.pl/rss/aktualnosci",
+    "name": "www.wirtualnemedia.pl",
+    "country": "PL",
+    "language": "pl",
+    "category": "general"
+  },
+  {
+    "url": "https://gazeta.ua/rss",
+    "name": "Gazeta.ua",
+    "country": "UA",
+    "language": "uk",
+    "category": "general"
+  },
+  {
+    "url": "https://rss.unian.net/site/news_eng.rss",
+    "name": "News Agency UNIAN",
+    "country": "UA",
+    "language": "uk",
+    "category": "general"
+  },
+  {
+    "url": "https://gordonua.com/api/media/out/rss/news-top.xml",
+    "name": "Гордон - Самые популярные материалы",
+    "country": "UA",
+    "language": "ru",
+    "category": "general"
+  },
+  {
+    "url": "https://espreso.tv/rss",
+    "name": "Еспресо - український погляд на світ!",
+    "country": "UA",
+    "language": "uk",
+    "category": "general"
+  },
+  {
+    "url": "https://rss.unian.net/site/news_rus.rss",
+    "name": "Информационное агентство УНИАН",
+    "country": "UA",
+    "language": "uk",
+    "category": "general"
+  },
+  {
+    "url": "https://nv.ua/rss/all.xml",
+    "name": "НВ",
+    "country": "UA",
+    "language": "ru",
+    "category": "general"
+  },
+  {
+    "url": "https://tsn.ua/rss/full.rss",
+    "name": "Новини на tsn.ua",
+    "country": "UA",
+    "language": "uk",
+    "category": "general"
+  },
+  {
+    "url": "https://www.pravda.com.ua/rss/",
+    "name": "Українська правда",
+    "country": "UA",
+    "language": "uk",
+    "category": "general"
+  },
+  {
+    "url": "https://assets.censor.net/rss/censor.net/rss_ru_news.xml",
+    "name": "Цензор.НЕТ - Новости",
+    "country": "UA",
+    "language": "ru",
+    "category": "general"
+  },
+  {
+    "url": "https://moxie.foxnews.com/google-publisher/latest.xml",
+    "name": "FOX News",
+    "country": "US",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
+    "name": "NYT > Top Stories",
+    "country": "US",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://rss.politico.com/playbook.xml",
+    "name": "Playbook",
+    "country": "US",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+    "name": "US Top News and Analysis",
+    "country": "US",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.latimes.com/world-nation/rss2.0.xml",
+    "name": "World & Nation",
+    "country": "US",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://chaski.huffpost.com/us/auto/vertical/world-news",
+    "name": "World News - Breaking News, Top Stories",
+    "country": "US",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://feeds.a.dj.com/rss/RSSWorldNews.xml",
+    "name": "WSJ.com: World News",
+    "country": "US",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://api.axios.com/feed/",
+    "name": "Axios",
+    "country": "ZA",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.dailymaverick.co.za/dmrss/",
+    "name": "Daily Maverick",
+    "country": "ZA",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://iol.co.za/rss/iol/news/",
+    "name": "IOL section feed for News",
+    "country": "ZA",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.moneyweb.co.za/feed/",
+    "name": "Moneyweb",
+    "country": "ZA",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://techcentral.co.za/feed/",
+    "name": "TechCentral",
+    "country": "ZA",
+    "language": "en",
+    "category": "general"
+  },
+  {
+    "url": "https://www.thesouthafrican.com/feed/",
+    "name": "The South African",
+    "country": "ZA",
+    "language": "en",
+    "category": "general"
+  }
+]

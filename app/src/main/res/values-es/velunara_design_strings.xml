@@ -1,0 +1,13 @@
+<resources>
+    <string name="design_shield_enabled">Consultar estadísticas y excepciones</string>
+    <string name="design_shield_disabled">Bloqueador de anuncios desactivado</string>
+    <string name="design_wallpaper_violeta">Violeta Velunara</string>
+    <string name="design_wallpaper_egirl">E-girl</string>
+    <string name="design_wallpaper_gotico">Gótico</string>
+    <string name="design_wallpaper_anime">Anime</string>
+    <string name="design_wallpaper_minimalista">Minimalista y oscuro</string>
+    <string name="design_wallpaper_all">Todos</string>
+    <string name="design_wallpaper_live">Animados</string>
+    <string name="design_wallpaper_nature">Naturaleza</string>
+    <string name="design_settings_subtitle">Preferencias y personalización del navegador</string>
+</resources>

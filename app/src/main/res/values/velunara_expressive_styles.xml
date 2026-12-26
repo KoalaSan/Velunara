@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- One popup language for legacy View-system menus across Velunara. -->
+    <style name="VelunaraExpressivePopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/velunara_popup_background</item>
+    </style>
+</resources>

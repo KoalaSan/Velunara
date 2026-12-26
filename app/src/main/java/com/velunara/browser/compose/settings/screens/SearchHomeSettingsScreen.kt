@@ -1,0 +1,261 @@
+package com.velunara.browser.compose.settings.screens
+import com.velunara.browser.ui.components.scrollMotionBlur
+import com.velunara.browser.ui.theme.VelunaraText
+
+import com.velunara.browser.ui.containment.VelunaraSettingsSection
+import com.velunara.browser.ui.containment.VelunaraSheet
+
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import com.velunara.browser.ui.kit.TextField
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.velunara.browser.compose.settings.viewmodel.SearchHomeSettingsViewModel
+import com.velunara.browser.ui.components.ExpressiveHeader
+import com.velunara.browser.ui.components.VelunaraSearchEngineSheetContent
+import com.velunara.browser.ui.components.ScrollFadeRow
+import com.velunara.browser.ui.components.allSearchEngines
+import androidx.compose.ui.res.stringResource
+import com.velunara.browser.R
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SearchHomeSettingsScreen(
+    onNavigateBack: () -> Unit,
+    onNavigateToAddressBarSettings: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    targetHighlightItemId: String? = null,
+    viewModel: SearchHomeSettingsViewModel = hiltViewModel()
+) {
+    val searchEngineIndex by viewModel.searchEngineIndex.collectAsStateWithLifecycle()
+    val homepageType by viewModel.homepageType.collectAsStateWithLifecycle()
+    val customHomepageUrl by viewModel.customHomepageUrl.collectAsStateWithLifecycle()
+    val enableLiveSuggestions by viewModel.enableLiveSuggestions.collectAsStateWithLifecycle()
+    val searchSuggestionsPrivate by viewModel.searchSuggestionsPrivate.collectAsStateWithLifecycle()
+    val showSearchEngineSelectorInOmnibox by viewModel.showSearchEngineSelectorInOmnibox.collectAsStateWithLifecycle()
+
+    SearchHomeSettingsScreenContent(
+        searchEngineIndex = searchEngineIndex,
+        homepageType = homepageType,
+        customHomepageUrl = customHomepageUrl,
+        enableLiveSuggestions = enableLiveSuggestions,
+        searchSuggestionsPrivate = searchSuggestionsPrivate,
+        showSearchEngineSelectorInOmnibox = showSearchEngineSelectorInOmnibox,
+        onSearchEngineIndexChange = viewModel::setSearchEngineIndex,
+        onHomepageTypeChange = viewModel::setHomepageType,
+        onCustomHomepageUrlChange = viewModel::setCustomHomepageUrl,
+        onEnableLiveSuggestionsChange = viewModel::setEnableLiveSuggestions,
+        onSearchSuggestionsPrivateChange = viewModel::setSearchSuggestionsPrivate,
+        onShowSearchEngineSelectorInOmniboxChange = viewModel::setShowSearchEngineSelectorInOmnibox,
+        onNavigateBack = onNavigateBack,
+        onNavigateToAddressBarSettings = onNavigateToAddressBarSettings,
+        targetHighlightItemId = targetHighlightItemId,
+        modifier = modifier
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SearchHomeSettingsScreenContent(
+    searchEngineIndex: String,
+    homepageType: String,
+    customHomepageUrl: String,
+    enableLiveSuggestions: Boolean,
+    searchSuggestionsPrivate: Boolean,
+    showSearchEngineSelectorInOmnibox: Boolean,
+    onSearchEngineIndexChange: (String) -> Unit,
+    onHomepageTypeChange: (String) -> Unit,
+    onCustomHomepageUrlChange: (String) -> Unit,
+    onEnableLiveSuggestionsChange: (Boolean) -> Unit,
+    onSearchSuggestionsPrivateChange: (Boolean) -> Unit,
+    onShowSearchEngineSelectorInOmniboxChange: (Boolean) -> Unit,
+    onNavigateBack: () -> Unit,
+    onNavigateToAddressBarSettings: () -> Unit = {},
+    targetHighlightItemId: String? = null,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    var showEngineSheet by remember { mutableStateOf(false) }
+
+    if (showEngineSheet) {
+        VelunaraSheet(
+            onDismissRequest = { showEngineSheet = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            dragHandle = { BottomSheetDefaults.DragHandle() }
+        ) {
+            VelunaraSearchEngineSheetContent(
+                initialIndex = searchEngineIndex.toIntOrNull() ?: 0,
+                onConfirm = { idx ->
+                    onSearchEngineIndexChange(idx.toString())
+                    showEngineSheet = false
+                },
+                onCancel = { showEngineSheet = false }
+            )
+        }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        com.velunara.browser.ui.components.VelunaraGlassHeaderLayout(
+            modifier = Modifier.fillMaxSize(),
+            pageBackground = { com.velunara.browser.ui.components.VelunaraPageBackground(pageKey = "search_home_settings", modifier = Modifier.fillMaxSize()) },
+            header = { headerModifier, headerBackdrop ->
+                ExpressiveHeader(
+                    modifier = headerModifier,
+                    backdrop = headerBackdrop,
+                    title = stringResource(R.string.settings_cat_search_home),
+                    subtitle = stringResource(R.string.settings_cat_search_home_desc),
+                    onBack = onNavigateBack
+                )
+            }
+        ) { topInset ->
+
+            val scrollState = rememberScrollState()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxSize()
+                    .scrollMotionBlur(scrollState)
+                    .verticalScroll(scrollState, flingBehavior = com.velunara.browser.ui.theme.layout.velunaraFlingBehavior())
+                    .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // Default Search Engine Card
+                VelunaraSettingsSection(
+                    title = stringResource(R.string.ui_default_search_engine),
+                    iconRes = com.velunara.browser.R.drawable.globe_2_cancel_rounded,
+                    cardId = "search_engine",
+                    highlightIds = listOf("api_live_suggestions", "search_live_suggestions"),
+                    targetHighlightId = targetHighlightItemId
+                ) {
+                    val currentEngineName = remember(searchEngineIndex) {
+                        val idx = searchEngineIndex.toIntOrNull() ?: 0
+                        allSearchEngines(context).find { it.index == idx }?.name ?: "Google"
+                    }
+
+                    com.velunara.browser.ui.containment.VelunaraGroup(rowCount = 4) { index, position ->
+                        when (index) {
+                            0 -> {
+                                com.velunara.browser.ui.containment.VelunaraGroupRow(
+                                    icon = Icons.Rounded.Search,
+                                    title = stringResource(R.string.ui_default_search_provider),
+                                    subtitle = currentEngineName,
+                                    position = position,
+                                    onClick = { showEngineSheet = true },
+                                    trailing = {
+                                        Icon(
+                                            Icons.Rounded.ChevronRight,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                )
+                            }
+                            1 -> {
+                                com.velunara.browser.ui.containment.VelunaraSettingsToggleRow(
+                                    title = stringResource(R.string.ui_engine_selector_in_search_box),
+                                    subtitle = stringResource(R.string.ui_show_search_engine_icon_on),
+                                    icon = Icons.Rounded.ManageSearch,
+                                    checked = showSearchEngineSelectorInOmnibox,
+                                    position = position,
+                                    onCheckedChange = onShowSearchEngineSelectorInOmniboxChange
+                                )
+                            }
+                            2 -> {
+                                com.velunara.browser.ui.containment.VelunaraSettingsToggleRow(
+                                    title = stringResource(R.string.ui_show_search_suggestions),
+                                    subtitle = stringResource(R.string.ui_show_search_suggestions_summary),
+                                    icon = Icons.Rounded.TravelExplore,
+                                    checked = enableLiveSuggestions,
+                                    position = position,
+                                    onCheckedChange = onEnableLiveSuggestionsChange
+                                )
+                            }
+                            3 -> {
+                                com.velunara.browser.ui.containment.VelunaraSettingsToggleRow(
+                                    title = stringResource(R.string.ui_search_suggestions_in_private),
+                                    subtitle = stringResource(R.string.ui_search_suggestions_in_private_summary),
+                                    icon = Icons.Rounded.VpnLock,
+                                    checked = searchSuggestionsPrivate && enableLiveSuggestions,
+                                    enabled = enableLiveSuggestions,
+                                    position = position,
+                                    onCheckedChange = onSearchSuggestionsPrivateChange
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Homepage Configuration Card
+                VelunaraSettingsSection(
+                    title = stringResource(R.string.ui_custom_homepage),
+                    iconRes = com.velunara.browser.R.drawable.home_filled,
+                    cardId = "search_homepage",
+                    highlightIds = listOf("search_homepage_type", "search_custom_homepage_url"),
+                    targetHighlightId = targetHighlightItemId
+                ) {
+                    Text(
+                        stringResource(R.string.ui_custom_homepage),
+                        style = VelunaraText.sectionHeader,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    com.velunara.browser.ui.components.VelunaraChoiceButtonGroup(
+                        options = listOf(
+                            com.velunara.browser.ui.components.VelunaraButtonGroupItem(
+                                value = "0",
+                                label = stringResource(R.string.ui_velunara_start_page)
+                            ),
+                            com.velunara.browser.ui.components.VelunaraButtonGroupItem(
+                                value = "1",
+                                label = stringResource(R.string.ui_custom_url)
+                            ),
+                        ),
+                        selected = homepageType,
+                        onSelect = onHomepageTypeChange,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    if (homepageType == "1") {
+                        TextField(
+                            value = customHomepageUrl,
+                            onValueChange = onCustomHomepageUrlChange,
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text(stringResource(R.string.ui_enter_homepage_url)) },
+                            placeholder = { Text("https://google.com") },
+                            singleLine = true,
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri,
+                                imeAction = androidx.compose.ui.text.input.ImeAction.Done
+                            ),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = TextFieldDefaults.colors(
+                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                focusedIndicatorColor = Color.Transparent,
+                                unfocusedIndicatorColor = Color.Transparent
+                            )
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(32.dp))
+            }
+        }
+    }
+}

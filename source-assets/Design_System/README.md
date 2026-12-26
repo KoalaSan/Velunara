@@ -1,0 +1,2 @@
+# Velunara Design System
+Paquete incremental: identity contiene el ZIP previo extraído, screenshots las capturas de referencia, icons y android los iconos originales de interfaz, wallpapers fondos estáticos abstractos, tokens valores iniciales, compose ejemplos de componentes, docs especificaciones y referencias. Los fondos anime son abstractos inspirados en la paleta, no ilustraciones de personajes ni vídeos. No incluye motor ni APK; ejemplos no compilados. Integrar siguiendo PROMPT_IA.md. No redistribuir capturas de referencia como assets de la aplicación.

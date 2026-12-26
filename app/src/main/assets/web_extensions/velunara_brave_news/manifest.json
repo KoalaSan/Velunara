@@ -1,0 +1,12 @@
+{
+  "manifest_version": 2,
+  "name": "__MSG_name__",
+  "version": "1.0.0",
+  "description": "__MSG_description__",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "velunara-brave-news@velunarabrowser.app"
+    }
+  },
+  "default_locale": "en"
+}

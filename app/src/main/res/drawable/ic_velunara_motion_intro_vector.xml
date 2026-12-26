@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static host vector for ic_velunara_motion_intro (AVD). Geometry/colours converted from
+     the Motion System lottie/intro_vector.json: globe of 3 ellipses (#B873FF) + orbit ellipse
+     (#F0E1FF), 256 canvas scaled to a 108 viewport, stroke 5 -> 2.1. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group
+        android:name="globeGroup"
+        android:pivotX="54" android:pivotY="54"
+        android:scaleX="0.15" android:scaleY="0.15">
+        <path
+            android:fillColor="@android:color/transparent"
+            android:strokeColor="#B873FF" android:strokeWidth="2.1"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M54,23.41 a30.59,30.59 0 1,0 0.001,0 z" />
+        <path
+            android:fillColor="@android:color/transparent"
+            android:strokeColor="#B873FF" android:strokeWidth="2.1"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M54,23.41 a14.77,30.59 0 1,0 0.001,0 z" />
+        <path
+            android:fillColor="@android:color/transparent"
+            android:strokeColor="#B873FF" android:strokeWidth="2.1"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M23.41,54 a30.59,13.67 0 1,0 0.001,0 z" />
+    </group>
+    <group
+        android:name="orbitGroup"
+        android:pivotX="54" android:pivotY="54"
+        android:rotation="-65" android:alpha="0">
+        <path
+            android:fillColor="@android:color/transparent"
+            android:strokeColor="#F0E1FF" android:strokeWidth="2.1"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M9.7,54 a44.3,15.82 0 1,0 0.001,0 z" />
+    </group>
+</vector>

@@ -1,0 +1,60 @@
+package com.velunara.browser.profile
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.FolderShared
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.velunara.browser.account.VelunaraUserProfileManager
+import com.velunara.browser.account.ProfileAvatarDisplay
+import androidx.compose.material3.Icon
+
+// Shows the account-page avatar for the default profile and the saved gallery avatar for others.
+@Composable
+fun VelunaraProfileAvatar(
+    profile: VelunaraProfile,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    shape: androidx.compose.ui.graphics.Shape = CircleShape,
+) {
+    if (profile.isDefault) {
+        ProfileAvatarDisplay(
+            profile = VelunaraUserProfileManager.currentProfile,
+            sizeDp = size.value.toInt().coerceAtLeast(1),
+            modifier = modifier,
+        )
+    } else {
+        Box(
+            modifier = modifier
+                .size(size)
+                .clip(shape)
+                .background(profile.getComposeColor().copy(alpha = 0.22f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            val avatarUri = profile.customAvatarUri
+            if (avatarUri != null) {
+                AsyncImage(
+                    model = avatarUri,
+                    contentDescription = null,
+                    modifier = Modifier.size(size).clip(shape),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Rounded.FolderShared,
+                    contentDescription = null,
+                    tint = profile.getComposeColor(),
+                    modifier = Modifier.size(size * 0.55f),
+                )
+            }
+        }
+    }
+}

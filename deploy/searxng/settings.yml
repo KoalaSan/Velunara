@@ -1,0 +1,13 @@
+use_default_settings: true
+general:
+  debug: false
+  instance_name: "Velunara Search Engine"
+search:
+  safe_search: 1
+  default_lang: es
+  formats:
+    - html
+    - json
+server:
+  limiter: false
+  image_proxy: true

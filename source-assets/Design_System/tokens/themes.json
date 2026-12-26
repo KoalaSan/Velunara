@@ -1,0 +1,37 @@
+{
+  "violeta": {
+    "primary": "#DCC1FF",
+    "background": "#16101F",
+    "surface": "#251C32",
+    "onSurface": "#F3E9FF",
+    "onSurfaceVariant": "#CBBBD7"
+  },
+  "egirl": {
+    "primary": "#FFB3D9",
+    "background": "#190F1A",
+    "surface": "#302039",
+    "onSurface": "#FFEAF5",
+    "onSurfaceVariant": "#E0BED3"
+  },
+  "gotico": {
+    "primary": "#D0B5E8",
+    "background": "#0C0B10",
+    "surface": "#211C29",
+    "onSurface": "#F2EDF5",
+    "onSurfaceVariant": "#C6B9CF"
+  },
+  "anime": {
+    "primary": "#B8C7FF",
+    "background": "#121526",
+    "surface": "#252B43",
+    "onSurface": "#F0F1FF",
+    "onSurfaceVariant": "#C4C9E2"
+  },
+  "minimalista": {
+    "primary": "#BBC7D9",
+    "background": "#111318",
+    "surface": "#24272E",
+    "onSurface": "#F0F2F5",
+    "onSurfaceVariant": "#C5C9D0"
+  }
+}

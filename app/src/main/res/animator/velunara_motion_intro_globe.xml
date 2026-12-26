@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Globe scale-in (intro_vector.json frames 0-75 of 120), compressed for the 900ms splash. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+    <objectAnimator
+        android:propertyName="scaleX"
+        android:valueFrom="0.15" android:valueTo="1"
+        android:duration="650"
+        android:interpolator="@android:interpolator/fast_out_slow_in" />
+    <objectAnimator
+        android:propertyName="scaleY"
+        android:valueFrom="0.15" android:valueTo="1"
+        android:duration="650"
+        android:interpolator="@android:interpolator/fast_out_slow_in" />
+</set>
