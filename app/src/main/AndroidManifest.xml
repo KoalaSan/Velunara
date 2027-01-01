@@ -330,7 +330,7 @@
             android:name="com.velunara.browser.activity.VelunaraQuickSearchActivity"
             android:label="@string/shortcut_search"
             android:theme="@style/Theme.Velunara.QuickSearch"
-            android:taskAffinity="com.velunara.browser.search"
+            android:taskAffinity="${applicationId}.search"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
             android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
@@ -576,7 +576,7 @@
             android:name="com.velunara.browser.activity.PdfViewerActivity"
             android:label="@string/velunara_pdf_viewer_name"
             android:theme="@style/Theme.Velunara.StandaloneViewer"
-            android:taskAffinity="com.velunara.browser.viewer.pdf"
+            android:taskAffinity="${applicationId}.viewer.pdf"
             android:documentLaunchMode="always"
             android:enableOnBackInvokedCallback="true"
             android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
@@ -607,7 +607,7 @@
             android:name="com.velunara.browser.activity.FileViewerActivity"
             android:label="@string/velunara_file_viewer_name"
             android:theme="@style/Theme.Velunara.StandaloneViewer"
-            android:taskAffinity="com.velunara.browser.viewer.file"
+            android:taskAffinity="${applicationId}.viewer.file"
             android:documentLaunchMode="always"
             android:enableOnBackInvokedCallback="true"
             android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
@@ -667,7 +667,7 @@
             android:name="com.velunara.browser.activity.ImageViewerActivity"
             android:label="@string/velunara_image_viewer_name"
             android:theme="@style/Theme.Velunara.StandaloneViewer"
-            android:taskAffinity="com.velunara.browser.viewer.image"
+            android:taskAffinity="${applicationId}.viewer.image"
             android:documentLaunchMode="always"
             android:enableOnBackInvokedCallback="true"
             android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
@@ -691,7 +691,7 @@
             android:name="com.velunara.browser.activity.MediaPlayerActivity"
             android:label="@string/velunara_media_player_name"
             android:theme="@style/Theme.Velunara.StandaloneViewer"
-            android:taskAffinity="com.velunara.browser.viewer.media"
+            android:taskAffinity="${applicationId}.viewer.media"
             android:documentLaunchMode="intoExisting"
             android:enableOnBackInvokedCallback="true"
             android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
@@ -750,7 +750,7 @@
             android:name="com.velunara.browser.customtabs.VelunaraCustomTabActivity"
             android:label="@string/velunara_custom_tab_name"
             android:theme="@style/AppTheme"
-            android:taskAffinity="com.velunara.browser.customtab"
+            android:taskAffinity="${applicationId}.customtab"
             android:documentLaunchMode="intoExisting"
             android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
             android:exported="false"
@@ -910,6 +910,12 @@
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/provider_paths" />
+        </provider>
+
+        <provider android:name="com.velunara.browser.unit.VelunaraUpdateFileProvider"
+            android:authorities="${applicationId}.suiteupdates"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/suite_update_paths" />
         </provider>
 
         <activity android:name="com.velunara.browser.lens.VelunaraScannerActivity" android:exported="false" android:screenOrientation="portrait" />

@@ -17,7 +17,6 @@ import com.velunara.browser.R
 import com.velunara.browser.activity.MainActivity
 import com.velunara.browser.ui.components.VelunaraUpdateInfo
 import com.velunara.browser.ui.components.VelunaraUpdateSheetBridge
-import com.velunara.browser.update.VelunaraPlayUpdateManager
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
@@ -57,16 +56,7 @@ object VelunaraUpdateUtils {
         }
 
         // Safety gate: no update check without a verified, authorized release source.
-        if (!com.velunara.browser.util.VelunaraOfficialLinks.UPDATER_ENABLED) {
-            onComplete?.run()
-            return
-        }
-
-        if (BuildConfig.IS_PLAY_STORE_BUILD) {
-            if (activity is ComponentActivity) {
-                VelunaraPlayUpdateManager.getInstance(activity)
-                    .checkForUpdates(activity, isLaunchCheck)
-            }
+        if (!com.velunara.browser.util.VelunaraOfficialLinks.UPDATER_ENABLED || activity.packageName != "es.koalasan.velunara") {
             onComplete?.run()
             return
         }
@@ -93,20 +83,24 @@ object VelunaraUpdateUtils {
                         "Performance polish, security enhancements, and stability improvements."
                     )
 
-                    val releaseUrl = json.optString("html_url", GITHUB_RELEASES_PAGE)
+                    val releaseUrl = GITHUB_RELEASES_PAGE
                     val assets = json.optJSONArray("assets")
                     val candidates = buildList {
                         if (assets != null) for (i in 0 until assets.length()) {
                             val asset = assets.optJSONObject(i) ?: continue
-                            add(VelunaraReleasePolicy.Asset(asset.optString("name"), asset.optString("browser_download_url")))
+                            add(VelunaraReleasePolicy.Asset(asset.optString("name"), asset.optString("browser_download_url"),
+                                asset.optString("digest"), asset.optLong("size"), asset.optString("state")))
                         }
                     }
-                    val finalDownloadUrl = VelunaraReleasePolicy.selectApk(
+                    val selectedAsset = VelunaraReleasePolicy.selectVerifiedApk(
                         candidates, Build.SUPPORTED_ABIS.toList(),
-                        com.velunara.browser.util.VelunaraOfficialLinks.REPOSITORY_SLUG
+                        com.velunara.browser.util.VelunaraOfficialLinks.REPOSITORY_SLUG, latestTag
                     )
+                    val finalDownloadUrl = selectedAsset?.url.orEmpty()
+                    if (selectedAsset != null) VelunaraUpdateManager.rememberVerifiedAsset(latestTag, selectedAsset)
 
-                    val isNextUpdateAvailable = isNewerVersion(latestTag, currentVersion)
+                    if (isNewerVersion(latestTag, currentVersion) && selectedAsset == null) throw java.io.IOException("Latest release lacks a verified APK for this device")
+                    val isNextUpdateAvailable = isNewerVersion(latestTag, currentVersion) && selectedAsset != null
                     val skippedVersion = sp.getString(PREF_KEY_SKIP_VERSION, "") ?: ""
                     val isSkipped = isLaunchCheck && latestTag.equals(skippedVersion, ignoreCase = true)
 
@@ -237,6 +231,7 @@ object VelunaraUpdateUtils {
     private fun fetchLatestReleaseJson(currentVersion: String, includePreReleases: Boolean): JSONObject? {
         val conn = URL(GITHUB_RELEASES_LIST_API).openConnection() as HttpURLConnection
         try {
+            conn.instanceFollowRedirects = false
             conn.requestMethod = "GET"
             conn.connectTimeout = 10000
             conn.readTimeout = 10000
@@ -247,7 +242,17 @@ object VelunaraUpdateUtils {
             conn.setRequestProperty("User-Agent", "VelunaraBrowserApp/$currentVersion")
             if (conn.responseCode != 200) throw java.io.IOException("Release check HTTP ${conn.responseCode}")
 
-            val text = conn.inputStream.bufferedReader().use { it.readText() }
+            val text = conn.inputStream.bufferedReader().use { reader ->
+                val out = StringBuilder()
+                val buffer = CharArray(8192)
+                while (true) {
+                    val count = reader.read(buffer)
+                    if (count < 0) break
+                    if (out.length + count > 4_000_000) throw java.io.IOException("Release metadata too large")
+                    out.append(buffer, 0, count)
+                }
+                out.toString()
+            }
             val array = JSONArray(text)
             var best: JSONObject? = null
             var bestTag = ""

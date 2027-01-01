@@ -391,7 +391,11 @@ object VelunaraFetchDownloadBridge {
                             it.status == DownloadState.Status.INITIATED ||
                             it.status == DownloadState.Status.PAUSED)
                 }
-            if (existing != null) return StartResult(existing.id, null)
+            if (existing != null) {
+                if (source == DownloadSource.UPDATE && !com.velunara.browser.unit.VelunaraUpdateManager.isUpdateDownload(appContext, existing.id))
+                    return StartResult(null, DownloadFailure.START_FAILED)
+                return StartResult(existing.id, null)
+            }
             VelunaraDownloadFailureLog.clear(url)
             com.velunara.browser.download.VelunaraDownloadHeaderRegistry.put(
                 url = url,

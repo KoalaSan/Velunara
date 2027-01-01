@@ -129,7 +129,7 @@ class VelunaraMozillaDownloadService : AbstractFetchDownloadService() {
         VelunaraMozillaFetchClient(
             VelunaraParallelFetchClient(base) {
                 VelunaraParallelFetchClient.Settings.load(applicationContext)
-            }
+            }, applicationContext
         )
     }
 

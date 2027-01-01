@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
@@ -40,6 +41,39 @@ object VelunaraUpdateManager {
     private const val PREF_KEY_UPDATE_FILE_PATH = "sp_active_update_file_path"
     private const val PREF_KEY_UPDATE_VERSION = "sp_active_update_version"
     private const val PREF_KEY_UPDATE_URL = "sp_active_update_download_url"
+    private const val PREF_KEY_UPDATE_DIGEST = "sp_active_update_digest"
+    private const val PREF_KEY_UPDATE_SIZE = "sp_active_update_size"
+    @Volatile private var discovered: Pair<String, VelunaraReleasePolicy.Asset>? = null
+    private var installing = false
+
+    internal fun rememberVerifiedAsset(tag: String, asset: VelunaraReleasePolicy.Asset) {
+        if (VelunaraReleasePolicy.validAsset(asset, tag, com.velunara.browser.util.VelunaraOfficialLinks.REPOSITORY_SLUG))
+            discovered = tag to asset
+    }
+
+    private fun expected(sp: SharedPreferences): VelunaraUpdateVerifier.Expected? {
+        val version = sp.getString(PREF_KEY_UPDATE_VERSION, "").orEmpty()
+        val url = sp.getString(PREF_KEY_UPDATE_URL, "").orEmpty()
+        val digest = sp.getString(PREF_KEY_UPDATE_DIGEST, "").orEmpty()
+        val size = sp.getLong(PREF_KEY_UPDATE_SIZE, 0)
+        if (!VelunaraReleasePolicy.isNewer(version, BuildConfig.VERSION_NAME) ||
+            !VelunaraReleasePolicy.isOfficialApkUrl(url, com.velunara.browser.util.VelunaraOfficialLinks.REPOSITORY_SLUG) ||
+            !VelunaraReleasePolicy.validDigest(digest) || size !in 1..VelunaraReleasePolicy.MAX_APK_BYTES) return null
+        return VelunaraUpdateVerifier.Expected(version, url, digest, size)
+    }
+
+    internal fun isActiveUpdateUrl(context: Context, url: String): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
+            .getString(PREF_KEY_UPDATE_URL, "").orEmpty() == url && url.isNotBlank()
+
+    internal fun allowsUpdateTransfer(context: Context, url: String): Boolean =
+        expected(PreferenceManager.getDefaultSharedPreferences(context.applicationContext))?.url == url
+
+    private fun privateStage(context: Context, file: File): Boolean = runCatching {
+        file.canonicalFile.parentFile == File(context.cacheDir, "suite-updates").canonicalFile &&
+            file.name.endsWith(".apk")
+    }.getOrDefault(false)
+
     // Every download id ever started by the updater, so rows keep their UPDATE tag after a restart.
     private const val PREF_KEY_UPDATE_IDS = "sp_update_download_ids"
 
@@ -109,13 +143,15 @@ object VelunaraUpdateManager {
                 canonicalVersion(version),
                 BuildConfig.VERSION_NAME
             )
-            if (file.exists() && file.length() > 0L && version.isNotBlank() && isNewerThanInstalled) {
+            if (file.exists() && file.length() > 0L && isNewerThanInstalled &&
+                expected(sp) != null && privateStage(appContext, file)) {
                 _downloadState.value = UpdateDownloadState.Completed(canonicalVersion(version), file)
             } else {
                 clearState(sp)
             }
         }
 
+        if (sp.getString(PREF_KEY_UPDATE_DOWNLOAD_UUID, "").orEmpty().isNotBlank() && expected(sp) == null) clearState(sp)
         startObserver(appContext)
         isInitialized = true
     }
@@ -172,27 +208,34 @@ object VelunaraUpdateManager {
                 // with that name already existed), so use it instead of rebuilding the path.
                 val path = item.localUri?.removePrefix("file://").orEmpty()
                 val apkFile = File(path)
-                // One-shot: consume the uuid so the install prompt is not shown again on every emission.
-                sp.edit()
-                    .remove(PREF_KEY_UPDATE_DOWNLOAD_UUID)
-                    .putString(PREF_KEY_UPDATE_FILE_PATH, apkFile.absolutePath)
-                    .apply()
-                if (path.isNotBlank() && apkFile.exists() && apkFile.length() > 0L &&
-                    VelunaraUpdateUtils.isNewerVersion(version, BuildConfig.VERSION_NAME)) {
-                    _downloadState.value = UpdateDownloadState.Completed(version, apkFile)
-                    com.velunara.browser.live.VelunaraLiveActionBus.postSimple(
-                        com.velunara.browser.live.LiveEventKind.UPDATE_DOWNLOADED, "update_ready",
-                        appContext.getString(com.velunara.browser.R.string.updater_eyebrow_ready),
-                        appContext.getString(com.velunara.browser.R.string.updater_ready_desc, "v$version")
-                    )
-                    // A completed download is only staged. Installation must always follow an
-                    // explicit user action from the updater screen or notification.
-                } else {
-                    // Clearing stale updater state must not delete files from the user's Downloads.
-                    _downloadState.value = if (!VelunaraUpdateUtils.isNewerVersion(version, BuildConfig.VERSION_NAME)) {
-                        UpdateDownloadState.Idle
-                    } else UpdateDownloadState.Failed(appContext.getString(com.velunara.browser.R.string.updater_file_missing), version)
+                // Consume before expensive verification, but do not expose an unverified APK as ready.
+                val expectation = expected(sp)
+                sp.edit().remove(PREF_KEY_UPDATE_DOWNLOAD_UUID).apply()
+                if (path.isBlank() || expectation == null) {
+                    _downloadState.value = UpdateDownloadState.Failed(appContext.getString(com.velunara.browser.R.string.updater_invalid_download), version)
                     clearState(sp)
+                    return
+                }
+                scope.launch {
+                    val staged = withContext(Dispatchers.IO) {
+                        runCatching { VelunaraUpdateVerifier.verifyAndCopy(appContext, apkFile, expectation) }.getOrNull()
+                    }
+                    if (expected(sp) != expectation) {
+                        staged?.delete()
+                        return@launch
+                    }
+                    if (staged != null) {
+                        sp.edit().putString(PREF_KEY_UPDATE_FILE_PATH, staged.absolutePath).apply()
+                        _downloadState.value = UpdateDownloadState.Completed(version, staged)
+                        com.velunara.browser.live.VelunaraLiveActionBus.postSimple(
+                            com.velunara.browser.live.LiveEventKind.UPDATE_DOWNLOADED, "update_ready",
+                            appContext.getString(com.velunara.browser.R.string.updater_eyebrow_ready),
+                            appContext.getString(com.velunara.browser.R.string.updater_ready_desc, "v$version")
+                        )
+                    } else {
+                        _downloadState.value = UpdateDownloadState.Failed(appContext.getString(com.velunara.browser.R.string.updater_invalid_download), version)
+                        clearState(sp)
+                    }
                 }
             }
             DownloadStatus.STATUS_FAILED -> {
@@ -209,6 +252,8 @@ object VelunaraUpdateManager {
             .remove(PREF_KEY_UPDATE_FILE_PATH)
             .remove(PREF_KEY_UPDATE_VERSION)
             .remove(PREF_KEY_UPDATE_URL)
+            .remove(PREF_KEY_UPDATE_DIGEST)
+            .remove(PREF_KEY_UPDATE_SIZE)
             .apply()
     }
 
@@ -223,11 +268,17 @@ object VelunaraUpdateManager {
         startObserver(appContext)
 
         val canonical = canonicalVersion(version)
-        if (!VelunaraReleasePolicy.isNewer(canonical, BuildConfig.VERSION_NAME) ||
+        val selected = discovered?.takeIf { (tag, asset) ->
+            canonicalVersion(tag) == canonical && asset.url == downloadUrl &&
+                VelunaraReleasePolicy.validAsset(asset, tag, com.velunara.browser.util.VelunaraOfficialLinks.REPOSITORY_SLUG)
+        }?.second
+        if (appContext.packageName != VelunaraUpdateVerifier.PACKAGE || selected == null ||
+            !VelunaraReleasePolicy.isNewer(canonical, BuildConfig.VERSION_NAME) ||
             !VelunaraReleasePolicy.isOfficialApkUrl(downloadUrl, com.velunara.browser.util.VelunaraOfficialLinks.REPOSITORY_SLUG)) {
             _downloadState.value = UpdateDownloadState.Failed(appContext.getString(com.velunara.browser.R.string.updater_invalid_download), canonical)
             return 0L
         }
+        if (installing || _downloadState.value is UpdateDownloadState.Downloading || _downloadState.value is UpdateDownloadState.Paused) return 0L
         val cleanVersion = canonical.replace(Regex("[^a-zA-Z0-9]"), "_")
         val fileName = "Velunara_v${cleanVersion}.apk"
 
@@ -244,6 +295,11 @@ object VelunaraUpdateManager {
             .filter { it.source == com.velunara.browser.download.DownloadSource.UPDATE && it.status == DownloadStatus.STATUS_FAILED }
             .forEach { VelunaraFetchDownloadBridge.deleteDownload(appContext, it, deleteFile = true) }
 
+        // Register trustworthy API metadata before the download service can issue its first request.
+        sp.edit().putString(PREF_KEY_UPDATE_VERSION, canonical)
+            .putString(PREF_KEY_UPDATE_URL, downloadUrl)
+            .putString(PREF_KEY_UPDATE_DIGEST, selected.digest)
+            .putLong(PREF_KEY_UPDATE_SIZE, selected.size).apply()
         var startedId = 0L
         var failure: String? = null
         VelunaraFetchDownloadBridge.enqueueUpdateDownload(
@@ -266,6 +322,7 @@ object VelunaraUpdateManager {
         )
 
         if (startedId == 0L) {
+            clearState(sp)
             _downloadState.value = UpdateDownloadState.Failed(failure ?: "The update download could not be started", canonical)
             return 0L
         }
@@ -303,34 +360,36 @@ object VelunaraUpdateManager {
         }
         val filePath = sp.getString(PREF_KEY_UPDATE_FILE_PATH, "") ?: ""
         if (filePath.isNotBlank()) {
-            try { File(filePath).delete() } catch (_: Exception) {}
+            try { val f = File(filePath); if (privateStage(appContext, f)) f.delete() } catch (_: Exception) {}
         }
         clearState(sp)
         _downloadState.value = UpdateDownloadState.Idle
     }
 
     fun installActiveUpdate(context: Context): Boolean {
-        val currentState = _downloadState.value
-        if (currentState is UpdateDownloadState.Completed && currentState.apkFile.exists() &&
-            VelunaraReleasePolicy.isNewer(currentState.version, BuildConfig.VERSION_NAME)) {
-            VelunaraUpdateInstallerReceiver.installDownloadedApk(context, currentState.apkFile)
-            return true
-        }
-        val sp = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
-        val filePath = sp.getString(PREF_KEY_UPDATE_FILE_PATH, "") ?: ""
-        val stagedVersion = sp.getString(PREF_KEY_UPDATE_VERSION, "")
-        if (!VelunaraReleasePolicy.isNewer(stagedVersion, BuildConfig.VERSION_NAME)) {
-            clearState(sp)
-            _downloadState.value = UpdateDownloadState.Idle
-            return false
-        }
-        if (filePath.isNotBlank()) {
-            val file = File(filePath)
-            if (file.exists() && file.length() > 0L) {
-                VelunaraUpdateInstallerReceiver.installDownloadedApk(context, file)
-                return true
+        if (installing) return false
+        val appContext = context.applicationContext
+        val sp = PreferenceManager.getDefaultSharedPreferences(appContext)
+        val expectation = expected(sp) ?: return false
+        val file = File(sp.getString(PREF_KEY_UPDATE_FILE_PATH, "").orEmpty())
+        if (!privateStage(appContext, file) || !file.isFile) return false
+        installing = true
+        scope.launch {
+            val verified = withContext(Dispatchers.IO) {
+                runCatching { VelunaraUpdateVerifier.verifyAndCopy(appContext, file, expectation) }.getOrNull()
             }
+            installing = false
+            if (expected(sp) != expectation) {
+                verified?.delete()
+                return@launch
+            }
+            if (verified == null) {
+                _downloadState.value = UpdateDownloadState.Failed(appContext.getString(com.velunara.browser.R.string.updater_invalid_download), expectation.version)
+                clearState(sp)
+                return@launch
+            }
+            if (!VelunaraUpdateInstallerReceiver.launchVerifiedApk(context, verified)) verified.delete()
         }
-        return false
+        return true
     }
 }

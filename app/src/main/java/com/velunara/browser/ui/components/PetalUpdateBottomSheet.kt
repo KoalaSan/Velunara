@@ -94,11 +94,7 @@ object VelunaraUpdateSheetBridge {
 
     @JvmStatic
     fun checkForUpdates(activity: ComponentActivity, isLaunchCheck: Boolean) {
-        try {
-            com.velunara.browser.update.VelunaraPlayUpdateManager.getInstance(activity).checkForUpdates(activity, isLaunchCheck)
-        } catch (e: Exception) {
-            android.util.Log.w("VelunaraUpdateSheetBridge", "Could not check for Play Store updates", e)
-        }
+        com.velunara.browser.unit.VelunaraUpdateUtils.checkForUpdates(activity, isLaunchCheck)
     }
 
     @JvmStatic

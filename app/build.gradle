@@ -22,11 +22,11 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.velunara.browser"
+        applicationId "es.koalasan.velunara"
         minSdkVersion 26
         targetSdkVersion 36
-        versionCode 44
-        versionName "1.2.21-test.3"
+        versionCode 45
+        versionName "1.2.22"
         multiDexEnabled true
         vectorDrawables.useSupportLibrary = true
         resConfigs "ar", "b+hi+Latn", "b+sr+Latn", "cs", "de", "el", "es", "et", "fa", "fr", "he", "hi", "hu", "id", "it", "ja", "nl", "pl", "pt", "ro", "ru", "sr", "sv", "tr", "uk", "vi", "zh", "zh-rTW"
@@ -71,12 +71,6 @@ android {
     }
 
     signingConfigs {
-        debug {
-            storeFile file('debug.keystore')
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
-        }
         release {
             if (releaseStoreFile &&
                 releaseStorePassword &&
@@ -111,7 +105,8 @@ android {
             }
         }
         debug {
-            signingConfig signingConfigs.debug
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-dev"
         }
     }
     lint {

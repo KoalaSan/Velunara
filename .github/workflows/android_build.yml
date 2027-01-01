@@ -1,88 +1,45 @@
 name: Android CI/CD Build
 
-concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
-
 on:
   push:
-    branches: [ "master", "main" ]
-    tags:
-      - 'v*'
-    paths-ignore:
-      - '**.md'
-      - 'site/**'
-      - '.planning/**'
-      - 'scripts/**'
-      - 'vercel.json'
+    branches: [main, master, "suite/**"]
   pull_request:
-    branches: [ "master", "main" ]
-    paths-ignore:
-      - '**.md'
-      - 'site/**'
-      - '.planning/**'
-      - 'scripts/**'
-      - 'vercel.json'
+    branches: [main, master]
   workflow_dispatch:
-    inputs:
-      build_play_bundle:
-        description: 'Build Google Play AAB bundle'
-        required: false
-        default: false
-        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
-    name: Build Android APK
+  review:
+    name: Validate updater and production identity (unsigned)
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    timeout-minutes: 45
     env:
-      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx6144m -XX:MaxMetaspaceSize=1536m -XX:+UseG1GC -XX:+ParallelRefProcEnabled -Dfile.encoding=UTF-8 -Dorg.gradle.workers.max=4"
-
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx6144m -XX:MaxMetaspaceSize=1536m -XX:+UseG1GC -Dfile.encoding=UTF-8 -Dorg.gradle.workers.max=4"
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
-
-      - name: Check generated Velunara design tokens
-        run: python3 scripts/generate_design_tokens.py --check
-
-      - name: Check text overflow rule
-        run: python3 scripts/check_text_overflow.py
-
-      - name: Check SharedPreferences listener rules
-        run: python3 scripts/check_pref_listeners.py
-
-      # Legacy violations remain in inherited Petal code (SharedPreferences reads in
-      # Composables, Outlined* components). Report them without blocking release builds.
-      - name: Check Composable SharedPreferences reads
-        continue-on-error: true
-        run: python3 scripts/check_compose_pref_reads.py
-
-      - name: Check design.md rules
-        continue-on-error: true
-        run: sh scripts/check_design_rules.sh
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v5
+          persist-credentials: false
+      - run: test ! -f app/debug.keystore && test ! -f app/release.keystore
+      - run: python3 scripts/generate_design_tokens.py --check
+      - run: python3 scripts/check_text_overflow.py
+      - run: python3 scripts/check_pref_listeners.py
+      - uses: actions/setup-java@v5
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
-
-      - name: Setup Gradle & Build Cache
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-disabled: false
-          add-job-summary-as-pr-comment: never
-          gradle-home-cache-cleanup: true
-
-      - name: Make gradlew executable
-        run: chmod +x gradlew
-
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare Android SDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0"
       - name: Test updater, popup and tab persistence regressions
         run: |
+          chmod +x gradlew
           ./gradlew :app:testDebugUnitTest -PfastBuild --console=plain \
             --tests 'com.velunara.browser.tabs.LatestSnapshotWriterTest' \
             --tests 'com.velunara.browser.tabs.TabSessionFixTest' \
@@ -90,331 +47,80 @@ jobs:
             --tests 'com.velunara.browser.engine.VelunaraMaintenancePolicyTest' \
             --tests 'com.velunara.browser.compose.menu.PopupActionDispatchTest'
           node scripts/test_popup_scriptlet.mjs
-
-      - name: Setup Signing Keystore
-        env:
-          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-          ALIAS: ${{ secrets.ALIAS }}
-          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          if [ -n "$SIGNING_KEY" ]; then
-            echo "✅ Using SIGNING_KEY secret — decoding keystore..."
-            echo "$SIGNING_KEY" | base64 -d > /tmp/signing.keystore
-            STORE_PASS="$KEY_STORE_PASSWORD"
-            KEY_PASS="$KEY_PASSWORD"
-            ALIAS_NAME="$ALIAS"
-            echo "🔑 Secret keystore alias: $ALIAS_NAME"
-            keytool -list -keystore /tmp/signing.keystore -storepass "$STORE_PASS" 2>&1 | head -6
-          else
-            echo "⚠️  SIGNING_KEY secret not set — using app/release.keystore from repo"
-            if [ ! -f app/release.keystore ]; then
-              echo "❌ No release.keystore found in repo either! Generating temporary key (NOT for production)..."
-              keytool -genkey -v -keystore /tmp/signing.keystore -storepass android \
-                -alias releasekey -keypass android -keyalg RSA -keysize 2048 \
-                -validity 10000 -dname "CN=Android Release, O=Android, C=US"
-            else
-              cp app/release.keystore /tmp/signing.keystore
-            fi
-            STORE_PASS="android"
-            KEY_PASS="android"
-            ALIAS_NAME="releasekey"
-            echo "🔑 Repo keystore alias: $ALIAS_NAME"
-            keytool -list -keystore /tmp/signing.keystore -storepass "$STORE_PASS" 2>&1 | head -6
-          fi
-
-          DETECTED_ALIAS=$(keytool -list -keystore /tmp/signing.keystore -storepass "$STORE_PASS" 2>/dev/null | grep 'PrivateKeyEntry' | head -n 1 | awk -F ',' '{print $1}' | xargs)
-          if keytool -list \
-              -keystore /tmp/signing.keystore \
-              -storepass "$STORE_PASS" \
-              -alias "$ALIAS_NAME" >/dev/null 2>&1; then
-            echo "✅ Specified alias '$ALIAS_NAME' verified."
-          elif [ -n "$DETECTED_ALIAS" ]; then
-            echo "⚠️ Specified alias '$ALIAS_NAME' not matched, but detected PrivateKeyEntry alias '$DETECTED_ALIAS' in keystore. Using '$DETECTED_ALIAS'."
-            ALIAS_NAME="$DETECTED_ALIAS"
-          else
-            echo "❌ ERROR: No valid signing alias found in keystore! Aborting."
-            keytool -list -keystore /tmp/signing.keystore -storepass "$STORE_PASS" 2>&1
-            exit 1
-          fi
-
-          echo "KEYSTORE_PATH=/tmp/signing.keystore" >> $GITHUB_ENV
-          echo "KEYSTORE_STORE_PASS=$STORE_PASS" >> $GITHUB_ENV
-          echo "KEYSTORE_KEY_PASS=$KEY_PASS" >> $GITHUB_ENV
-          echo "KEYSTORE_ALIAS=$ALIAS_NAME" >> $GITHUB_ENV
-
-      - name: Cache adblock-rust WASM output
+      - name: Cache adblock WASM output
         id: wasm
         uses: actions/cache@v4
         with:
           path: app/src/main/assets/web_extensions/velunara_network_blocker/wasm
           key: wasm-nomodules-v2-${{ hashFiles('native/adblock_rs/**') }}
-
       - name: Install wasm-pack
         if: steps.wasm.outputs.cache-hit != 'true'
         uses: taiki-e/install-action@v2
         with:
           tool: wasm-pack
-
-      - name: Cache Rust dependencies
-        if: steps.wasm.outputs.cache-hit != 'true'
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: native/adblock_rs
-
-      - name: Build adblock-rust WASM Engine for WebExtension
+      - name: Test and compile native adblock
         if: steps.wasm.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
-          echo "🦀 Setting up Rust & wasm32-unknown-unknown target..."
           rustup target add wasm32-unknown-unknown
           cd native/adblock_rs
-          # Engine behaviour tests run natively before the WASM build.
           cargo test --release
-          # no-modules gives a classic script (global wasm_bindgen) that the extension's
-          # background page loads with a <script> tag.
           wasm-pack build --target no-modules --release --out-dir ../../app/src/main/assets/web_extensions/velunara_network_blocker/wasm
-          echo "✅ adblock-rust WASM compiled successfully"
-
-      - name: Refresh ad-block redirect resources (uBlock Origin + Brave)
-        # Same sources Brave uses. If a download fails, the committed resources.json is kept.
-        continue-on-error: true
+      - name: Compile review and unsigned production APKs
         run: |
           set -euo pipefail
-          tmp="$(mktemp -d)"
-          git clone --depth 1 https://github.com/gorhill/uBlock.git "$tmp/ubo"
-          curl -fsSL https://raw.githubusercontent.com/brave/adblock-resources/master/dist/resources.json -o "$tmp/brave_resources.json"
-          node scripts/build_adblock_resources.mjs --ubo "$tmp/ubo" --brave "$tmp/brave_resources.json" --out "$tmp/resources.json"
-          cp "$tmp/resources.json" app/src/main/assets/web_extensions/velunara_network_blocker/resources.json
-
-      - name: Verify adblock-rust WASM output
+          test -n "$(find app/src/main/assets/web_extensions/velunara_network_blocker/wasm -name '*.wasm' -print -quit)"
+          ./gradlew :app:assembleDebug :app:assembleRelease -PfastBuild --console=plain
+      - name: Verify review package, activity and certificate
         run: |
           set -euo pipefail
-          if [ ! -d app/src/main/assets/web_extensions/velunara_network_blocker/wasm ] || [ -z "$(find app/src/main/assets/web_extensions/velunara_network_blocker/wasm -name '*.wasm' 2>/dev/null)" ]; then
-            echo "❌ ERROR: Missing required adblock-rust WASM binary output in app/src/main/assets/web_extensions/velunara_network_blocker/wasm!"
-            exit 1
-          fi
-          echo "✅ Verified adblock-rust WASM output present."
-
-      - name: Build Release APKs & AAB Bundle
-        env:
-          GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          mkdir -p raw_apks raw_aabs
-
-          test -f "$KEYSTORE_PATH"
-          test -n "$KEYSTORE_STORE_PASS"
-          test -n "$KEYSTORE_KEY_PASS"
-          test -n "$KEYSTORE_ALIAS"
-
-          keytool -list \
-            -keystore "$KEYSTORE_PATH" \
-            -storepass "$KEYSTORE_STORE_PASS" \
-            -alias "$KEYSTORE_ALIAS" >/dev/null
-
-          ./gradlew :app:assembleDebug -PfastBuild \
-            --build-cache --parallel \
-            --stacktrace
-          find app/build/outputs/apk/ -name "*.apk" -exec cp {} raw_apks/ \;
-          ls -la raw_apks/
-
-      - name: Sign & ZipAlign Release APKs & AAB
-        if: false
-        run: |
-          shopt -s nullglob
-          STORE_PASS="$KEYSTORE_STORE_PASS"
-          KEY_PASS="$KEYSTORE_KEY_PASS"
-          ALIAS_NAME="$KEYSTORE_ALIAS"
-          ANDROID_SDK_BUILD_TOOLS=$(find $ANDROID_HOME/build-tools -mindepth 1 -maxdepth 1 | sort -V | tail -n 1)
-          echo "Using Android Build-Tools: $ANDROID_SDK_BUILD_TOOLS"
-
-          mkdir -p signed_apks signed_aabs
-          for apk in raw_apks/*.apk; do
-            if [ -f "$apk" ]; then
-              filename=$(basename "$apk")
-              aligned_apk="/tmp/aligned_$filename"
-              final_apk="signed_apks/$filename"
-
-              # Gradle assembleRelease with release signingConfig already aligns and signs APKs (v1, v2, v3).
-              # Running zipalign on an already-signed APK corrupts signatures and causes INSTALL_PARSE_FAILED_NO_CERTIFICATES.
-              # Check if APK is already validly signed by Gradle:
-              if $ANDROID_SDK_BUILD_TOOLS/apksigner verify "$apk" >/dev/null 2>&1; then
-                echo "APK $filename is already cleanly signed and aligned by Gradle. Copying to signed_apks."
-                cp "$apk" "$final_apk"
-              else
-                echo "Signing $filename with apksigner (v1, v2, v3)..."
-                # Strip any existing broken signatures in META-INF before zipaligning and signing
-                zip -d "$apk" "META-INF/*.SF" "META-INF/*.RSA" "META-INF/*.DSA" "META-INF/*.EC" "META-INF/MANIFEST.MF" >/dev/null 2>&1 || true
-                $ANDROID_SDK_BUILD_TOOLS/zipalign -v -p 4 "$apk" "$aligned_apk"
-                $ANDROID_SDK_BUILD_TOOLS/apksigner sign \
-                  --ks /tmp/signing.keystore \
-                  --ks-pass pass:"$STORE_PASS" \
-                  --key-pass pass:"$KEY_PASS" \
-                  --ks-key-alias "$ALIAS_NAME" \
-                  --v1-signing-enabled true \
-                  --v2-signing-enabled true \
-                  --v3-signing-enabled true \
-                  --v4-signing-enabled false \
-                  --out "$final_apk" \
-                  "$aligned_apk"
-                rm -f "$aligned_apk"
-              fi
-
-              $ANDROID_SDK_BUILD_TOOLS/apksigner verify --verbose "$final_apk"
-            fi
-          done
-
-          for aab in raw_aabs/*.aab; do
-            if [ -f "$aab" ]; then
-              filename=$(basename "$aab")
-              final_aab="signed_aabs/$filename"
-              cp "$aab" "$final_aab"
-              # bundleRelease is already signed by the Gradle release signingConfig.
-              # Do not run jarsigner again: a second signature adds another
-              # certificate chain, which Google Play rejects for Android App Bundles.
-              jarsigner -verify "$final_aab"
-            fi
-          done
-
-
-      - name: Upload Debug APK Artifact
-        uses: actions/upload-artifact@v4
-        continue-on-error: true
+          mkdir -p reports
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          apk=$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)
+          test -s "$apk"
+          "$tools/aapt2" dump badging "$apk" > reports/review-package.txt
+          grep -F "package: name='es.koalasan.velunara.debug'" reports/review-package.txt
+          grep -F "launchable-activity: name='com.velunara.browser.appicon." reports/review-package.txt
+          "$tools/apksigner" verify --print-certs "$apk" > reports/review-signature.txt
+          sha256sum "$apk" > reports/review-SHA256.txt
+          production=$(find app/build/outputs/apk/release -name '*.apk' -print -quit)
+          test -s "$production"
+          "$tools/aapt2" dump badging "$production" > reports/production-package.txt
+          grep -F "package: name='es.koalasan.velunara' versionCode='45' versionName='1.2.22'" reports/production-package.txt
+          grep -F "launchable-activity: name='com.velunara.browser.appicon." reports/production-package.txt
+          if "$tools/apksigner" verify "$production"; then echo "::error::Production validation unexpectedly signed"; exit 1; fi
+          sha256sum "$production" > reports/unsigned-production-SHA256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: velunara-browser-debug-arm64
-          path: raw_apks/*.apk
-          retention-days: 3
-
-      - name: Upload Release AAB Bundle Artifact (Play Store)
-        if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.build_play_bundle == 'true'
-        uses: actions/upload-artifact@v4
-        continue-on-error: true
-        with:
-          name: velunara-browser-release-bundle
-          path: signed_aabs/*.aab
-          retention-days: 7
-
-      - name: Prepare Release APK & AAB Files
-        if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && github.event_name != 'pull_request'
-        run: |
-          shopt -s nullglob
-          mkdir -p dist
-          find signed_apks -type f 2>/dev/null || true
-          find signed_aabs -type f 2>/dev/null || true
-
-          for f in signed_apks/*.apk; do
-            if [ -f "$f" ]; then
-              if [[ "$f" == *"arm64-v8a"* ]]; then
-                cp "$f" dist/velunara-browser-arm64-v8a-release.apk
-              elif [[ "$f" == *"armeabi-v7a"* ]]; then
-                cp "$f" dist/velunara-browser-armeabi-v7a-release.apk
-              elif [[ "$f" == *"x86_64"* ]]; then
-                cp "$f" dist/velunara-browser-x86_64-release.apk
-              elif [[ "$f" == *"x86"* ]]; then
-                cp "$f" dist/velunara-browser-x86-release.apk
-              elif [[ "$f" == *"universal"* ]]; then
-                cp "$f" dist/velunara-browser-universal-release.apk
-              else
-                cp "$f" dist/$(basename "$f")
-              fi
-            fi
-          done
-
-          # If fastBuild produced a single APK without ABI suffix, also map it to arm64-v8a release
-          if [ ! -f dist/velunara-browser-arm64-v8a-release.apk ]; then
-            for f in signed_apks/*.apk; do
-              if [ -f "$f" ]; then
-                cp "$f" dist/velunara-browser-arm64-v8a-release.apk
-                break
-              fi
-            done
-          fi
-
-          # The signing step above is disabled and CI builds assembleDebug, so fall
-          # back to raw_apks and name the asset like previous Velunara releases.
-          if [ ! -f dist/velunara-browser-arm64-v8a-release.apk ]; then
-            APP_VERSION=$(grep "versionName" app/build.gradle | head -n 1 | awk -F '"' '{print $2}')
-            for f in raw_apks/*.apk; do
-              if [ -f "$f" ]; then
-                cp "$f" "dist/Velunara-${APP_VERSION}-arm64-v8a-debug.apk"
-                break
-              fi
-            done
-          fi
-
-          for f in signed_aabs/*.aab; do
-            if [ -f "$f" ]; then
-              cp "$f" dist/velunara-browser-release.aab
-            fi
-          done
-          ls -la dist/
-
-      - name: Verify APK signature and record checksums
-        if: startsWith(github.ref, 'refs/tags/v')
+          name: Velunara-review-reports
+          path: |
+            app/build/reports/tests/
+            app/build/test-results/
+            reports/
+          retention-days: 14
+  legacy-public-certificates:
+    name: Inspect public legacy APK certificates (no key access)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Examine publicly distributed stable and beta APKs
         run: |
           set -euo pipefail
-          BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -n 1)
-          for apk in dist/*.apk; do
-            "$BUILD_TOOLS/apksigner" verify --print-certs "$apk"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;37.0.0"
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          mkdir -p reports
+          for item in "v1.2.16 Velunara-1.2.16-arm64-v8a-debug.apk 376c1c2586304bf22f214a32bf3f5b5cab9b239e6f4955f98c2eadaf26753f7a" "v1.2.21-test.3 Velunara-1.2.21-test.3-arm64-v8a-debug.apk a4baf068d0ba4d4cd6d937eb9ffe14b5812defb90f3e7c3068d36bd6e19ef693"; do
+            read -r tag name digest <<< "$item"
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-redirs 5 "https://github.com/KoalaSan/Velunara/releases/download/$tag/$name" -o /tmp/legacy.apk
+            echo "$digest  /tmp/legacy.apk" | sha256sum -c
+            "$tools/apksigner" verify --print-certs /tmp/legacy.apk | tee "reports/$tag-certificate.txt"
+            "$tools/aapt2" dump badging /tmp/legacy.apk > "reports/$tag-package.txt"
+            head -3 "reports/$tag-package.txt"
+            rm /tmp/legacy.apk
           done
-          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
-
-      - name: Extract App Version and Changelog
-        if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && github.event_name != 'pull_request'
-        id: get_version
-        run: |
-          VERSION=$(grep "versionName" app/build.gradle | head -n 1 | awk -F '"' '{print $2}')
-          VERSION_CODE=$(grep "versionCode" app/build.gradle | head -n 1 | awk '{print $2}')
-          echo "APP_VERSION=v$VERSION" >> $GITHUB_ENV
-
-          CHANGELOG_FILE="fastlane/metadata/android/en-US/changelogs/${VERSION_CODE}.txt"
-          if [ -f "$CHANGELOG_FILE" ]; then
-            echo "CHANGELOG<<EOF" >> $GITHUB_ENV
-            cat "$CHANGELOG_FILE" >> $GITHUB_ENV
-            echo "" >> $GITHUB_ENV
-            echo "EOF" >> $GITHUB_ENV
-          else
-            echo "CHANGELOG=Release v$VERSION" >> $GITHUB_ENV
-          fi
-
-      - name: Create or Update GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG_NAME: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || env.APP_VERSION }}
-          RELEASE_TITLE: ${{ startsWith(github.ref, 'refs/tags/v') && format('Velunara Browser {0} Release', github.ref_name) || format('Velunara Browser {0} Release', env.APP_VERSION) }}
-        run: |
-          echo "Ensuring release exists for $TAG_NAME..."
-          PRE_FLAG=""
-          # Velunara patch releases (1.2.8) are stable. Only explicit suffixes are pre-releases,
-          # matching isPreReleaseVersion() in the in-app updater.
-          if [[ "$TAG_NAME" =~ -(alpha|beta|rc|pre|dev|test) ]]; then
-            PRE_FLAG="--prerelease"
-            echo "Marking $TAG_NAME as a pre-release"
-          fi
-          if ! gh release view "$TAG_NAME" > /dev/null 2>&1; then
-            gh release create "$TAG_NAME" $PRE_FLAG \
-              --title "$RELEASE_TITLE" \
-              --notes "$CHANGELOG"
-          fi
-
-          echo "Uploading APK & AAB assets with retries..."
-          for asset in dist/*; do
-            if [ -f "$asset" ]; then
-              echo "Uploading $asset..."
-              for attempt in {1..3}; do
-                if gh release upload "$TAG_NAME" "$asset" --clobber; then
-                  echo "Successfully uploaded $asset"
-                  break
-                else
-                  echo "Upload failed for $asset (attempt $attempt/3). Retrying in 5s..."
-                  sleep 5
-                  if [ "$attempt" -eq 3 ]; then
-                    echo "Failed to upload $asset after 3 attempts, continuing with remaining assets."
-                  fi
-                fi
-              done
-            fi
-          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Velunara-public-legacy-certificates
+          path: reports/
+          retention-days: 14

@@ -62,12 +62,13 @@ class VelunaraUpdateInstallerReceiver : BroadcastReceiver() {
         }
 
         @JvmStatic
-        fun installDownloadedApk(context: Context, apkFile: File) {
+        internal fun launchVerifiedApk(context: Context, apkFile: File): Boolean {
             try {
-                if (!apkFile.exists() || apkFile.length() == 0L) {
+                if (apkFile.canonicalFile.parentFile != File(context.cacheDir, "suite-updates").canonicalFile ||
+                    !apkFile.exists() || apkFile.length() == 0L) {
                     Log.e(TAG, "APK file not found: ${apkFile.absolutePath}")
                     VelunaraToast.show(context, context.getString(R.string.updater_file_missing))
-                    return
+                    return false
                 }
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -78,13 +79,13 @@ class VelunaraUpdateInstallerReceiver : BroadcastReceiver() {
                         }
                         context.startActivity(settingsIntent)
                         VelunaraToast.show(context, context.getString(R.string.updater_install_permission))
-                        return
+                        return false
                     }
                 }
 
                 val apkUri = FileProvider.getUriForFile(
                     context,
-                    "${context.packageName}.fileprovider",
+                    "${context.packageName}.suiteupdates",
                     apkFile
                 )
 
@@ -94,9 +95,11 @@ class VelunaraUpdateInstallerReceiver : BroadcastReceiver() {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 context.startActivity(installIntent)
+                return true
             } catch (e: Exception) {
                 Log.e(TAG, "Error installing APK", e)
                 VelunaraToast.show(context, context.getString(R.string.updater_install_failed))
+                return false
             }
         }
     }

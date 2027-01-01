@@ -236,6 +236,8 @@ object VelunaraBackupManager {
         return names
     }
 
+    private fun isEphemeralUpdateKey(key: String) = key.startsWith("sp_active_update_") || key == "sp_update_download_ids"
+
     @JvmStatic
     fun serializePreferences(sp: SharedPreferences?): JSONObject {
         val container = JSONObject()
@@ -244,7 +246,7 @@ object VelunaraBackupManager {
             val valuesObj = JSONObject()
             val typesObj = JSONObject()
             for ((key, value) in sp.all) {
-                if (key == null || value == null || key == VelunaraBrowserUtils.PREF_CLEAR_EXIT_DIRTY) continue
+                if (key == null || value == null || key == VelunaraBrowserUtils.PREF_CLEAR_EXIT_DIRTY || isEphemeralUpdateKey(key)) continue
                 when (value) {
                     is Boolean -> {
                         valuesObj.put(key, value)
@@ -298,6 +300,7 @@ object VelunaraBackupManager {
             val keys = valuesObj.keys()
             while (keys.hasNext()) {
                 val key = keys.next()
+                if (isEphemeralUpdateKey(key)) continue
                 val value = valuesObj.opt(key)
                 if (value == null || value === JSONObject.NULL) continue
 

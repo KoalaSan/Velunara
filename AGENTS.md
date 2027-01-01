@@ -2,7 +2,7 @@
 
 ## 1. Android project and distribution
 
-- `app/` is the Android app. Shared browser code lives in `app/src/main`, with Compose screens under `compose/` and reusable UI under `ui/`. Keep app ID `com.velunara.browser`.
+- `app/` is the Android app. Shared browser code lives in `app/src/main`, with Compose screens under `compose/` and reusable UI under `ui/`. Keep namespace `com.velunara.browser` and production app ID `es.koalasan.velunara` after the authorized independent signing migration; debug is separate.
 - The active Gradle configuration exposes debug and release build types. The Play and F-Droid flags are false. Folders and workflows inherited from distribution variants do not prove those variants are enabled.
 - Use JDK 17 and the project's SDK. Typical tasks are `:app:assembleDebug`, `:app:testDebugUnitTest`, and `:app:lintDebug`. Use the existing local signing configuration when testing an in-place update.
 - Keep keystores, tokens and local SDK paths out of Git. Before a release, verify the expected signing certificate, package ID and version, and generate a SHA-256 file.

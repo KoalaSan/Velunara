@@ -78,9 +78,52 @@ class VelunaraOkHttpFetchClient(
  * registered in [VelunaraDownloadHeaderRegistry]. All other behaviour (cookies, private mode,
  * redirects, proxy, tracking protection) is left to the wrapped client.
  */
-class VelunaraMozillaFetchClient(private val delegate: Client) : Client() {
+class VelunaraMozillaFetchClient(private val delegate: Client, private val context: android.content.Context) : Client() {
+    // The self-updater has no browser cookies or auth. Keep the same Mozilla download service,
+    // progress and persistence, but follow redirects explicitly without Gecko/OkHttp auto-redirects.
+    private val updateTransport = VelunaraOkHttpFetchClient(
+        OkHttpClient.Builder().connectTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+            .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false).build()
+    )
+    private fun fetchOfficialUpdate(request: Request): Response {
+        val repo = com.velunara.browser.util.VelunaraOfficialLinks.REPOSITORY_SLUG
+        val original = request.url
+        val policy = com.velunara.browser.unit.VelunaraReleasePolicy
+        if (request.private || request.method.name !in setOf("GET", "HEAD")) throw IOException("Invalid updater request")
+        val headers = MutableHeaders()
+        request.headers?.forEach { h ->
+            if (h.name.lowercase(java.util.Locale.ROOT) in setOf("range", "if-range", "if-match")) headers.append(h.name, h.value)
+        }
+        headers.append("Accept-Encoding", "identity")
+        headers.append("User-Agent", "Velunara-Updater")
+        var url = original
+        repeat(6) {
+            if (!policy.trustedTransferUrl(url, original, repo)) throw IOException("Untrusted update redirect")
+            val response = updateTransport.fetch(request.copy(url = url, headers = headers, referrerUrl = null))
+            if (!policy.trustedTransferUrl(response.url, original, repo)) {
+                response.body.close()
+                throw IOException("Untrusted update response")
+            }
+            if (response.status !in setOf(301, 302, 303, 307, 308)) return response
+            val location = response.headers.get("Location")
+            response.body.close()
+            url = java.net.URI(url).resolve(location ?: throw IOException("Missing update redirect")).toString()
+        }
+        throw IOException("Too many update redirects")
+    }
+
     @Throws(IOException::class)
     override fun fetch(request: Request): Response {
+        val manager = com.velunara.browser.unit.VelunaraUpdateManager
+        val official = com.velunara.browser.unit.VelunaraReleasePolicy.isOfficialApkUrl(
+            request.url, com.velunara.browser.util.VelunaraOfficialLinks.REPOSITORY_SLUG
+        )
+        if (manager.isActiveUpdateUrl(context, request.url)) {
+            if (!manager.allowsUpdateTransfer(context, request.url)) throw IOException("Update lacks verified release metadata")
+            return fetchOfficialUpdate(request)
+        }
+        if (official && !request.private) return fetchOfficialUpdate(request)
         val extra = VelunaraDownloadHeaderRegistry.headersFor(request.url, isPrivate = request.private)
         val response = if (extra.isEmpty()) {
             delegate.fetch(request)

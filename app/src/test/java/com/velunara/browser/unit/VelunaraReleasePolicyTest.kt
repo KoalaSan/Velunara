@@ -61,4 +61,42 @@ class VelunaraReleasePolicyTest {
             "https://github.com/$repo/releases/download/v1/../app.apk"
         )) assertFalse(url, VelunaraReleasePolicy.isOfficialApkUrl(url, repo))
     }
+
+    @Test fun requiresUploadedDigestSizeAndExactTagAssetName() {
+        val tag = "v1.2.22"
+        val name = "Velunara-arm64-v8a.apk"
+        val valid = VelunaraReleasePolicy.Asset(name, "https://github.com/$repo/releases/download/$tag/$name", "sha256:" + "ab".repeat(32), 238_000_000, "uploaded")
+        assertEquals(valid, VelunaraReleasePolicy.selectVerifiedApk(listOf(valid), listOf("arm64-v8a"), repo, tag))
+        for (invalid in listOf(valid.copy(digest = ""), valid.copy(digest = "sha256:bad"), valid.copy(size = 0), valid.copy(size = Long.MAX_VALUE),
+            valid.copy(state = "starter"), valid.copy(url = valid.url.replace(tag, "v1.2.23")),
+            valid.copy(url = valid.url + "?token=bad"), valid.copy(name = "other.apk"))) {
+            assertNull(VelunaraReleasePolicy.selectVerifiedApk(listOf(invalid), listOf("arm64-v8a"), repo, tag))
+        }
+        assertNull(VelunaraReleasePolicy.selectVerifiedApk(listOf(valid, valid), listOf("arm64-v8a"), repo, tag))
+    }
+
+    @Test fun restrictsEveryRedirectToOfficialReleaseCdn() {
+        val original = asset("Velunara-arm64-v8a.apk").url
+        assertTrue(VelunaraReleasePolicy.trustedTransferUrl(original, original, repo))
+        assertTrue(VelunaraReleasePolicy.trustedTransferUrl("https://release-assets.githubusercontent.com/github-production-release-asset/a?sig=123", original, repo))
+        for (url in listOf("https://evil.test/file.apk", "http://release-assets.githubusercontent.com/file.apk",
+            "https://release-assets.githubusercontent.com.evil.test/file.apk",
+            "https://user@release-assets.githubusercontent.com/file.apk",
+            "https://github.com/$repo/releases/download/v1.2.22/other.apk")) {
+            assertFalse(VelunaraReleasePolicy.trustedTransferUrl(url, original, repo))
+        }
+    }
+
+    @Test fun requiresActualNewerCodePackageVersionAndSameCurrentSigners() {
+        val p = "es.koalasan.velunara"
+        val s = listOf("cert-a")
+        assertTrue(VelunaraReleasePolicy.validArchive(p, p, p, 45, 46, "v1.2.23", "1.2.23", s, s))
+        assertFalse(VelunaraReleasePolicy.validArchive(p, p, "com.velunara.browser", 45, 46, "v1.2.23", "1.2.23", s, s))
+        assertFalse(VelunaraReleasePolicy.validArchive(p, p, p, 45, 45, "v1.2.23", "1.2.23", s, s))
+        assertFalse(VelunaraReleasePolicy.validArchive(p, p, p, 45, 46, "v1.2.23", "1.2.24", s, s))
+        assertFalse(VelunaraReleasePolicy.validArchive(p, p, p, 45, 46, "v1.2.23", "1.2.23", s, listOf("cert-b")))
+        assertFalse(VelunaraReleasePolicy.validArchive(p, p, p, 45, 46, "v1.2.23", "1.2.23", emptyList(), emptyList()))
+        assertTrue(VelunaraReleasePolicy.sameSigners(listOf("a", "b"), listOf("b", "a")))
+        assertFalse(VelunaraReleasePolicy.sameSigners(listOf("a", "b"), listOf("a", "a")))
+    }
 }
