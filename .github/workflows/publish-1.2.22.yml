@@ -23,5 +23,7 @@ jobs:
           echo 'e2ce3f5f5f8440b8acd272ec7bf218bc57e2ba20a4393e2331036171f502d8ed  Velunara-1.2.22-arm64-v8a.apk' > SHA256SUMS.txt
           echo '77fb845f96ec9a2af4ed36f36fe1715920dae5318e734a75b74ac74fd53fc4bb  update.json' >> SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
-          gh release create v1.2.22 Velunara-1.2.22-arm64-v8a.apk update.json SHA256SUMS.txt --target b941a96867f296aecdb3498ac151c4262d7e4909 --title 'Velunara 1.2.22 · ARM64' --notes 'Icono adaptativo de brújula y variante monocromática. Primera edición con firma de producción y paquete es.koalasan.velunara. Se instala por separado. Exporta una copia privada desde la versión anterior e impórtala en la nueva. Las contraseñas requieren una transferencia aparte. Conserva la instalación anterior hasta verificar los datos. [Guía de migración](https://github.com/KoalaSan/Velunara/blob/main/SIGNING_MIGRATION.md).'
-          gh release view v1.2.22 --json assets --jq '.assets[].digest' | grep -Fx 'sha256:e2ce3f5f5f8440b8acd272ec7bf218bc57e2ba20a4393e2331036171f502d8ed'
+          test "$(gh api repos/KoalaSan/Velunara/git/ref/tags/v1.2.22 --jq .object.sha)" = b941a96867f296aecdb3498ac151c4262d7e4909
+          gh api repos/KoalaSan/Velunara/releases/506587783 | jq -e '.draft and .tag_name=="v1.2.22" and (.assets|length==0)'
+          gh release upload v1.2.22 Velunara-1.2.22-arm64-v8a.apk update.json SHA256SUMS.txt
+          gh api repos/KoalaSan/Velunara/releases/506587783 | jq -e '.draft and (.assets|length==3)'
