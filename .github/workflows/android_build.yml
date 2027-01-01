@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: verify-${{ github.ref }}
-  cancel-in-progress: true
+  # Preserve an expensive production build when a newer review is queued.
+  cancel-in-progress: false
 
 jobs:
   review:
