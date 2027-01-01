@@ -29,6 +29,7 @@ concurrency: stable-signing
 jobs:
   stage:
     if: github.ref == 'refs/heads/main'
+    environment: koalasan-production
     runs-on: ubuntu-latest
 
     env:
@@ -39,7 +40,7 @@ jobs:
       VERSION: ${{ inputs.version }}
       CODE: ${{ inputs.code }}
       SOURCE_SHA: ${{ inputs.source_sha }}
-      EXPECTED_SIGNER: ${{ vars.RELEASE_SIGNER_SHA256 }}
+      EXPECTED_SIGNER: ${{ vars.KOALASAN_RELEASE_CERT_SHA256 || vars.RELEASE_SIGNER_SHA256 }}
     steps:
       - name: Require this app's permanent signing configuration
         env:
