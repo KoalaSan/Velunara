@@ -10,3 +10,5 @@ La nueva instalación de producción usa `es.koalasan.velunara` (namespace de c�
 Las comprobaciones de actualización usan únicamente KoalaSan/Velunara, validan el digest publicado por GitHub, la longitud, el package, versión real y certificado de la aplicación instalada. Los redireccionamientos del APK se limitan al asset original y CDN de releases de GitHub. El instalador solo recibe una copia privada verificada por una acción explícita. Los metadatos efímeros de una descarga no se importan en las copias de seguridad.
 
 Ninguna publicación se realiza desde CI de revisión. La firma de producción y la comprobación física de importación/actualización quedan pendientes con el propietario.
+
+Auditoría de los APK públicos (GitHub Actions 53145368895): 1.2.16/código 37 y 1.2.21-test.3/código 44 usan ambos `com.velunara.browser` y certificado Android Debug SHA-256 `4cd34389da387ea8adb649ef266d1fbf58928b93dc1de2e99b215da7e413cce9`. Se verificó el SHA-256 de los dos assets públicos y la identidad del APK, sin leer la clave privada. El historial de Git conserva la antigua clave publicada; no se reutiliza.

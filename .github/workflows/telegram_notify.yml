@@ -2,7 +2,7 @@ name: Telegram Topic Notification
 
 on:
   push:
-    branches: [ "main", "master", "**" ]
+    branches: [ "main", "master" ]
   pull_request:
     types: [opened, closed, reopened, synchronize]
   issues:
@@ -10,6 +10,7 @@ on:
   fork:
   workflow_run:
     workflows: ["Android CI/CD Build"]
+    branches: [main, master]
     types:
       - completed
 

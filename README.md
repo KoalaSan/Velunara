@@ -66,7 +66,7 @@ Velunara is an independently branded Android browser project based on open-sourc
 <tr><td><b>Ad &amp; tracker blocking</b></td><td>Built-in <code>velunara_network_blocker</code> WebExtension with EasyList, uBlock uAssets and Hagezi lists, plus Gecko Enhanced Tracking Protection (Strict by default)</td></tr>
 <tr><td><b>Extensions</b></td><td>Firefox WebExtensions: add-on manager, AMO, .xpi import, 10 built-in add-ons</td></tr>
 <tr><td><b>Sync</b></td><td>Optional encrypted sync through a folder you own (bookmarks, history, passwords, tabs, Send to device)</td></tr>
-<tr><td><b>Builds</b></td><td>GitHub (in-app updater), Google Play, F-Droid (no ads, no Google code)</td></tr>
+<tr><td><b>Builds</b></td><td>GitHub only (in-app updater); production requires the authorized permanent signing key</td></tr>
 <tr><td><b>Languages</b></td><td>28 translations</td></tr>
 <tr><td><b>License</b></td><td>GNU GPL v3.0</td></tr>
 </tbody>

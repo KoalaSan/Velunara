@@ -7,6 +7,11 @@ def releaseStoreFile = providers.gradleProperty("RELEASE_STORE_FILE").orNull
 def releaseStorePassword = providers.gradleProperty("RELEASE_STORE_PASSWORD").orNull
 def releaseKeyAlias = providers.gradleProperty("RELEASE_KEY_ALIAS").orNull
 def releaseKeyPassword = providers.gradleProperty("RELEASE_KEY_PASSWORD").orNull
+def signingFields = [releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword]
+def hasReleaseSigning = signingFields.every { it != null && !it.isBlank() }
+if (signingFields.any { it != null && !it.isBlank() } && !hasReleaseSigning) {
+    throw new GradleException("Incomplete production signing configuration")
+}
 
 android {
 
@@ -72,10 +77,7 @@ android {
 
     signingConfigs {
         release {
-            if (releaseStoreFile &&
-                releaseStorePassword &&
-                releaseKeyAlias &&
-                releaseKeyPassword) {
+            if (hasReleaseSigning) {
                 storeFile file(releaseStoreFile)
                 storePassword releaseStorePassword
                 keyAlias releaseKeyAlias
@@ -95,7 +97,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            if (hasReleaseSigning) signingConfig signingConfigs.release
 
             // Native Crash Support
             // 'SYMBOL_TABLE' generates symbol tables rapidly without massive DWARF dumps.

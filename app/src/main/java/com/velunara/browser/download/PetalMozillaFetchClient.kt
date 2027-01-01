@@ -100,7 +100,7 @@ class VelunaraMozillaFetchClient(private val delegate: Client, private val conte
         var url = original
         repeat(6) {
             if (!policy.trustedTransferUrl(url, original, repo)) throw IOException("Untrusted update redirect")
-            val response = updateTransport.fetch(request.copy(url = url, headers = headers, referrerUrl = null))
+            val response = updateTransport.fetch(Request(url = url, method = request.method, headers = headers))
             if (!policy.trustedTransferUrl(response.url, original, repo)) {
                 response.body.close()
                 throw IOException("Untrusted update response")
