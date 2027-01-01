@@ -93,6 +93,15 @@ jobs:
           python3 scripts/check_launcher.py reports/production-manifest.xml
           if "$tools/apksigner" verify "$production"; then echo "::error::Production validation unexpectedly signed"; exit 1; fi
           sha256sum "$production" > reports/unsigned-production-SHA256.txt
+          mkdir -p production
+          cp "$production" production/Velunara-unsigned.apk
+      - uses: actions/upload-artifact@v4
+        if: success() && github.ref == 'refs/heads/main'
+        with:
+          name: Velunara-production-unsigned
+          path: production/Velunara-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always()
         with:
