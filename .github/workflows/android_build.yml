@@ -81,14 +81,16 @@ jobs:
           test -s "$apk"
           "$tools/aapt2" dump badging "$apk" > reports/review-package.txt
           grep -F "package: name='es.koalasan.velunara.debug'" reports/review-package.txt
-          grep -F "launchable-activity: name='com.velunara.browser.appicon." reports/review-package.txt
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" > reports/review-manifest.xml
+          python3 scripts/check_launcher.py reports/review-manifest.xml
           "$tools/apksigner" verify --print-certs "$apk" > reports/review-signature.txt
           sha256sum "$apk" > reports/review-SHA256.txt
           production=$(find app/build/outputs/apk/release -name '*.apk' -print -quit)
           test -s "$production"
           "$tools/aapt2" dump badging "$production" > reports/production-package.txt
           grep -F "package: name='es.koalasan.velunara' versionCode='45' versionName='1.2.22'" reports/production-package.txt
-          grep -F "launchable-activity: name='com.velunara.browser.appicon." reports/production-package.txt
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$production" > reports/production-manifest.xml
+          python3 scripts/check_launcher.py reports/production-manifest.xml
           if "$tools/apksigner" verify "$production"; then echo "::error::Production validation unexpectedly signed"; exit 1; fi
           sha256sum "$production" > reports/unsigned-production-SHA256.txt
       - uses: actions/upload-artifact@v4
