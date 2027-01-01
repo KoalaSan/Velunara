@@ -327,7 +327,13 @@ object VelunaraLiveAlertManager {
             null
         }
 
-        val openFileIntent = if (fileUri != null) {
+        val openFileIntent = if (item?.source == com.velunara.browser.download.DownloadSource.UPDATE ||
+            fileName.startsWith("Velunara_v") && fileName.endsWith(".update")) {
+            Intent(context, MainActivity::class.java).apply {
+                action = "com.velunara.browser.action.SHOW_UPDATE"
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+        } else if (fileUri != null) {
             com.velunara.browser.download.VelunaraFileOpener.createOpenIntent(context, fileUri, fileName)
         } else {
             Intent(context, MainActivity::class.java).apply {

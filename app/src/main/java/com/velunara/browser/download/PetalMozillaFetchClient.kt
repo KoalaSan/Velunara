@@ -86,7 +86,7 @@ class VelunaraMozillaFetchClient(private val delegate: Client, private val conte
             .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
             .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false).build()
     )
-    private fun fetchOfficialUpdate(request: Request): Response {
+    private fun fetchOfficialUpdate(request: Request, staging: Boolean): Response {
         val repo = com.velunara.browser.util.VelunaraOfficialLinks.REPOSITORY_SLUG
         val original = request.url
         val policy = com.velunara.browser.unit.VelunaraReleasePolicy
@@ -105,7 +105,19 @@ class VelunaraMozillaFetchClient(private val delegate: Client, private val conte
                 response.body.close()
                 throw IOException("Untrusted update response")
             }
-            if (response.status !in setOf(301, 302, 303, 307, 308)) return response
+            if (response.status !in setOf(301, 302, 303, 307, 308)) {
+                if (!staging) return response
+                // The shared writer/notification must not advertise unverified bytes as an APK,
+                // even if GitHub's Content-Disposition specifies an .apk filename.
+                val safe = MutableHeaders()
+                response.headers.forEach { h ->
+                    if (!h.name.equals("Content-Type", true) && !h.name.equals("Content-Disposition", true))
+                        safe.append(h.name, h.value)
+                }
+                safe.append("Content-Type", "application/octet-stream")
+                safe.append("Content-Disposition", "attachment; filename=Velunara_v_pending.update")
+                return Response(url = original, status = response.status, headers = safe, body = response.body)
+            }
             val location = response.headers.get("Location")
             response.body.close()
             url = java.net.URI(url).resolve(location ?: throw IOException("Missing update redirect")).toString()
@@ -121,9 +133,9 @@ class VelunaraMozillaFetchClient(private val delegate: Client, private val conte
         )
         if (manager.isActiveUpdateUrl(context, request.url)) {
             if (!manager.allowsUpdateTransfer(context, request.url)) throw IOException("Update lacks verified release metadata")
-            return fetchOfficialUpdate(request)
+            return fetchOfficialUpdate(request, staging = true)
         }
-        if (official && !request.private) return fetchOfficialUpdate(request)
+        if (official && !request.private) return fetchOfficialUpdate(request, staging = false)
         val extra = VelunaraDownloadHeaderRegistry.headersFor(request.url, isPrivate = request.private)
         val response = if (extra.isEmpty()) {
             delegate.fetch(request)

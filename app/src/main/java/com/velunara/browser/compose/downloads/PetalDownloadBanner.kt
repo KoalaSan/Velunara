@@ -389,6 +389,11 @@ fun openDownloadedFileByUri(context: Context, localUri: String, fileName: String
 }
 
 private fun openDownloadedFile(context: Context, data: ActiveBannerData) {
+    if (data.fileName.startsWith("Velunara_v") && data.fileName.endsWith(".update") ||
+        VelunaraFetchDownloadBridge.downloadItems.value.any { it.id == data.downloadId && it.source == com.velunara.browser.download.DownloadSource.UPDATE }) {
+        com.velunara.browser.unit.VelunaraUpdateManager.openUpdater(context)
+        return
+    }
     try {
         var contentUri: Uri? = null
         var mimeType: String? = null

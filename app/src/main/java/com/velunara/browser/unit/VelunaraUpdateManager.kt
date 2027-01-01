@@ -206,8 +206,7 @@ object VelunaraUpdateManager {
             DownloadStatus.STATUS_SUCCESSFUL -> {
                 // Mozilla reports the final path (it may differ from the requested name if a file
                 // with that name already existed), so use it instead of rebuilding the path.
-                val path = item.localUri?.removePrefix("file://").orEmpty()
-                val apkFile = File(path)
+                val path = item.localUri.orEmpty()
                 // Consume before expensive verification, but do not expose an unverified APK as ready.
                 val expectation = expected(sp)
                 sp.edit().remove(PREF_KEY_UPDATE_DOWNLOAD_UUID).apply()
@@ -218,7 +217,7 @@ object VelunaraUpdateManager {
                 }
                 scope.launch {
                     val staged = withContext(Dispatchers.IO) {
-                        runCatching { VelunaraUpdateVerifier.verifyAndCopy(appContext, apkFile, expectation) }.getOrNull()
+                        runCatching { VelunaraUpdateVerifier.verifyDownload(appContext, path, expectation) }.getOrNull()
                     }
                     if (expected(sp) != expectation) {
                         staged?.delete()
@@ -280,7 +279,8 @@ object VelunaraUpdateManager {
         }
         if (installing || _downloadState.value is UpdateDownloadState.Downloading || _downloadState.value is UpdateDownloadState.Paused) return 0L
         val cleanVersion = canonical.replace(Regex("[^a-zA-Z0-9]"), "_")
-        val fileName = "Velunara_v${cleanVersion}.apk"
+        // Unverified download must never be directly opened by generic APK/Downloads handlers.
+        val fileName = "Velunara_v${cleanVersion}.update"
 
         // The Mozilla file writer saves into the public Downloads collection. Before Android 10
         // that needs the legacy storage permission.
@@ -366,6 +366,25 @@ object VelunaraUpdateManager {
         _downloadState.value = UpdateDownloadState.Idle
     }
 
+    /** Generic download row/banner opens the updater sheet, never the installer directly. */
+    fun openUpdater(context: Context) {
+        initialize(context)
+        val activity = (context as? androidx.activity.ComponentActivity)
+            ?: (com.velunara.browser.engine.gecko.VelunaraGeckoRuntime.getForegroundActivity() as? androidx.activity.ComponentActivity)
+            ?: return
+        val current = _downloadState.value
+        if (current is UpdateDownloadState.Completed) {
+            com.velunara.browser.ui.components.VelunaraUpdateSheetBridge.showUpdateSheet(
+                activity, com.velunara.browser.ui.components.VelunaraUpdateInfo(
+                    versionName = current.version,
+                    releaseNotes = activity.getString(com.velunara.browser.R.string.updater_ready_desc, "v${current.version}"),
+                    downloadUrl = "",
+                    isUpdateAvailable = true
+                )
+            )
+        } else VelunaraUpdateUtils.checkForUpdates(activity, false)
+    }
+
     fun installActiveUpdate(context: Context): Boolean {
         if (installing) return false
         val appContext = context.applicationContext
@@ -376,7 +395,7 @@ object VelunaraUpdateManager {
         installing = true
         scope.launch {
             val verified = withContext(Dispatchers.IO) {
-                runCatching { VelunaraUpdateVerifier.verifyAndCopy(appContext, file, expectation) }.getOrNull()
+                runCatching { VelunaraUpdateVerifier.verifyStaged(appContext, file, expectation) }.getOrNull()
             }
             installing = false
             if (expected(sp) != expectation) {
@@ -388,7 +407,7 @@ object VelunaraUpdateManager {
                 clearState(sp)
                 return@launch
             }
-            if (!VelunaraUpdateInstallerReceiver.launchVerifiedApk(context, verified)) verified.delete()
+            VelunaraUpdateInstallerReceiver.launchVerifiedApk(context, verified)
         }
         return true
     }

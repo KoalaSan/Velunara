@@ -297,7 +297,7 @@ object VelunaraFetchDownloadBridge {
             context = context,
             url = url,
             fileName = fileName,
-            mimeType = "application/vnd.android.package-archive",
+            mimeType = "application/octet-stream",
             referrerUrl = referrerUrl,
             isPrivate = false,
             extraHeaders = emptyMap(),
@@ -374,7 +374,9 @@ object VelunaraFetchDownloadBridge {
                 mimeType = mimeType,
                 preferredFileName = fileName
             ).ifBlank { "download" }
-            val downloadsDir = com.velunara.browser.download.VelunaraSmartDownloadRouter
+            val downloadsDir = if (source == DownloadSource.UPDATE) {
+                java.io.File(appContext.cacheDir, "suite-update-downloads").apply { mkdirs() }
+            } else com.velunara.browser.download.VelunaraSmartDownloadRouter
                 .resolveDestinationDirectory(appContext, safeName, mimeType)
             // Pre-flight storage check: ensure device has sufficient free space
             val freeSpace = downloadsDir.usableSpace

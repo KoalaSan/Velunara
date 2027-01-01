@@ -1752,6 +1752,10 @@ internal fun resolveDownloadContentUri(context: Context, item: DownloadItem): Ur
 }
 
 internal fun openDownloadedFile(context: Context, item: DownloadItem) {
+    if (item.source == com.velunara.browser.download.DownloadSource.UPDATE || item.fileName.endsWith(".update") && item.fileName.startsWith("Velunara_v")) {
+        com.velunara.browser.unit.VelunaraUpdateManager.openUpdater(context)
+        return
+    }
     try {
         val contentUri = resolveDownloadContentUri(context, item)
         if (contentUri != null) {

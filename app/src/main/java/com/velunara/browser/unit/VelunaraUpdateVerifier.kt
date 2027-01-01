@@ -21,42 +21,71 @@ internal object VelunaraUpdateVerifier {
     @Suppress("DEPRECATION")
     private fun versionCode(info: PackageInfo): Long = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
 
-    /** Copy out of shared Downloads before parsing/installation; install receives only private immutable bytes. */
-    @Suppress("DEPRECATION")
-    fun verifyAndCopy(context: Context, source: File, expected: Expected): File {
+    /** Mozilla may report a content URI or a file path; neither is granted to the installer. */
+    fun verifyDownload(context: Context, raw: String, expected: Expected): File {
+        val uri = android.net.Uri.parse(raw)
+        val input = when (uri.scheme) {
+            "content" -> context.contentResolver.openInputStream(uri) ?: error("Missing download")
+            "file" -> File(uri.path ?: error("Missing path")).inputStream()
+            null -> File(raw).inputStream()
+            else -> error("Invalid download URI")
+        }
+        return input.use { verifyStreamAndCopy(context, it, expected) }
+    }
+
+    private fun validateExpected(context: Context, expected: Expected) {
         require(context.packageName == PACKAGE && VelunaraReleasePolicy.validDigest(expected.digest))
         require(VelunaraReleasePolicy.isOfficialApkUrl(expected.url, com.velunara.browser.util.VelunaraOfficialLinks.REPOSITORY_SLUG))
-        require(expected.size in 1..VelunaraReleasePolicy.MAX_APK_BYTES && source.length() == expected.size)
+        require(expected.size in 1..VelunaraReleasePolicy.MAX_APK_BYTES)
+    }
+
+    private fun verifyBytes(input: java.io.InputStream, expected: Expected, output: java.io.OutputStream? = null) {
+        val sha = MessageDigest.getInstance("SHA-256")
+        var count = 0L
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0) break
+            count += n
+            require(count <= expected.size)
+            sha.update(buffer, 0, n)
+            output?.write(buffer, 0, n)
+        }
+        require(count == expected.size && "sha256:" + sha.digest().joinToString("") { "%02x".format(it) } == expected.digest)
+    }
+
+    private fun verifyStreamAndCopy(context: Context, input: java.io.InputStream, expected: Expected): File {
+        validateExpected(context, expected)
         val root = File(context.cacheDir, "suite-updates").apply { mkdirs() }
         val candidate = File(root, "${UUID.randomUUID()}.apk")
         try {
-            val sha = MessageDigest.getInstance("SHA-256")
-            var count = 0L
-            source.inputStream().use { input ->
-                candidate.outputStream().use { output ->
-                    val buffer = ByteArray(64 * 1024)
-                    while (true) {
-                        val n = input.read(buffer)
-                        if (n < 0) break
-                        count += n
-                        require(count <= expected.size)
-                        sha.update(buffer, 0, n)
-                        output.write(buffer, 0, n)
-                    }
-                }
-            }
-            require(count == expected.size && "sha256:" + sha.digest().joinToString("") { "%02x".format(it) } == expected.digest)
-            val pm = context.packageManager
-            val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
-            val installed = pm.getPackageInfo(context.packageName, flags)
-            val incoming = pm.getPackageArchiveInfo(candidate.absolutePath, flags) ?: error("Invalid APK")
-            require(VelunaraReleasePolicy.validArchive(PACKAGE, installed.packageName, incoming.packageName,
-                versionCode(installed), versionCode(incoming), expected.version, incoming.versionName.orEmpty(),
-                signers(installed), signers(incoming)))
+            candidate.outputStream().use { verifyBytes(input, expected, it) }
+            verifyIdentity(context, candidate, expected)
             return candidate
         } catch (e: Exception) {
             candidate.delete()
             throw e
         }
+    }
+
+    /** Reverify the exact private file before granting the package installer access. */
+    fun verifyStaged(context: Context, candidate: File, expected: Expected): File {
+        validateExpected(context, expected)
+        require(candidate.canonicalFile.parentFile == File(context.cacheDir, "suite-updates").canonicalFile)
+        require(candidate.length() == expected.size)
+        candidate.inputStream().use { verifyBytes(it, expected) }
+        verifyIdentity(context, candidate, expected)
+        return candidate
+    }
+
+    @Suppress("DEPRECATION")
+    private fun verifyIdentity(context: Context, candidate: File, expected: Expected) {
+        val pm = context.packageManager
+        val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+        val installed = pm.getPackageInfo(context.packageName, flags)
+        val incoming = pm.getPackageArchiveInfo(candidate.absolutePath, flags) ?: error("Invalid APK")
+        require(VelunaraReleasePolicy.validArchive(PACKAGE, installed.packageName, incoming.packageName,
+            versionCode(installed), versionCode(incoming), expected.version, incoming.versionName.orEmpty(),
+            signers(installed), signers(incoming)))
     }
 }
