@@ -62,7 +62,10 @@ jobs:
           set -euo pipefail
           [[ "$CHECKED_RUN" =~ ^[0-9]+$ && "$INPUT_ARTIFACT" =~ ^[A-Za-z0-9._-]+$ && "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$CODE" =~ ^[1-9][0-9]*$ && "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ && "$EXPECTED_SIGNER" =~ ^[0-9a-f]{64}$ ]]
           test "$INPUT_ARTIFACT" = "Velunara-production-unsigned"
-          test "$SOURCE_SHA" = "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)"
+          head=$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)
+          if [ "$SOURCE_SHA" != "$head" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/compare/$SOURCE_SHA...$head" | jq -e '.status == "ahead" and (.files|length == 1) and .files[0].filename == ".github/workflows/stage-signed-release.yml"' >/dev/null
+          fi
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHECKED_RUN" > "$RUNNER_TEMP/checked-run.json"
           jq -e --arg sha "$SOURCE_SHA" '.head_branch == "main" and .path == ".github/workflows/android_build.yml" and .event == "push" and .head_sha == $sha and .conclusion == "success" and .status == "completed"' "$RUNNER_TEMP/checked-run.json" >/dev/null
           gh run download "$CHECKED_RUN" --repo "$GITHUB_REPOSITORY" --name "$INPUT_ARTIFACT" --dir checked
@@ -94,11 +97,16 @@ jobs:
             if grep -q '^application-debuggable' "$RUNNER_TEMP/badge.txt"; then exit 1; fi
           }
           check candidate.apk
-          grep -F '_nocturne.xml' "$RUNNER_TEMP/badge.txt"
+          "$bt/aapt2" dump xmltree candidate.apk --file AndroidManifest.xml > "$RUNNER_TEMP/manifest.txt"
+          "$bt/aapt2" dump resources candidate.apk > "$RUNNER_TEMP/resources.txt"
+          icon=$(awk -F'@' '/android:icon\(0x01010002\)=@/ {print $2; exit}' "$RUNNER_TEMP/manifest.txt")
+          [[ "$icon" =~ ^0x[0-9a-f]{8}$ ]]
+          grep -F "resource $icon mipmap/velunara_nocturne" "$RUNNER_TEMP/resources.txt"
           if "$bt/apksigner" verify candidate.apk; then exit 1; fi
           mkdir -p dist
           "$bt/zipalign" -P 16 -f 4 candidate.apk "$RUNNER_TEMP/aligned.apk"
-          apk="dist/$APP_NAME-$VERSION.apk"
+          grep -F "native-code: 'arm64-v8a'" "$RUNNER_TEMP/badge.txt"
+          apk="dist/$APP_NAME-$VERSION-arm64-v8a.apk"
           "$bt/apksigner" sign --ks "$ring" --ks-key-alias "$RELEASE_KEY_ALIAS" --ks-pass env:RELEASE_KEYSTORE_PASSWORD --key-pass env:RELEASE_KEY_PASSWORD --out "$apk" "$RUNNER_TEMP/aligned.apk"
           check "$apk"
           "$bt/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/sig.txt"
