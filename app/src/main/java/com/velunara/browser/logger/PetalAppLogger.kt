@@ -29,6 +29,7 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import androidx.core.content.FileProvider
+import androidx.core.util.AtomicFile
 import androidx.preference.PreferenceManager
 import java.io.File
 import java.io.FileOutputStream
@@ -49,8 +50,8 @@ import java.util.zip.ZipOutputStream
  * 2. Uncaught Exception interception with persistent disk crash dump (`last_crash.log`).
  * 3. Crash recovery detection on cold launch with Material 3 interactive report prompt.
  * 4. Configurable crash reporting mode ("auto" / "off") inspired by Essentials.
- * 5. Diagnostic bundle exporter (.zip) including logcat, stacktraces, device specs, and sanitized preferences.
- * 6. Direct GitHub Issue reporting pre-populated with crash stack traces and system diagnostics.
+ * 5. Bounded app-private crash history and export of reviewed, allowlisted summaries only.
+ * 6. Direct GitHub issue draft with sanitized crash summary; the user decides whether to submit.
  */
 object VelunaraAppLogger {
 
@@ -61,7 +62,7 @@ object VelunaraAppLogger {
 
     private fun diagnosticsEnabled(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)
-            .getString(PREF_CRASH_REPORT_MODE, "auto") == "auto"
+            .getString(PREF_CRASH_REPORT_MODE, "off") == "auto"
 
     private const val PREF_LAST_CLEAN_EXIT_TIME = "sp_last_clean_exit_timestamp"
     private const val PREF_LAST_HANDLED_EXIT_TIME = "sp_last_handled_exit_timestamp"
@@ -70,7 +71,46 @@ object VelunaraAppLogger {
     private val crashTraces = ConcurrentLinkedQueue<String>()
 
     private var defaultUncaughtHandler: Thread.UncaughtExceptionHandler? = null
-    private var lastCrashReport: String? = null
+    @Volatile private var lastCrashReport: String? = null
+
+    private fun historyStore(context: Context) = CrashHistoryStore(File(context.noBackupFilesDir, "velunara_crash_history_v1"))
+
+    private fun rememberCrash(context: Context, report: String?): Boolean = runCatching {
+        historyStore(context).remember(report)
+    }.getOrDefault(false)
+
+    @JvmStatic fun getCrashHistory(context: Context): List<String> = runCatching {
+        historyStore(context).entries()
+    }.getOrDefault(emptyList())
+
+    @JvmStatic fun eraseCrashHistory(context: Context) {
+        lastCrashReport = null
+        runCatching { AtomicFile(File(context.filesDir, CRASH_LOG_FILENAME)).delete() }
+        runCatching { historyStore(context).clear() }
+        crashTraces.clear()
+    }
+
+    /** Keep only sanitized diagnostics on disk and preserve the original crash handler. */
+    private fun persistCrashReport(context: Context, report: String): Boolean {
+        val safe = CrashReportSummary.summarize(report)
+        lastCrashReport = safe
+        rememberCrash(context, safe)
+        return try {
+            val atomic = AtomicFile(File(context.filesDir, CRASH_LOG_FILENAME))
+            val out = atomic.startWrite()
+            try {
+                out.write(safe.toByteArray(Charsets.UTF_8))
+                atomic.finishWrite(out)
+            } catch (e: Throwable) {
+                atomic.failWrite(out)
+                throw e
+            }
+            true
+        } catch (_: Throwable) {
+            Log.w(TAG, "Failed to write local crash summary")
+            false
+        }
+    }
 
     @JvmStatic
     fun init(context: Context) {
@@ -79,12 +119,20 @@ object VelunaraAppLogger {
         // 1. Read previous crash report from disk if exists
         try {
             val crashFile = File(appContext.filesDir, CRASH_LOG_FILENAME)
-            if (crashFile.exists()) {
-                val content = crashFile.readText()
+            if (diagnosticsEnabled(appContext) && crashFile.exists()) {
+                val content = crashFile.bufferedReader().use { reader ->
+                    val buffer = CharArray(16384)
+                    val count = reader.read(buffer)
+                    if (count > 0) String(buffer, 0, count) else ""
+                }
                 if (content.isNotBlank()) {
-                    lastCrashReport = content
-                    if (!crashTraces.contains(content)) {
-                        crashTraces.add(content)
+                    // Migrate old opted-in raw logs to a strict summary before showing or exporting.
+                    val safe = CrashReportSummary.summarize(content)
+                    val occurred = CrashReportSummary.timestampMillis(safe)
+                    if (occurred != null && occurred < System.currentTimeMillis() - CrashHistoryStore.RETENTION_MILLIS) {
+                        AtomicFile(crashFile).delete()
+                    } else {
+                        persistCrashReport(appContext, safe)
                     }
                 }
             }
@@ -158,56 +206,35 @@ object VelunaraAppLogger {
                 android.app.ApplicationExitInfo.REASON_SIGNALED -> !isNormalSelfExit
                 else -> false
             }
-            isCrashOrAnr && exitInfo.timestamp > lastCleanExitTime && exitInfo.timestamp > lastHandledExitTime
+            isCrashOrAnr && exitInfo.timestamp > lastCleanExitTime && exitInfo.timestamp > lastHandledExitTime &&
+                exitInfo.timestamp >= System.currentTimeMillis() - CrashHistoryStore.RETENTION_MILLIS
         } ?: return
 
         val reasonStr = when (latestAbnormalExit.reason) {
-            android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> "NATIVE_CRASH (SIGSEGV / Native Library Crash, e.g. libxul.so)"
-            android.app.ApplicationExitInfo.REASON_CRASH -> "FATAL_CRASH (Uncaught Runtime Exception)"
-            android.app.ApplicationExitInfo.REASON_ANR -> "APPLICATION_NOT_RESPONDING (ANR)"
-            android.app.ApplicationExitInfo.REASON_SIGNALED -> "SIGNALED_TERMINATION (Killed by Linux Signal)"
-            else -> "EXIT_REASON_${latestAbnormalExit.reason}"
+            android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> "NATIVE_CRASH"
+            android.app.ApplicationExitInfo.REASON_CRASH -> "FATAL_CRASH"
+            android.app.ApplicationExitInfo.REASON_ANR -> "APPLICATION_NOT_RESPONDING"
+            android.app.ApplicationExitInfo.REASON_SIGNALED -> "SIGNALED_TERMINATION"
+            else -> return
         }
 
-        val tombstoneTrace = try {
-            latestAbnormalExit.traceInputStream?.bufferedReader()?.use { it.readText() }
-        } catch (_: Throwable) {
-            null
+        if (CrashReportSummary.duplicatesJvmExit(getCrashHistory(context), latestAbnormalExit.timestamp, reasonStr)) {
+            sp.edit().putLong(PREF_LAST_HANDLED_EXIT_TIME, latestAbnormalExit.timestamp).commit()
+            return
         }
-
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date(latestAbnormalExit.timestamp))
         val report = buildString {
-            append("=== VELUNARA BROWSER HISTORICAL NATIVE / PROCESS CRASH ===\n")
-            append("Timestamp: $timestamp\n")
-            append("Process Name: ${latestAbnormalExit.processName} (PID ${latestAbnormalExit.pid})\n")
-            append("Exit Reason: $reasonStr\n")
-            append("Exit Status: ${latestAbnormalExit.status}\n")
-            append("Description: ${latestAbnormalExit.description ?: "None"}\n")
-            append("App Version: ${try { context.packageManager.getPackageInfo(context.packageName, 0).versionName } catch (_: Throwable) { "Unknown" }}\n")
-            append("Android OS: ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})\n")
-            append("Device: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})\n")
-            if (!tombstoneTrace.isNullOrBlank()) {
-                append("\nTombstone / Native Trace:\n")
-                append(tombstoneTrace.take(8000))
-                append("\n")
-            }
+            appendLine("=== VELUNARA CRASH SUMMARY ===")
+            appendLine("Type: Historical exit")
+            appendLine("Timestamp: $timestamp")
+            appendLine("Exit reason: $reasonStr")
+            appendLine("Exit status: ${latestAbnormalExit.status}")
+            // Do not attribute the currently installed version to an older OS exit record.
+            appendLine("Android API: ${Build.VERSION.SDK_INT}")
         }
-
-        lastCrashReport = report
-        crashTraces.add(report)
-        sp.edit().putLong(PREF_LAST_HANDLED_EXIT_TIME, latestAbnormalExit.timestamp).apply()
-
-        try {
-            val crashFile = File(context.filesDir, CRASH_LOG_FILENAME)
-            FileOutputStream(crashFile).use { fos ->
-                fos.write(report.toByteArray(Charsets.UTF_8))
-                fos.flush()
-                try {
-                    fos.fd.sync()
-                } catch (_: Throwable) {}
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to persist historical crash report", e)
+        // Persist before advancing the OS exit cursor; an interrupted save must not silently lose the record.
+        if (persistCrashReport(context, report)) {
+            sp.edit().putLong(PREF_LAST_HANDLED_EXIT_TIME, latestAbnormalExit.timestamp).commit()
         }
     }
 
@@ -276,86 +303,30 @@ object VelunaraAppLogger {
     private fun handleCrash(context: Context, thread: Thread, throwable: Throwable) {
         if (!diagnosticsEnabled(context)) return
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date())
-        val sw = StringWriter()
-        throwable.printStackTrace(PrintWriter(sw))
-        val stack = sw.toString()
-
-        val report = buildString {
-            append("=== VELUNARA BROWSER UNCAUGHT CRASH ===\n")
-            append("Timestamp: $timestamp\n")
-            append("Thread: ${thread.name} (id=${thread.id})\n")
-            append("Exception: ${throwable.javaClass.name}\n")
-            append("Message: ${throwable.message}\n")
-            append("App Version: ${try { context.packageManager.getPackageInfo(context.packageName, 0).versionName } catch (_: Throwable) { "Unknown" }}\n")
-            append("Android OS: ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})\n")
-            append("Device: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})\n")
-            append("\nStacktrace:\n$stack\n")
-            append("\n--- Last In-Memory Logs Before Crash ---\n")
-            logBuffer.toList().takeLast(40).forEach { line ->
-                append(line)
-                append("\n")
-            }
+        // No exception messages, user input, raw stack trace or recent log buffer.
+        val header = buildString {
+            appendLine("=== VELUNARA BROWSER UNCAUGHT CRASH ===")
+            appendLine("Timestamp: $timestamp")
+            appendLine("Exception: ${throwable.javaClass.name}")
+            appendLine("App Version: ${try { context.packageManager.getPackageInfo(context.packageName, 0).versionName } catch (_: Throwable) { "Unknown" }}")
+            appendLine("Android OS: (SDK ${Build.VERSION.SDK_INT})")
         }
-
-        crashTraces.add(report)
-        log(TAG, report)
-
-        try {
-            val crashFile = File(context.filesDir, CRASH_LOG_FILENAME)
-            FileOutputStream(crashFile).use { fos ->
-                fos.write(report.toByteArray(Charsets.UTF_8))
-                fos.flush()
-                try {
-                    fos.fd.sync()
-                } catch (_: Throwable) {}
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to persist crash dump file", e)
-        }
+        persistCrashReport(context, CrashReportSummary.summarize(header, throwable.stackTrace.toList()))
     }
 
-    /**
-     * Records a critical process termination or native crash (e.g. GeckoView content process crash/kill)
-     * so it is properly captured in logs and surfaced in the crash recovery dialog.
-     */
+    /** Records a process termination locally without arbitrary reason/details strings. */
     @JvmStatic
     fun recordProcessCrash(context: Context, tag: String, reason: String, details: String = "") {
         if (!diagnosticsEnabled(context)) return
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date())
         val report = buildString {
-            append("=== VELUNARA BROWSER PROCESS CRASH / TERMINATION ===\n")
-            append("Timestamp: $timestamp\n")
-            append("Source: $tag\n")
-            append("Reason: $reason\n")
-            if (details.isNotBlank()) {
-                append("Details: $details\n")
-            }
-            append("App Version: ${try { context.packageManager.getPackageInfo(context.packageName, 0).versionName } catch (_: Throwable) { "Unknown" }}\n")
-            append("Android OS: ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})\n")
-            append("Device: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})\n")
-            append("\n--- Last In-Memory Logs Before Event ---\n")
-            logBuffer.toList().takeLast(40).forEach { line ->
-                append(line)
-                append("\n")
-            }
+            appendLine("=== VELUNARA CRASH SUMMARY ===")
+            appendLine("Type: Process termination")
+            appendLine("Timestamp: $timestamp")
+            appendLine("App version: ${try { context.packageManager.getPackageInfo(context.packageName, 0).versionName } catch (_: Throwable) { "Unknown" }}")
+            appendLine("Android API: ${Build.VERSION.SDK_INT}")
         }
-
-        crashTraces.add(report)
-        lastCrashReport = report
-        e(tag, "Process crash recorded: $reason $details")
-
-        try {
-            val crashFile = File(context.filesDir, CRASH_LOG_FILENAME)
-            FileOutputStream(crashFile).use { fos ->
-                fos.write(report.toByteArray(Charsets.UTF_8))
-                fos.flush()
-                try {
-                    fos.fd.sync()
-                } catch (_: Throwable) {}
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to persist process crash dump file", e)
-        }
+        persistCrashReport(context, report)
     }
 
     // Checks if a previous crash log is available for user reporting.
@@ -370,18 +341,16 @@ object VelunaraAppLogger {
         return lastCrashReport
     }
 
-    // Clears the pending crash report and deletes the disk log file.
+    // Dismiss only the startup notice. The bounded, private summary stays in history.
     @JvmStatic
     fun clearPendingCrashReport(context: Context) {
+        val pending = lastCrashReport
+        val occurred = CrashReportSummary.timestampMillis(pending.orEmpty())
+        val expired = occurred != null && occurred < System.currentTimeMillis() - CrashHistoryStore.RETENTION_MILLIS
+        val safelyArchived = !diagnosticsEnabled(context) || !CrashReportSummary.isRecognized(pending.orEmpty()) || expired || rememberCrash(context, pending)
         lastCrashReport = null
-        try {
-            val crashFile = File(context.filesDir, CRASH_LOG_FILENAME)
-            if (crashFile.exists()) {
-                crashFile.delete()
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to delete crash dump file", e)
-        }
+        // If a valid, recent summary could not be saved, keep the pending file as recovery fallback.
+        if (safelyArchived) runCatching { AtomicFile(File(context.filesDir, CRASH_LOG_FILENAME)).delete() }
     }
 
     // Simulates a test crash for Developer & Debug validation (like Essentials).
@@ -394,18 +363,9 @@ object VelunaraAppLogger {
     @JvmStatic
     fun openGitHubCrashIssue(context: Context, crashText: String?) {
         try {
-            val title = "Crash: " + (crashText?.lineSequence()?.firstOrNull { it.startsWith("Exception:") }?.removePrefix("Exception:")?.trim() ?: "Unexpected App Crash")
-            val issueBody = buildString {
-                append("### Description\nVelunara Browser encountered an unexpected crash.\n\n")
-                append("### Crash Trace\n```\n")
-                append(crashText?.take(3000) ?: "No crash trace available.")
-                append("\n```\n\n")
-                append("### Device Info\n")
-                append("- Android Version: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n")
-                append("- Device: ${Build.MANUFACTURER} ${Build.MODEL}\n")
-                append("- App Version: ${try { context.packageManager.getPackageInfo(context.packageName, 0).versionName } catch (_: Throwable) { "Unknown" }}\n")
-            }
-
+            val title = "Velunara crash report"
+            val issueBody = "### Diagnostic summary (review before submitting)\n\n```\n" +
+                CrashReportSummary.summarize(crashText) + "\n```\n"
             val reportUrl = com.velunara.browser.util.VelunaraOfficialLinks.ISSUES_URL
             if (!reportUrl.isNullOrBlank()) {
                 val encodedTitle = Uri.encode(title.take(120))
@@ -432,65 +392,16 @@ object VelunaraAppLogger {
     }
 
     @JvmStatic
-    fun exportLogsZip(context: Context): File {
+    fun exportLogsZip(context: Context, reviewedSummaries: List<String>): File {
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         val exportDir = File(context.cacheDir, "logs_export").apply { mkdirs() }
         val zipFile = File(exportDir, "velunara_diagnostic_logs_$timestamp.zip")
 
+        // Export the same allowlisted summaries available for review in Settings.
+        // Never export raw Logcat, preferences, crash messages, native traces or device identifiers.
         ZipOutputStream(FileOutputStream(zipFile)).use { zos ->
-            // 1. In-memory logs
-            val memoryLogsText = logBuffer.joinToString("\n")
-            addZipEntry(zos, "velunara_memory_logs.txt", memoryLogsText.ifBlank { "No in-memory logs recorded." })
-
-            // 2. Crash logs
-            val crashLogsText = crashTraces.joinToString("\n----------------------------------------\n")
-            addZipEntry(zos, "velunara_crash_logs.txt", crashLogsText.ifBlank { "No uncaught crashes recorded." })
-
-            // 3. System & App Info
-            val systemInfo = buildString {
-                appendLine("=== VELUNARA BROWSER SYSTEM INFO ===")
-                appendLine("Generated At: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())}")
-                appendLine("App Version: ${try { context.packageManager.getPackageInfo(context.packageName, 0).versionName } catch (_: Throwable) { "Unknown" }}")
-                appendLine("App Package: ${context.packageName}")
-                appendLine("Android OS Version: ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
-                appendLine("Device Model: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})")
-                appendLine("Board: ${Build.BOARD}")
-                appendLine("Supported ABIs: ${Build.SUPPORTED_ABIS.joinToString(", ")}")
-                val dm = context.resources.displayMetrics
-                appendLine("Display: ${dm.widthPixels}x${dm.heightPixels} (densityDpi=${dm.densityDpi}, density=${dm.density})")
-            }
-            addZipEntry(zos, "device_and_app_info.txt", systemInfo)
-
-            // 4. Sanitized SharedPreferences dump
-            val prefsInfo = buildString {
-                appendLine("=== SANITIZED PREFERENCES DUMP ===")
-                try {
-                    val sp = PreferenceManager.getDefaultSharedPreferences(context)
-                    val all = sp.all
-                    for ((k, v) in all.entries.sortedBy { it.key }) {
-                        if (k.contains("password", ignoreCase = true) ||
-                            k.contains("token", ignoreCase = true) ||
-                            k.contains("secret", ignoreCase = true) ||
-                            k.contains("credential", ignoreCase = true)) {
-                            appendLine("$k = [REDACTED]")
-                        } else {
-                            appendLine("$k = $v")
-                        }
-                    }
-                } catch (e: Throwable) {
-                    appendLine("Failed to dump preferences: ${e.message}")
-                }
-            }
-            addZipEntry(zos, "shared_preferences.txt", prefsInfo)
-
-            // 5. System Logcat output (process-specific)
-            val logcatOutput = try {
-                val process = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-v", "time"))
-                process.inputStream.bufferedReader().use { it.readText() }
-            } catch (e: Throwable) {
-                "Failed to capture logcat: ${e.message}"
-            }
-            addZipEntry(zos, "system_logcat.txt", logcatOutput)
+            val summaries = reviewedSummaries.take(CrashHistoryStore.MAX_RECORDS).map { CrashReportSummary.summarize(it) }
+            addZipEntry(zos, "velunara_crash_history.txt", summaries.joinToString("\n\n").ifBlank { "No saved crash summaries." })
         }
 
         return zipFile
@@ -504,9 +415,9 @@ object VelunaraAppLogger {
     }
 
     @JvmStatic
-    fun shareLogsZip(context: Context) {
+    fun shareLogsZip(context: Context, reviewedSummaries: List<String>) {
         try {
-            val zipFile = exportLogsZip(context)
+            val zipFile = exportLogsZip(context, reviewedSummaries)
             val uri = FileProvider.getUriForFile(
                 context,
                 "${context.packageName}.fileprovider",

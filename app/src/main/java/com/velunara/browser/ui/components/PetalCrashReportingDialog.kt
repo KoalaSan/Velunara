@@ -179,7 +179,7 @@ fun VelunaraCrashRecoveryHost(
                 }
 
                 Text(
-                    text = stringResource(R.string.ui_velunara_browser_crashed),
+                    text = stringResource(R.string.ui_saved_crash_report),
                     style = VelunaraText.dialogTitle,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -187,7 +187,7 @@ fun VelunaraCrashRecoveryHost(
             }
 
             Text(
-                text = stringResource(R.string.ui_velunara_recovered_from_an_unexpected),
+                text = stringResource(R.string.ui_saved_crash_report_desc),
                 style = VelunaraText.dialogBody,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -203,7 +203,7 @@ fun VelunaraCrashRecoveryHost(
                     .then(if (isGlass) Modifier.liquidGlassChrome(previewShape, enabled = true, sheenIntensity = 0.35f) else Modifier)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    val firstLines = crashReport.lineSequence().take(4).joinToString("\n")
+                    val firstLines = crashReport.lineSequence().drop(1).take(4).joinToString("\n")
                     Text(
                         text = firstLines.ifBlank { "Uncaught Exception" },
                         style = MaterialTheme.typography.bodySmall.copy(
@@ -227,8 +227,7 @@ fun VelunaraCrashRecoveryHost(
                 // Primary Action: Full Width Report on GitHub Button
                 Button(
                     onClick = {
-                        VelunaraAppLogger.openGitHubCrashIssue(context, crashReport)
-                        handleDismiss()
+                        showFullTraceDialog = true
                     },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -250,7 +249,7 @@ fun VelunaraCrashRecoveryHost(
                     Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = stringResource(R.string.ui_report_on_github),
+                        text = stringResource(R.string.ui_review_crash_report),
                         style = VelunaraText.button
                     )
                 }
@@ -295,7 +294,7 @@ fun VelunaraCrashRecoveryHost(
                         )
                     ) {
                         Text(
-                            text = stringResource(R.string.ui_dismiss),
+                            text = stringResource(R.string.ui_crash_report_later),
                             style = VelunaraText.button,
                             maxLines = 1
                         )
@@ -306,7 +305,7 @@ fun VelunaraCrashRecoveryHost(
     }
 
     if (showFullTraceDialog) {
-        val crashReport = remember { VelunaraAppLogger.getLastCrashReport() ?: "No log found" }
+        val crashReport = remember { VelunaraAppLogger.getLastCrashReport() ?: "" }
         val isGlass = com.velunara.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
         val sheen = com.velunara.browser.ui.glass.rememberGlassSheen(isGlass)
 
@@ -354,6 +353,7 @@ fun VelunaraCrashRecoveryHost(
                     }
 
                     Spacer(Modifier.height(14.dp))
+                    Text(stringResource(R.string.ui_crash_report_privacy), style = VelunaraText.cardBody)
 
                     Surface(
                         shape = RoundedCornerShape(16.dp),
@@ -417,7 +417,9 @@ fun VelunaraCrashRecoveryHost(
 
                         Button(
                             onClick = {
-                                VelunaraAppLogger.shareLogsZip(context)
+                                VelunaraAppLogger.openGitHubCrashIssue(context, crashReport)
+                                showFullTraceDialog = false
+                                handleDismiss()
                             },
                             modifier = Modifier
                                 .weight(1f)
@@ -430,7 +432,7 @@ fun VelunaraCrashRecoveryHost(
                         ) {
                             Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.ui_share_zip), style = VelunaraText.button)
+                            Text(stringResource(R.string.ui_report_on_github), style = VelunaraText.button)
                         }
                     }
                 }

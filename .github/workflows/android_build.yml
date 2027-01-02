@@ -38,10 +38,11 @@ jobs:
       - name: Prepare Android SDK
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0"
-      - name: Test updater, popup and tab persistence regressions
+      - name: Test updater, popup, tab persistence and crash history regressions
         run: |
           chmod +x gradlew
           ./gradlew :app:testDebugUnitTest -PfastBuild --console=plain \
+            --tests 'com.velunara.browser.logger.CrashHistoryTest' \
             --tests 'com.velunara.browser.tabs.LatestSnapshotWriterTest' \
             --tests 'com.velunara.browser.tabs.TabSessionFixTest' \
             --tests 'com.velunara.browser.unit.VelunaraReleasePolicyTest' \

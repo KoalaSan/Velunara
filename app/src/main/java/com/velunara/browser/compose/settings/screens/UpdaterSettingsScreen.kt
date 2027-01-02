@@ -42,6 +42,7 @@ import com.velunara.browser.haptics.VelunaraHapticEngine
 import com.velunara.browser.logger.VelunaraAppLogger
 import com.velunara.browser.ui.components.ExpressiveHeader
 import com.velunara.browser.ui.components.VelunaraCrashReportingPicker
+import com.velunara.browser.ui.components.VelunaraCrashHistoryDialog
 import com.velunara.browser.unit.VelunaraUpdateManager
 import com.velunara.browser.unit.VelunaraUpdateUtils
 import com.velunara.browser.view.VelunaraToast
@@ -82,6 +83,7 @@ fun UpdaterSettingsScreenContent(
     val sp = remember { PreferenceManager.getDefaultSharedPreferences(context) }
 
     var isCheckingUpdate by remember { mutableStateOf(false) }
+    var showCrashHistory by remember { mutableStateOf(false) }
     var preReleaseEnabled by remember {
         mutableStateOf(sp.getBoolean(VelunaraUpdateUtils.PREF_KEY_PRERELEASE_ENABLED, false))
     }
@@ -114,6 +116,10 @@ fun UpdaterSettingsScreenContent(
     val formattedLastCheck = remember(lastCheckTimestamp) {
         if (lastCheckTimestamp <= 0L) "Never"
         else SimpleDateFormat("MMM d, h:mm a", Locale.getDefault()).format(Date(lastCheckTimestamp))
+    }
+
+    if (showCrashHistory) {
+        VelunaraCrashHistoryDialog(onDismiss = { showCrashHistory = false })
     }
 
     pendingPreRelease?.let { enabling ->
@@ -556,13 +562,13 @@ fun UpdaterSettingsScreenContent(
                             )
                         }
                     )
-                    // Diagnostic Actions: Export ZIP Logs
+                    // Review history before sharing any diagnostic report.
                     com.velunara.browser.ui.containment.VelunaraGroupRow(
-                        icon = Icons.Rounded.FolderZip,
-                        title = stringResource(R.string.ui_export_logs_zip),
+                        icon = Icons.Rounded.History,
+                        title = stringResource(R.string.ui_crash_history),
                         position = com.velunara.browser.ui.containment.VelunaraGroupPosition.BOTTOM,
                         onClick = {
-                            VelunaraAppLogger.shareLogsZip(context)
+                            showCrashHistory = true
                         }
                     )
                 }
