@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_project_subtitle">Version, maintainer, licenses and project credits</string>
+    <string name="about_maintainer_name" translatable="false">Nicolás Rivas</string>
+    <string name="about_maintainer_desc">Maintainer · @KoalaSan</string>
+    <string name="about_official_repository">Official GitHub repository</string>
+    <string name="about_official_repository_desc" translatable="false">KoalaSan/Velunara</string>
+    <string name="about_original_components">Velunara is an independently maintained browser based on open-source Petal code and Mozilla GeckoView. It is not affiliated with or endorsed by Petal or Mozilla. Original credits and license terms are preserved below.</string>
+    <string name="about_notice_unavailable">Unable to read the installed notice: %1$s</string>
+</resources>

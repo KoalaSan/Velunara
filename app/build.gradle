@@ -30,8 +30,8 @@ android {
         applicationId "es.koalasan.velunara"
         minSdkVersion 26
         targetSdkVersion 36
-        versionCode 47
-        versionName "1.2.24"
+        versionCode 48
+        versionName "1.2.25"
         multiDexEnabled true
         vectorDrawables.useSupportLibrary = true
         resConfigs "ar", "b+hi+Latn", "b+sr+Latn", "cs", "de", "el", "es", "et", "fa", "fr", "he", "hi", "hu", "id", "it", "ja", "nl", "pl", "pt", "ro", "ru", "sr", "sv", "tr", "uk", "vi", "zh", "zh-rTW"

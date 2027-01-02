@@ -21,6 +21,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -216,11 +219,16 @@ fun VelunaraAboutDeveloperScreen(
         )
     }
 
-    val noticesText = remember {
-        try {
-            context.assets.open("THIRD_PARTY_NOTICES.md").bufferedReader().use { it.readText() }
-        } catch (e: Exception) {
-            "Third-party notices could not be loaded: ${e.message}"
+    val noticesText = remember(localizedResources) {
+        buildString {
+            append(localizedResources.getString(R.string.about_original_components))
+            // Both existing notices are part of the installed app; retain their complete text.
+            for (file in listOf("THIRD_PARTY_NOTICES.md", "third_party_notices.txt")) {
+                append("\n\n")
+                append(runCatching {
+                    context.assets.open(file).bufferedReader().use { it.readText() }
+                }.getOrElse { localizedResources.getString(R.string.about_notice_unavailable, file) })
+            }
         }
     }
 
@@ -329,7 +337,7 @@ fun VelunaraAboutDeveloperScreen(
                             modifier = headerModifier,
                             backdrop = headerBackdrop,
                             title = stringResource(R.string.about_developer_title),
-                            subtitle = stringResource(R.string.about_developer_subtitle),
+                            subtitle = stringResource(R.string.about_project_subtitle),
                             onBack = onBack,
                             actions = {
                                 HeaderActionIcon(
@@ -369,7 +377,7 @@ fun VelunaraAboutDeveloperScreen(
                                 title = stringResource(R.string.about_section_app_engine),
                                 icon = Icons.Rounded.Info,
                                 cardId = "about_app_info",
-                                highlightIds = listOf("about_velunara_version"),
+                                highlightIds = listOf("about_velunara_version", "about_maintainer", "about_star_github"),
                                 targetHighlightId = targetHighlightItemId
                             ) {
                                 AppInfoGroup(
@@ -413,7 +421,9 @@ fun VelunaraAboutDeveloperScreen(
                                     onUiStackClick = {
                                         copyToClipboard("UI Stack", "Jetpack Compose 1.8 • Material 3 Expressive • Liquid Glass UI")
                                     },
-                                    onPrivacyClick = { showPrivacyDialog = true }
+                                    onPrivacyClick = { showPrivacyDialog = true },
+                                    onMaintainerClick = { openUrl("https://github.com/KoalaSan") },
+                                    onRepositoryClick = { openUrl("https://github.com/KoalaSan/Velunara") }
                                 )
                             }
                         }
@@ -584,6 +594,7 @@ fun VelunaraAboutDeveloperScreen(
                 SelectionContainer {
                     Text(
                         text = noticesText,
+                        modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
                         style = VelunaraText.dialogBody,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -604,7 +615,9 @@ fun VelunaraAboutDeveloperScreen(
                 }
             }
         )
+    }
 
+    if (showPrivacyDialog) {
         VelunaraMaterialAlertDialog(
             onDismissRequest = { showPrivacyDialog = false },
             icon = {
@@ -635,7 +648,9 @@ fun VelunaraAboutDeveloperScreen(
                 }
             }
         )
+    }
 
+    if (showLicenseDialog) {
         VelunaraMaterialAlertDialog(
             onDismissRequest = { showLicenseDialog = false },
             icon = {
@@ -655,6 +670,7 @@ fun VelunaraAboutDeveloperScreen(
                 SelectionContainer {
                     Text(
                         text = licenseText,
+                        modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
                         style = VelunaraText.dialogBody,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -674,23 +690,31 @@ fun VelunaraAboutDeveloperScreen(
 // Application & Engine metadata containment group with version, build info, and update actions.
 @Composable
 fun AppInfoGroup(
-    versionName: String = "4.5",
-    versionCode: Int = 450,
+    versionName: String = com.velunara.browser.BuildConfig.VERSION_NAME,
+    versionCode: Int = com.velunara.browser.BuildConfig.VERSION_CODE,
     onCopyVersion: () -> Unit,
     onCheckUpdates: () -> Unit = {},
     onBuildInfoClick: () -> Unit = {},
     onEngineClick: () -> Unit = {},
     onUiStackClick: () -> Unit = {},
-    onPrivacyClick: () -> Unit = {}
+    onPrivacyClick: () -> Unit = {},
+    onMaintainerClick: () -> Unit = {},
+    onRepositoryClick: () -> Unit = {}
 ) {
-    VelunaraGroup(rowCount = 6, modifier = Modifier.fillMaxWidth()) { index, position ->
+    val context = LocalContext.current
+    val appIcon = remember(context) {
+        runCatching { context.packageManager.getApplicationIcon(context.applicationInfo).toBitmap(96, 96).asImageBitmap() }.getOrNull()
+    }
+    VelunaraGroup(rowCount = 8, modifier = Modifier.fillMaxWidth()) { index, position ->
         when (index) {
             0 -> {
                 VelunaraGroupListRow(
                     position = position,
                     onClick = onCopyVersion,
                     leading = {
-                        VelunaraGroupIconBadge(
+                        if (appIcon != null) {
+                            Image(appIcon, contentDescription = null, modifier = Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)))
+                        } else VelunaraGroupIconBadge(
                             icon = Icons.Rounded.Explore,
                             variant = VelunaraBadgeVariant.PRIMARY
                         )
@@ -725,6 +749,30 @@ fun AppInfoGroup(
             1 -> {
                 VelunaraGroupListRow(
                     position = position,
+                    onClick = onMaintainerClick,
+                    leading = { VelunaraGroupIconBadge(Icons.Rounded.Person, VelunaraBadgeVariant.PRIMARY) },
+                    content = {
+                        Text(stringResource(R.string.about_maintainer_name), style = VelunaraText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
+                        Text(stringResource(R.string.about_maintainer_desc), style = VelunaraText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    },
+                    trailing = { Icon(Icons.Rounded.OpenInNew, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp)) }
+                )
+            }
+            2 -> {
+                VelunaraGroupListRow(
+                    position = position,
+                    onClick = onRepositoryClick,
+                    leading = { VelunaraGroupIconBadge(Icons.Rounded.Code, VelunaraBadgeVariant.SECONDARY) },
+                    content = {
+                        Text(stringResource(R.string.about_official_repository), style = VelunaraText.rowTitle, color = MaterialTheme.colorScheme.onSurface)
+                        Text(stringResource(R.string.about_official_repository_desc), style = VelunaraText.rowSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    },
+                    trailing = { Icon(Icons.Rounded.OpenInNew, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp)) }
+                )
+            }
+            3 -> {
+                VelunaraGroupListRow(
+                    position = position,
                     onClick = onCheckUpdates,
                     leading = {
                         VelunaraGroupIconBadge(
@@ -754,7 +802,7 @@ fun AppInfoGroup(
                     }
                 )
             }
-            2 -> {
+            4 -> {
                 VelunaraGroupListRow(
                     position = position,
                     onClick = onBuildInfoClick,
@@ -786,7 +834,7 @@ fun AppInfoGroup(
                     }
                 )
             }
-            3 -> {
+            5 -> {
                 VelunaraGroupListRow(
                     position = position,
                     onClick = onEngineClick,
@@ -818,7 +866,7 @@ fun AppInfoGroup(
                     }
                 )
             }
-            4 -> {
+            6 -> {
                 VelunaraGroupListRow(
                     position = position,
                     onClick = onUiStackClick,
@@ -850,7 +898,7 @@ fun AppInfoGroup(
                     }
                 )
             }
-            5 -> {
+            7 -> {
                 VelunaraGroupListRow(
                     position = position,
                     onClick = onPrivacyClick,
@@ -886,8 +934,7 @@ fun AppInfoGroup(
     }
 }
 
-// Help, Legal & Attributions group. Everything opens inside the app: no external
-// destinations are used while no verified official website or repository exists.
+// Help, Legal & Attributions group. Notices and license open inside the app.
 private data class HelpLegalItem(
     @StringRes val titleRes: Int,
     @StringRes val subtitleRes: Int,
