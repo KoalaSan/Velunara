@@ -21,16 +21,19 @@ internal object VelunaraUpdateVerifier {
     @Suppress("DEPRECATION")
     private fun versionCode(info: PackageInfo): Long = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
 
-    /** Mozilla may report a content URI or a file path; neither is granted to the installer. */
+    /** Read only the updater's private .update file, never a MediaStore or SAF result. */
     fun verifyDownload(context: Context, raw: String, expected: Expected): File {
         val uri = android.net.Uri.parse(raw)
-        val input = when (uri.scheme) {
-            "content" -> context.contentResolver.openInputStream(uri) ?: error("Missing download")
-            "file" -> File(uri.path ?: error("Missing path")).inputStream()
-            null -> File(raw).inputStream()
+        val path = when (uri.scheme) {
+            "file" -> uri.path ?: error("Missing path")
+            null -> raw
             else -> error("Invalid download URI")
         }
-        return input.use { verifyStreamAndCopy(context, it, expected) }
+        val pending = File(path)
+        val file = com.velunara.browser.download.VelunaraPrivateUpdateFiles(context.cacheDir)
+            .file(pending.parent.orEmpty(), pending.name) ?: error("Invalid private update path")
+        require(file.isFile && file.length() == expected.size)
+        return file.inputStream().use { verifyStreamAndCopy(context, it, expected) }
     }
 
     private fun validateExpected(context: Context, expected: Expected) {

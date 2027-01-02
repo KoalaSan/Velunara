@@ -375,7 +375,7 @@ object VelunaraFetchDownloadBridge {
                 preferredFileName = fileName
             ).ifBlank { "download" }
             val downloadsDir = if (source == DownloadSource.UPDATE) {
-                java.io.File(appContext.cacheDir, "suite-update-downloads").apply { mkdirs() }
+                com.velunara.browser.download.VelunaraPrivateUpdateFiles(appContext.cacheDir).directory.apply { mkdirs() }
             } else com.velunara.browser.download.VelunaraSmartDownloadRouter
                 .resolveDestinationDirectory(appContext, safeName, mimeType)
             // Pre-flight storage check: ensure device has sufficient free space
@@ -909,6 +909,11 @@ object VelunaraFetchDownloadBridge {
             } else {
                 val path = uriString.removePrefix("file://")
                 val file = File(path)
+                val updateFiles = com.velunara.browser.download.VelunaraPrivateUpdateFiles(appContext.cacheDir)
+                if (updateFiles.isDirectory(file.parent.orEmpty())) {
+                    if (deleteFile || inFlight) updateFiles.file(file.parent.orEmpty(), file.name)?.delete()
+                    return
+                }
                 val deletedDirect = if (file.exists() && (deleteFile || inFlight)) file.delete() else false
                 if (!deletedDirect && (deleteFile || inFlight) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     resolveMediaStoreDownloadUri(appContext, file.name, path)?.let { msUri ->
@@ -1200,6 +1205,10 @@ object VelunaraFetchDownloadBridge {
      * is still where Mozilla wrote it), then the user's post-download rules, then smart routing.
      */
     private fun onMozillaCompleted(context: Context, download: DownloadState) {
+        // Only the updater's verifier can move/share these bytes. Do not execute user download
+        // rules, checksum UI or MediaStore relocation on the unverified internal payload.
+        if (sourceFor(context, download.id) == DownloadSource.UPDATE ||
+            com.velunara.browser.download.VelunaraPrivateUpdateFiles(context.cacheDir).isDirectory(download.directoryPath)) return
         tickerScope.launch(Dispatchers.IO) {
             val name = download.fileName ?: return@launch
             val path = download.filePath

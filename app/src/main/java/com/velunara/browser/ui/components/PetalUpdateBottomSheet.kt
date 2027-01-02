@@ -807,6 +807,14 @@ fun VelunaraUpdateSheetContent(
                     }
                 }
                 else -> {
+                    if (liveUpdateState is VelunaraUpdateManager.UpdateDownloadState.Failed) {
+                        Text(
+                            text = liveUpdateState.error,
+                            style = VelunaraText.cardBody,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                     if (updateInfo.isUpdateAvailable && updateInfo.downloadUrl.isNotBlank()) {
                         Button(
                             onClick = {
@@ -824,7 +832,8 @@ fun VelunaraUpdateSheetContent(
                             Icon(Icons.Rounded.FileDownload, contentDescription = null, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = stringResource(R.string.ui_download_install_update),
+                                text = stringResource(if (liveUpdateState is VelunaraUpdateManager.UpdateDownloadState.Failed)
+                                    R.string.updater_retry_private_download else R.string.ui_download_install_update),
                                 style = VelunaraText.button
                             )
                         }

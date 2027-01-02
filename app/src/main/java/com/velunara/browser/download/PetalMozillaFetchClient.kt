@@ -133,7 +133,16 @@ class VelunaraMozillaFetchClient(private val delegate: Client, private val conte
         )
         if (manager.isActiveUpdateUrl(context, request.url)) {
             if (!manager.allowsUpdateTransfer(context, request.url)) throw IOException("Update lacks verified release metadata")
-            return fetchOfficialUpdate(request, staging = true)
+            return try {
+                fetchOfficialUpdate(request, staging = true).also { response ->
+                    if (response.status !in 200..299) {
+                        VelunaraDownloadFailureLog.record(request.url, context.getString(com.velunara.browser.R.string.updater_network_failed))
+                    }
+                }
+            } catch (e: IOException) {
+                VelunaraDownloadFailureLog.record(request.url, context.getString(com.velunara.browser.R.string.updater_network_failed))
+                throw e
+            }
         }
         if (official && !request.private) return fetchOfficialUpdate(request, staging = false)
         val extra = VelunaraDownloadHeaderRegistry.headersFor(request.url, isPrivate = request.private)
