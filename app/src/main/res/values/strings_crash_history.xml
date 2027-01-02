@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_saved_crash_report">Saved crash report</string>
+    <string name="ui_saved_crash_report_desc">A previous diagnostic event was saved. Its timestamp identifies when it occurred; it does not mean the browser crashed just now. You can review it later in Settings → Updates and diagnostics.</string>
+    <string name="ui_review_crash_report">Review report</string>
+    <string name="ui_crash_report_later">Later</string>
+    <string name="ui_crash_history">Crash history</string>
+    <string name="ui_crash_history_desc">Closing the recovery notice keeps its summary here for up to 14 days (20 reports maximum).</string>
+    <string name="ui_crash_history_empty">No saved crash reports.</string>
+    <string name="ui_crash_report_privacy">Review these technical summaries before sharing. They exclude browsing history, URLs, exception messages, raw logs, preferences and device identifiers. GitHub reports may be public; only you decide whether to submit.</string>
+    <string name="ui_export_reviewed_crash_zip">Share reviewed summaries (ZIP)</string>
+    <string name="ui_clear_crash_history">Clear crash history</string>
+    <string name="ui_clear_crash_history_desc">Delete the saved diagnostic summaries on this device. This does not affect browser data or settings.</string>
+</resources>

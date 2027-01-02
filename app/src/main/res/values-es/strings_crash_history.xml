@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_saved_crash_report">Informe de fallo guardado</string>
+    <string name="ui_saved_crash_report_desc">Se guardó un diagnóstico anterior. Su fecha indica cuándo ocurrió; no significa que el navegador haya fallado ahora. Puedes revisarlo más tarde en Ajustes → Actualizaciones y diagnóstico.</string>
+    <string name="ui_review_crash_report">Revisar informe</string>
+    <string name="ui_crash_report_later">Más tarde</string>
+    <string name="ui_crash_history">Historial de fallos</string>
+    <string name="ui_crash_history_desc">Al cerrar el aviso de recuperación, el resumen se conserva aquí durante un máximo de 14 días (hasta 20 informes).</string>
+    <string name="ui_crash_history_empty">No hay informes de fallos guardados.</string>
+    <string name="ui_crash_report_privacy">Revisa estos resúmenes técnicos antes de compartirlos. No incluyen historial de navegación, enlaces, mensajes de excepciones, registros sin filtrar, preferencias ni identificadores del dispositivo. Los informes de GitHub pueden ser públicos; solo tú decides si publicarlos.</string>
+    <string name="ui_export_reviewed_crash_zip">Compartir resúmenes revisados (ZIP)</string>
+    <string name="ui_clear_crash_history">Borrar historial de fallos</string>
+    <string name="ui_clear_crash_history_desc">Elimina los resúmenes de diagnóstico almacenados en este dispositivo. No afecta a tus datos de navegación ni ajustes.</string>
+</resources>
