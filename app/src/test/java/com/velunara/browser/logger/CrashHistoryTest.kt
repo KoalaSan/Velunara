@@ -19,8 +19,8 @@ class CrashHistoryTest {
     @Test fun historicalReportExcludesRawDescriptionDeviceAndTombstone() {
         val raw = """
             === VELUNARA BROWSER HISTORICAL NATIVE / PROCESS CRASH ===
-            Timestamp: 2026-12-30 15:06:55.995
-            Process Name: com.velunara.browser (PID 23694)
+            Timestamp: 2026-01-01 01:02:03.004
+            Process Name: example.test.browser (PID 12345)
             Exit Reason: NATIVE_CRASH (native library, may include detail)
             Exit Status: 11
             Description: /data/private/secret https://example.test/?access_token=secret
@@ -32,7 +32,7 @@ class CrashHistoryTest {
         """.trimIndent()
         val summary = CrashReportSummary.summarize(raw)
         assertTrue(summary.contains("Type: Historical exit"))
-        assertTrue(summary.contains("Timestamp: 2026-12-30 15:06:55.995"))
+        assertTrue(summary.contains("Timestamp: 2026-01-01 01:02:03.004"))
         assertTrue(summary.contains("Exit reason: NATIVE_CRASH"))
         assertTrue(summary.contains("Exit status: 11"))
         listOf("private", "secret", "http", "DEVICE", "PID", "tombstone", "Description", "1.2.22").forEach { assertFalse(it, summary.contains(it, ignoreCase = true)) }
@@ -42,7 +42,7 @@ class CrashHistoryTest {
     @Test fun exceptionUsesAllowlistedFramesAndNoUntrustedMessages() {
         val raw = """
             === VELUNARA BROWSER UNCAUGHT CRASH ===
-            Timestamp: 2026-12-30 15:06:55.995
+            Timestamp: 2026-01-01 01:02:03.004
             Exception: java.lang.IllegalStateException
             App Version: 1.2.22
             Android OS: (SDK 36)
