@@ -1,3 +1,17 @@
+### 1.2.25 — Identidad y licencias / Project identity and licenses (candidato / candidate)
+
+**ES**
+- Identidad visible en Acerca de: Nicolás Rivas (@KoalaSan), icono de aplicación y enlace al repositorio oficial.
+- Separa los diálogos de privacidad, avisos de terceros y licencia GPL, que anteriormente compartían incorrectamente el estado de apertura.
+- Mantiene las atribuciones originales de Petal, Mozilla y los componentes de terceros; permite leer los dos avisos instalados.
+- No cambia el motor, la configuración, el inicio ni el actualizador seguro de la 1.2.24. Pendiente validación de la candidata.
+
+**EN**
+- Visible project identity in About: Nicolás Rivas (@KoalaSan), installed app icon and official repository.
+- Fixes Privacy, Third-Party Notices and GPL license dialogs previously sharing the wrong visibility state.
+- Preserves original Petal, Mozilla and third-party credits and exposes both installed notice files.
+- Browser engine, settings, launch and secure updater from 1.2.24 are unchanged. Candidate validation pending.
+
 ### 1.2.24 — Descargas de actualización / Update downloads (candidato / candidate)
 
 **ES**
