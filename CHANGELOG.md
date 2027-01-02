@@ -1,3 +1,15 @@
+### 1.2.24 — Descargas de actualización / Update downloads (candidato / candidate)
+
+**ES**
+- Corrige el intento de guardar la actualización privada como si fuera una carpeta SAF en Android 10 y posteriores. Las descargas de actualización usan la caché interna sin permisos de almacenamiento público.
+- Conserva la comprobación de tamaño, SHA-256, versión, paquete y firma antes de instalar. No se ejecutan reglas de descargas normales sobre el archivo sin verificar.
+- Muestra una explicación y permite reintentar si la descarga falla. Esta versión requiere instalación manual sobre la anterior en dispositivos afectados; la prueba de actualización real sigue pendiente.
+
+**EN**
+- Fixes private update downloads being treated as a SAF directory on Android 10 and later. Updates use internal cache without public storage permissions.
+- Preserves size, SHA-256, version, package and signer verification before installation. Ordinary download actions never run on unverified update files.
+- Shows an explanation and retry action when a download fails. Affected devices require a manual upgrade to this version; real-device update validation remains pending.
+
 ### 1.2.23 — Historial privado de fallos / Private crash history (candidato / candidate)
 
 **ES**
