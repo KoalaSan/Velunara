@@ -607,11 +607,18 @@ object VelunaraSettingsSearchIndex {
             keywords = listOf("rate", "play store", "review", "stars", "rating", "google play")
         ),
         SettingsSearchItem(
-            id = "about_star_github",
-            title = "View GitHub Stars",
-            subtitle = "See the public star count for the authorized Velunara source repository",
+            id = "about_maintainer",
+            title = "Nicolás Rivas · @KoalaSan",
+            subtitle = "Current project maintainer",
             category = SettingsCategory.ABOUT,
-            keywords = listOf("github", "stars", "repository", "source code", "open source")
+            keywords = listOf("maintainer", "developer", "mantenedor", "desarrollador", "autor", "nicolas", "koalasan")
+        ),
+        SettingsSearchItem(
+            id = "about_star_github",
+            title = "Official GitHub repository",
+            subtitle = "Velunara source, releases and issue history",
+            category = SettingsCategory.ABOUT,
+            keywords = listOf("github", "repository", "repositorio", "source code", "código fuente", "open source", "koalasan")
         ),
         SettingsSearchItem(
             id = "about_send_feedback",
