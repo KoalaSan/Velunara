@@ -1,3 +1,15 @@
+### 1.2.23 — Historial privado de fallos / Private crash history (candidato / candidate)
+
+**ES**
+- Los informes de fallos conservan su fecha real y quedan disponibles en Ajustes → Actualizaciones y diagnóstico → Informes y diagnóstico de fallos, aunque se cierre el aviso.
+- El historial local es limitado y se puede borrar. Los informes exportados se reducen a un resumen técnico sin mensajes, URLs, volcados nativos ni datos del navegador; se revisan antes de enviarlos voluntariamente.
+- Evita avisos duplicados. Esta mejora no determina ni corrige la causa concreta de los fallos anteriores.
+
+**EN**
+- Crash reports retain their actual date and remain accessible in Settings → Updates and diagnostics → Crash reports and diagnostics, even after dismissing the alert.
+- The local history is bounded and can be erased. Exported reports contain a minimal technical summary without messages, URLs, native dumps or browsing data; users review them before voluntarily sharing.
+- Avoids duplicate notices. This change does not establish or fix the specific cause of previous crashes.
+
 ### 1.2.3 — Actualizaciones desde GitHub
 
 - El actualizador integrado queda activo y lee las releases públicas de KoalaSan/Velunara.

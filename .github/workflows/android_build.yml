@@ -89,7 +89,7 @@ jobs:
           production=$(find app/build/outputs/apk/release -name '*.apk' -print -quit)
           test -s "$production"
           "$tools/aapt2" dump badging "$production" > reports/production-package.txt
-          grep -F "package: name='es.koalasan.velunara' versionCode='45' versionName='1.2.22'" reports/production-package.txt
+          grep -F "package: name='es.koalasan.velunara' versionCode='46' versionName='1.2.23'" reports/production-package.txt
           "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$production" > reports/production-manifest.xml
           python3 scripts/check_launcher.py reports/production-manifest.xml
           if "$tools/apksigner" verify "$production"; then echo "::error::Production validation unexpectedly signed"; exit 1; fi
