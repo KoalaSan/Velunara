@@ -87,10 +87,12 @@ jobs:
           python3 scripts/check_launcher.py reports/review-manifest.xml
           "$tools/apksigner" verify --print-certs "$apk" > reports/review-signature.txt
           sha256sum "$apk" > reports/review-SHA256.txt
+          mkdir -p review-apk
+          cp "$apk" review-apk/Velunara-review-debug.apk
           production=$(find app/build/outputs/apk/release -name '*.apk' -print -quit)
           test -s "$production"
           "$tools/aapt2" dump badging "$production" > reports/production-package.txt
-          grep -F "package: name='es.koalasan.velunara' versionCode='47' versionName='1.2.24'" reports/production-package.txt
+          grep -F "package: name='es.koalasan.velunara' versionCode='48' versionName='1.2.25'" reports/production-package.txt
           "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$production" > reports/production-manifest.xml
           python3 scripts/check_launcher.py reports/production-manifest.xml
           if "$tools/apksigner" verify "$production"; then echo "::error::Production validation unexpectedly signed"; exit 1; fi
@@ -105,6 +107,13 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@v4
+        if: success() && github.event_name == 'pull_request'
+        with:
+          name: Velunara-review-debug-apk
+          path: review-apk/Velunara-review-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Velunara-review-reports
@@ -113,6 +122,42 @@ jobs:
             app/build/test-results/
             reports/
           retention-days: 14
+  about-visual:
+    name: Verify About identity and legal dialogs in Android
+    if: github.event_name == 'pull_request'
+    needs: review
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Velunara-review-debug-apk
+          path: candidate
+      - name: Enable KVM for disposable emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Exercise browser Settings About on translated ARM64 Android 15 (no root)
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -partition-size 4096
+          script: python3 scripts/verify_velunara_about_ui.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Velunara-about-visual-evidence
+          path: about-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+
   legacy-public-certificates:
     name: Inspect public legacy APK certificates (no key access)
     runs-on: ubuntu-latest
