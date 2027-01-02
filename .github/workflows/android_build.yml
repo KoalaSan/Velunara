@@ -43,6 +43,7 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:testDebugUnitTest -PfastBuild --console=plain \
             --tests 'com.velunara.browser.logger.CrashHistoryTest' \
+            --tests 'com.velunara.browser.download.VelunaraPrivateUpdateFilesTest' \
             --tests 'com.velunara.browser.tabs.LatestSnapshotWriterTest' \
             --tests 'com.velunara.browser.tabs.TabSessionFixTest' \
             --tests 'com.velunara.browser.unit.VelunaraReleasePolicyTest' \

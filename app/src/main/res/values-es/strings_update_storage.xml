@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updater_private_storage_failed">No se pudo escribir o reanudar el archivo privado de la actualización. Comprueba el espacio libre y reintenta.</string>
+    <string name="updater_space_required">No hay suficiente espacio interno para descargar y verificar. Libera espacio y reintenta.</string>
+    <string name="updater_network_failed">No se pudo descargar desde GitHub. Comprueba la conexión y vuelve a intentarlo.</string>
+    <string name="updater_transfer_failed">No se pudo descargar la actualización. Comprueba la conexión y el espacio disponible, y reintenta.</string>
+    <string name="updater_retry_private_download">Reintentar descarga</string>
+</resources>

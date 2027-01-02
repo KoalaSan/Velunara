@@ -2,7 +2,6 @@ package com.velunara.browser.unit
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.os.Build
 import android.util.Log
 import androidx.preference.PreferenceManager
 import com.velunara.browser.BuildConfig
@@ -217,7 +216,17 @@ object VelunaraUpdateManager {
                 }
                 scope.launch {
                     val staged = withContext(Dispatchers.IO) {
-                        runCatching { VelunaraUpdateVerifier.verifyDownload(appContext, path, expectation) }.getOrNull()
+                        val verified = runCatching { VelunaraUpdateVerifier.verifyDownload(appContext, path, expectation) }.getOrNull()
+                        // The original was unverified, private and no longer needed (including on rejection).
+                        val rawPath = android.net.Uri.parse(path).let { uri ->
+                            when (uri.scheme) { "file" -> uri.path; null -> path; else -> null }
+                        }
+                        val pending = rawPath?.let(::File)
+                        if (pending != null) {
+                            com.velunara.browser.download.VelunaraPrivateUpdateFiles(appContext.cacheDir)
+                                .file(pending.parent.orEmpty(), pending.name)?.delete()
+                        }
+                        verified
                     }
                     if (expected(sp) != expectation) {
                         staged?.delete()
@@ -238,7 +247,16 @@ object VelunaraUpdateManager {
                 }
             }
             DownloadStatus.STATUS_FAILED -> {
-                _downloadState.value = UpdateDownloadState.Failed(item.failureReason ?: "Download failed", version)
+                val localizedError = when (item.failureReason) {
+                    com.velunara.browser.compose.downloads.DownloadFailure.INSUFFICIENT_STORAGE.userMessage ->
+                        appContext.getString(com.velunara.browser.R.string.updater_space_required)
+                    com.velunara.browser.compose.downloads.DownloadFailure.NO_NETWORK.userMessage ->
+                        appContext.getString(com.velunara.browser.R.string.updater_network_failed)
+                    appContext.getString(com.velunara.browser.R.string.updater_private_storage_failed),
+                    appContext.getString(com.velunara.browser.R.string.updater_network_failed) -> item.failureReason.orEmpty()
+                    else -> appContext.getString(com.velunara.browser.R.string.updater_transfer_failed)
+                }
+                _downloadState.value = UpdateDownloadState.Failed(localizedError, version)
                 clearState(sp)
             }
         }
@@ -280,12 +298,12 @@ object VelunaraUpdateManager {
         if (installing || _downloadState.value is UpdateDownloadState.Downloading || _downloadState.value is UpdateDownloadState.Paused) return 0L
         val cleanVersion = canonical.replace(Regex("[^a-zA-Z0-9]"), "_")
         // Unverified download must never be directly opened by generic APK/Downloads handlers.
-        val fileName = "Velunara_v${cleanVersion}.update"
+        val fileName = "Velunara_v${cleanVersion}_${java.util.UUID.randomUUID().toString().replace("-", "")}.update"
 
-        // The Mozilla file writer saves into the public Downloads collection. Before Android 10
-        // that needs the legacy storage permission.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && !VelunaraBackupManager.checkPermissionStorage(appContext)) {
-            _downloadState.value = UpdateDownloadState.Failed("Storage permission is required to download the update", canonical)
+        // Both the unverified private transfer and the verified staged copy need space.
+        // This is app-internal cache on every Android API; no public-storage permission is needed.
+        if (appContext.cacheDir.usableSpace < selected.size * 2 + 20L * 1024 * 1024) {
+            _downloadState.value = UpdateDownloadState.Failed(appContext.getString(com.velunara.browser.R.string.updater_space_required), canonical)
             return 0L
         }
 
@@ -323,7 +341,11 @@ object VelunaraUpdateManager {
 
         if (startedId == 0L) {
             clearState(sp)
-            _downloadState.value = UpdateDownloadState.Failed(failure ?: "The update download could not be started", canonical)
+            _downloadState.value = UpdateDownloadState.Failed(when (failure) {
+                com.velunara.browser.compose.downloads.DownloadFailure.INSUFFICIENT_STORAGE.userMessage -> appContext.getString(com.velunara.browser.R.string.updater_space_required)
+                com.velunara.browser.compose.downloads.DownloadFailure.NO_NETWORK.userMessage -> appContext.getString(com.velunara.browser.R.string.updater_network_failed)
+                else -> appContext.getString(com.velunara.browser.R.string.updater_transfer_failed)
+            }, canonical)
             return 0L
         }
 

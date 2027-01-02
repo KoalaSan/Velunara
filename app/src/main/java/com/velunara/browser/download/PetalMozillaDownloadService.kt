@@ -137,9 +137,22 @@ class VelunaraMozillaDownloadService : AbstractFetchDownloadService() {
 
     override val downloadEstimator = DownloadEstimator(DefaultDateTimeProvider())
 
-    override val downloadFileUtils = DefaultDownloadFileUtils(this)
+    private val updateFiles by lazy { VelunaraPrivateUpdateFiles(cacheDir) }
 
-    override val downloadFileWriter = DefaultDownloadFileWriter(this, downloadFileUtils)
+    override val downloadFileUtils: mozilla.components.support.utils.DownloadFileUtils by lazy {
+        VelunaraPrivateUpdateFileUtils(updateFiles, DefaultDownloadFileUtils(this))
+    }
+
+    override val downloadFileWriter: mozilla.components.feature.downloads.filewriter.DownloadFileWriter by lazy {
+        VelunaraPrivateUpdateFileWriter(
+            updateFiles,
+            DefaultDownloadFileWriter(this, downloadFileUtils),
+            allows = { url -> com.velunara.browser.unit.VelunaraUpdateManager.allowsUpdateTransfer(this, url) },
+            onFailure = { url -> VelunaraDownloadFailureLog.record(
+                url, getString(com.velunara.browser.R.string.updater_private_storage_failed)
+            ) },
+        )
+    }
 
     override fun onTimeout(startId: Int) {
         android.util.Log.w("VelunaraMozillaDownload", "Service timed out by system (dataSync limit reached). Pausing active downloads.")
