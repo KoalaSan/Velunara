@@ -1,0 +1,71 @@
+name: Verify Velunara live OTA and recovery (test only)
+on:
+  push:
+    branches:
+      - qa/velunara-1.2.24-real-ota
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch both exact public stable releases
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir previous candidate upgrade-evidence
+          base=https://github.com/KoalaSan/Velunara/releases/download/v1.2.23
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 180 "$base/Velunara-1.2.23-arm64-v8a.apk" -o previous/Velunara-1.2.23-arm64-v8a.apk
+          printf '%s  %s\n' 733a9c5c8ee39bb542ea9d366e292b0d013b05254ab9ce454341799d2f0b039b previous/Velunara-1.2.23-arm64-v8a.apk | sha256sum --check
+          next=https://github.com/KoalaSan/Velunara/releases/download/v1.2.24
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 240 "$next/Velunara-1.2.24-arm64-v8a.apk" -o candidate/Velunara-1.2.24-arm64-v8a.apk
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 60 "$next/update.json" -o candidate/update.json
+          printf '%s  %s\n' 362cd657e5c9cd6fa80b6d21f061249cea731237f59adfc183bb2450b5aaa4ce candidate/Velunara-1.2.24-arm64-v8a.apk 78be27cac40a2dae81242712c9cfbfd09e2c4ce6a5dda2f853348a536376b4cd candidate/update.json | sha256sum --check
+      - name: Install Android build tools
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;37.0.0"'
+      - name: Verify the exact signed APKs before installing anything
+        shell: bash
+        run: |
+          set -euo pipefail
+          bt="$ANDROID_HOME/build-tools/37.0.0"
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          p=pathlib.Path('candidate/Velunara-1.2.24-arm64-v8a.apk')
+          x=json.loads((p.parent/'update.json').read_text())
+          assert x['packageName']=='es.koalasan.velunara' and x['versionCode']==47 and x['versionName']=='1.2.24'
+          assert x['apkName']==p.name and x['sha256']==hashlib.sha256(p.read_bytes()).hexdigest()
+          PY
+          for item in "previous/Velunara-1.2.23-arm64-v8a.apk 46 1.2.23" "candidate/Velunara-1.2.24-arm64-v8a.apk 47 1.2.24"; do
+            read -r apk code version <<< "$item"
+            "$bt/apksigner" verify --verbose --print-certs "$apk" > "upgrade-evidence/$version-cert.txt"
+            test "$(sed -nE 's/^.*certificate SHA-256 digest: ([0-9a-f]{64})$/\1/p' "upgrade-evidence/$version-cert.txt" | sort -u)" = "02db52a2ba4c9c8b9231815f867602b605b1d5d4a5b26097454aaf26a94b6ca7"
+            "$bt/aapt2" dump badging "$apk" > "upgrade-evidence/$version-package.txt"
+            grep -F "package: name='es.koalasan.velunara' versionCode='$code' versionName='$version'" "upgrade-evidence/$version-package.txt"
+            grep -F "native-code: 'arm64-v8a'" "upgrade-evidence/$version-package.txt"
+            ! grep -q '^application-debuggable' "upgrade-evidence/$version-package.txt"
+            "$bt/zipalign" -c -P 16 4 "$apk"
+          done
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test actual APKs on translated ARM64-capable Android 15 (not physical ARM)
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -partition-size 4096
+          script: python3 scripts/verify_velunara_real_ota.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Velunara-1.2.24-real-ota-verification
+          path: upgrade-evidence/
+          if-no-files-found: warn
+          retention-days: 7
