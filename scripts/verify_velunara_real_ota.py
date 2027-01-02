@@ -160,14 +160,15 @@ try:
     bridge = adb("shell","getprop","ro.dalvik.vm.native.bridge").decode().strip()
     proof.update({"advertisedAbis": abi, "nativeBridge": bridge})
     assert "arm64-v8a" in abi.split(","), "Emulator does not support actual ARM64 APK"
-    adb("root")
     for _ in range(8):
-        adb("wait-for-device")
         try:
+            adb("wait-for-device")
+            adb("root")
+            adb("wait-for-device")
             if adb("shell","id","-u").strip()==b"0": break
         except subprocess.CalledProcessError:
             pass
-        time.sleep(2)
+        time.sleep(3)
     assert adb("shell","id","-u").strip()==b"0"
     adb("shell","wm","size","1080x1920")
     adb("shell","wm","density","420")
