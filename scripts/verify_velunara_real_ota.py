@@ -178,6 +178,17 @@ try:
     before=package_info(46,"1.2.23")
     proof["oldPackage"]=before
     launch()
+    # Actual automatic update sheet is presented over initial setup.
+    # Dismiss via its normal UI, finish onboarding, then use manual settings route.
+    for _ in range(30):
+        t=ui()
+        if nodes(t,"New update available",True):
+            proof["automaticOfferBeforeSetup"]=app_labels(t)
+            snapshot("00-real-auto-update-before-setup")
+            tap("Close dialog",exact=True)
+            break
+        if nodes(t,"Get started",True):break
+        time.sleep(1)
     finish_setup()
     normal_ui()
     old_marker=marker()
