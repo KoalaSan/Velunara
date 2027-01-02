@@ -130,16 +130,22 @@ def normal_ui():
 
 def show_updates():
     # Search field autofocus hides the persistent navigation; BACK dismisses only keyboard.
-    for attempt in range(3):
-        if nodes(ui(), "New update available", True):
-            return
-        if nodes(ui(), "Menu", True):
-            break
-        adb("shell","input","keyevent","4")
-        time.sleep(2)
+    for attempt in range(4):
+        if nodes(ui(),"New update available",True): return
+        ime=adb("shell","dumpsys","input_method").decode(errors="replace")
+        # Android's accessibility hierarchy still exposes the nav button under the keyboard;
+        # never tap that obscured coordinate. Dismiss IME first.
+        if re.search(r"mInputShown=true|mShowRequested=true|mIsInputViewShown=true",ime):
+            adb("shell","input","keyevent","KEYCODE_BACK")
+            time.sleep(2)
+            continue
+        if nodes(ui(),"Menu",True): break
+        time.sleep(1)
     if nodes(ui(),"New update available",True):
         return
     tap("Menu", timeout=30, exact=True)
+    snapshot("settings-menu-open")
+    # Overflow sheet uses its own scroll area; the Settings row is near its end.
     tap("Settings", timeout=30, exact=True, scroll=True)
     tap("Updates & Diagnostics",timeout=30,scroll=True)
     snapshot("settings-updates")
